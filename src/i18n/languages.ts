@@ -21,22 +21,17 @@ interface DetectInput {
   search: string
   /** The language saved from an earlier visit, if any. */
   stored: string | null
-  /** The browser's preferred languages, e.g. ["uk-UA", "en"]. */
-  browser: readonly string[]
 }
 
 /**
- * Picks the language to show, in order of priority:
- * a ?lang= link, then the visitor's saved choice, then their browser, then English.
+ * Picks the language to show: a ?lang= link first, then the visitor's saved choice,
+ * then English. The browser's own language is deliberately ignored, so every first
+ * visit starts in English; Ukrainian students switch once or use a ?lang=uk link.
  */
-export function detectLanguage({ search, stored, browser }: DetectInput): Language {
+export function detectLanguage({ search, stored }: DetectInput): Language {
   const fromLink = new URLSearchParams(search).get('lang')
   if (isLanguage(fromLink)) return fromLink
   if (isLanguage(stored)) return stored
-  for (const tag of browser) {
-    const base = tag.toLowerCase().split('-')[0]
-    if (isLanguage(base)) return base
-  }
   return DEFAULT_LANGUAGE
 }
 

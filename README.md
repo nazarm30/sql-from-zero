@@ -53,8 +53,8 @@ All interface text lives in `src/i18n/en.ts` and `src/i18n/uk.ts`. To add text, 
 to `en.ts` first; TypeScript and the tests then refuse to pass until `uk.ts` has it too. Course
 content (lessons and tasks) will get its own files in step 7.
 
-A link with `?lang=uk` opens the site in Ukrainian. Otherwise the site uses the visitor's last
-choice, then their browser language, then English.
+Every first visit starts in English, whatever the browser's language. Visitors switch with the
+EN / УКР buttons and the site remembers their choice; a link with `?lang=uk` opens it in Ukrainian.
 
 ### Design
 

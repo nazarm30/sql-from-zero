@@ -14,7 +14,6 @@ function initialLanguage(): Language {
   return detectLanguage({
     search: window.location.search,
     stored: readStored(),
-    browser: navigator.languages ?? [navigator.language],
   })
 }
 

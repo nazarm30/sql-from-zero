@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '../i18n/I18nProvider'
 import { STORAGE_KEY } from '../i18n/languages'
 import { routes } from './routes'
@@ -16,8 +16,10 @@ function renderAt(path: string) {
 }
 
 describe('app shell', () => {
-  it('shows the home page in English by default', () => {
+  it('starts in English even when the browser prefers Ukrainian', () => {
+    const languages = vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['uk-UA', 'uk'])
     renderAt('/')
+    languages.mockRestore()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Learn SQL from zero by working at a plant shop',
     )

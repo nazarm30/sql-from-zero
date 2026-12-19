@@ -3,30 +3,22 @@ import { en } from './en'
 import { DICTIONARIES, LANGUAGES, detectLanguage, translate } from './languages'
 
 describe('detectLanguage', () => {
-  const none = { search: '', stored: null, browser: [] as string[] }
+  const none = { search: '', stored: null }
 
   it('defaults to English', () => {
     expect(detectLanguage(none)).toBe('en')
   })
 
-  it('follows the browser language, ignoring the region', () => {
-    expect(detectLanguage({ ...none, browser: ['uk-UA', 'en'] })).toBe('uk')
+  it("remembers the visitor's saved choice", () => {
+    expect(detectLanguage({ ...none, stored: 'uk' })).toBe('uk')
   })
 
-  it('skips browser languages the course does not offer', () => {
-    expect(detectLanguage({ ...none, browser: ['de-DE', 'uk'] })).toBe('uk')
-  })
-
-  it('prefers a saved choice over the browser', () => {
-    expect(detectLanguage({ ...none, stored: 'en', browser: ['uk-UA'] })).toBe('en')
-  })
-
-  it('prefers a ?lang= link over everything else', () => {
-    expect(detectLanguage({ search: '?lang=uk', stored: 'en', browser: ['en'] })).toBe('uk')
+  it('prefers a ?lang= link over a saved choice', () => {
+    expect(detectLanguage({ search: '?lang=uk', stored: 'en' })).toBe('uk')
   })
 
   it('ignores unknown values', () => {
-    expect(detectLanguage({ search: '?lang=fr', stored: 'xx', browser: [] })).toBe('en')
+    expect(detectLanguage({ search: '?lang=fr', stored: 'xx' })).toBe('en')
   })
 })
 
