@@ -69,7 +69,7 @@ Each line is checked by `generate_dataset.py`. Numbers are from the current file
 | Echeveria sells the most units; Monstera earns the most                     | `order_items`                 | Level 6         |
 | The market stall brings in about 16% of revenue                             | `market_sales`                | Level 7         |
 | 25 of 60 subscribers are customers; 35 have never bought                    | `newsletter_subscribers`      | Level 7         |
-| Customers referred by a friend come back most often                         | `customers.source` + `orders` | Level 8         |
+| Customers referred by a friend come back most often: 93% order again        | `customers.source` + `orders` | Level 8         |
 
 ## Rows quoted in the course plan
 

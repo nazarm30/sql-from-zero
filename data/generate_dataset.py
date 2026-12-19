@@ -324,6 +324,24 @@ def make_orders(rng: random.Random, customers: list[Customer]):
     return orders, items, never
 
 
+def tune_referrals(customers: list[Customer], orders: list[Order]) -> None:
+    """Brings the friend-referred repeat-buyer share from a too-neat 100% down to 93% (14 of 15).
+
+    Uses no random numbers, so nothing else in the database moves:
+    - the newest friend-referred buyer is recorded as coming from Instagram;
+    - the newest friend-referred buyer with exactly two orders keeps only the first; the second
+      goes to the earliest friend-referred customer.
+    """
+    by_customer: dict[int, list[Order]] = {}
+    for o in orders:
+        by_customer.setdefault(o.customer_id, []).append(o)
+    friends = sorted((c for c in customers if c.source == "Friend" and c.id in by_customer),
+                     key=lambda c: c.signup)
+    friends[-1].source = "Instagram"
+    one_timer = next(c for c in reversed(friends[:-1]) if len(by_customer[c.id]) == 2)
+    by_customer[one_timer.id][1].customer_id = friends[0].id
+
+
 def make_items(rng: random.Random, orders: list[Order]) -> list[Item]:
     items: list[Item] = []
     sellable = [p for p in PRODUCTS if p.weight > 0]
@@ -523,6 +541,7 @@ def generate() -> str:
     rng = random.Random(SEED)
     customers = make_customers(rng)
     orders, items, _ = make_orders(rng, customers)
+    tune_referrals(customers, orders)
     market = make_market_sales(rng)
     newsletter = make_newsletter(rng, customers)
     return build_sql(customers, orders, items, market, newsletter)
@@ -654,8 +673,8 @@ def run_checks(sql: str) -> list[tuple[bool, str]]:
     repeat = rows(f"""SELECT COALESCE(c.source, 'unknown'), AVG(n >= 2) FROM customers c
                       JOIN (SELECT customer_id, COUNT(*) n FROM orders o WHERE {paid} GROUP BY 1) x
                       ON x.customer_id = c.customer_id GROUP BY 1 ORDER BY 2 DESC""")
-    check(repeat[0][0] == "Friend" and repeat[0][1] > repeat[1][1],
-          "customers referred by a friend come back most: "
+    check(repeat[0][0] == "Friend" and repeat[0][1] > repeat[1][1] and round(repeat[0][1], 2) == 0.93,
+          "customers referred by a friend come back most, at 93%: "
           + ", ".join(f"{s} {v:.0%}" for s, v in repeat))
 
     # rows quoted in the course plan
