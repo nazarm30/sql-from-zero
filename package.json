@@ -13,7 +13,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run data:check",
+    "data:build": "python3 data/generate_dataset.py",
+    "data:check": "python3 data/generate_dataset.py --check"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",

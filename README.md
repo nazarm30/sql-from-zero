@@ -9,8 +9,8 @@ Every query runs in the browser, so there is nothing to install. English and Ukr
 | Step | What                                                              | State |
 | ---- | ----------------------------------------------------------------- | ----- |
 | 1    | Foundation: project, design tokens, languages, checks, publishing | Done  |
-| 2    | Dataset: generator script and the Fern & Fig database             | Next  |
-| 3    | Engine: running queries, checking answers, task screen            |       |
+| 2    | Dataset: generator script and the Fern & Fig database             | Done  |
+| 3    | Engine: running queries, checking answers, task screen            | Next  |
 | 4    | Course structure: level map, progress, navigation                 |       |
 | 5    | Step-by-step lessons                                              |       |
 | 6    | Fix, Predict and Challenge tasks                                  |       |
@@ -26,14 +26,15 @@ npm ci          # install exactly the versions in package-lock.json
 npm run dev     # start a local site that reloads as you edit
 ```
 
-| Command              | What it does                                       |
-| -------------------- | -------------------------------------------------- |
-| `npm run dev`        | Local development site                             |
-| `npm run build`      | Production build into `dist/`                      |
-| `npm run preview`    | Serve the production build locally                 |
-| `npm run check`      | Everything CI runs: formatting, lint, types, tests |
-| `npm run test:watch` | Re-run tests as files change                       |
-| `npm run format`     | Fix formatting                                     |
+| Command              | What it does                                             |
+| -------------------- | -------------------------------------------------------- |
+| `npm run dev`        | Local development site                                   |
+| `npm run build`      | Production build into `dist/`                            |
+| `npm run preview`    | Serve the production build locally                       |
+| `npm run check`      | Everything CI runs: formatting, lint, types, tests, data |
+| `npm run test:watch` | Re-run tests as files change                             |
+| `npm run format`     | Fix formatting                                           |
+| `npm run data:build` | Rebuild the practice database (needs Python 3)           |
 
 ## How it's organised
 
@@ -45,6 +46,7 @@ src/
   i18n/         interface text in English (en.ts) and Ukrainian (uk.ts)
   styles/       design tokens (colours, fonts, radii) and global styles
   config.ts     site settings that aren't translated
+data/           the Fern & Fig practice database and the script that builds it
 ```
 
 ### Interface text
