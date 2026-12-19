@@ -1,0 +1,61 @@
+.message {
+  --avatar: var(--color-maya);
+  --tint: var(--color-maya-tint);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.message[data-character='priya'] {
+  --avatar: var(--color-priya);
+  --tint: var(--color-priya-tint);
+}
+
+.message[data-character='leo'] {
+  --avatar: var(--color-leo);
+  --tint: var(--color-leo-tint);
+}
+
+.message[data-character='olena'] {
+  --avatar: var(--color-olena);
+  --tint: var(--color-olena-tint);
+}
+
+.avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--avatar);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.bubble {
+  flex: 1;
+  min-width: 0;
+  background: var(--tint);
+  border-radius: 4px 18px 18px 18px;
+  padding: 14px 18px;
+}
+
+.meta {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.meta strong {
+  font-weight: 700;
+}
+
+.role {
+  color: var(--color-ink-soft);
+}
+
+.text {
+  margin: 0;
+  font-size: 16px;
+}

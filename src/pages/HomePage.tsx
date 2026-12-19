@@ -1,8 +1,13 @@
+import { Link } from 'react-router'
+import { useDocumentTitle } from '../app/useDocumentTitle'
+import { LEVELS, taskPath } from '../course/levels'
 import { useI18n } from '../i18n/context'
 import styles from './HomePage.module.css'
 
 export function HomePage() {
   const { t } = useI18n()
+  useDocumentTitle(t('app.name'))
+  const firstLevel = LEVELS.find((level) => level.tasks.length > 0)
 
   return (
     <div className={styles.page}>
@@ -39,6 +44,11 @@ export function HomePage() {
             {t('home.status.title')}
           </h2>
           <p className={styles.statusBody}>{t('home.status.body')}</p>
+          {firstLevel && (
+            <Link className={styles.start} to={taskPath({ level: firstLevel, number: 1 })}>
+              {t('home.start')}
+            </Link>
+          )}
         </div>
       </section>
     </div>

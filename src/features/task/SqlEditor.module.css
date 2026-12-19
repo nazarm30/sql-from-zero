@@ -1,0 +1,8 @@
+.editor {
+  min-width: 0;
+}
+
+/* Autocomplete and other editor popups sit above the page. */
+.editor :global(.cm-tooltip) {
+  z-index: 5;
+}

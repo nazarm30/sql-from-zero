@@ -10,8 +10,8 @@ Every query runs in the browser, so there is nothing to install. English and Ukr
 | ---- | ----------------------------------------------------------------- | ----- |
 | 1    | Foundation: project, design tokens, languages, checks, publishing | Done  |
 | 2    | Dataset: generator script and the Fern & Fig database             | Done  |
-| 3    | Engine: running queries, checking answers, task screen            | Next  |
-| 4    | Course structure: level map, progress, navigation                 |       |
+| 3    | Engine: running queries, checking answers, task screen            | Done  |
+| 4    | Course structure: level map, progress, navigation                 | Next  |
 | 5    | Step-by-step lessons                                              |       |
 | 6    | Fix, Predict and Challenge tasks                                  |       |
 | 7    | Content: 9 levels, 140 tasks, both languages                      |       |
@@ -40,20 +40,48 @@ npm run dev     # start a local site that reloads as you edit
 
 ```
 src/
-  app/          routes and page layout
-  components/   shared pieces: header, footer, language switch
-  pages/        one file per page
-  i18n/         interface text in English (en.ts) and Ukrainian (uk.ts)
-  styles/       design tokens (colours, fonts, radii) and global styles
-  config.ts     site settings that aren't translated
-data/           the Fern & Fig practice database and the script that builds it
+  app/            routes and page layout
+  components/     shared pieces: header, footer, language switch
+  pages/          home and not-found pages
+  features/task/  the task screen: SQL editor, results, feedback, table popup
+  course/         course content: levels, tasks, characters, table descriptions
+  engine/         runs SQL in the browser and checks answers
+  progress/       solved tasks and drafts, saved in the visitor's browser
+  i18n/           interface text in English (en.ts) and Ukrainian (uk.ts)
+  styles/         design tokens (colours, fonts, radii) and global styles
+  config.ts       site settings that aren't translated
+data/             the Fern & Fig practice database and the script that builds it
 ```
+
+### How a query runs
+
+1. The task screen sends the student's SQL to a Web Worker (`src/engine/sql.worker.ts`), so a
+   slow query can never freeze the page.
+2. The worker runs it with [sql.js](https://sql.js.org) (SQLite compiled to WebAssembly) on a
+   fresh copy of the database that holds only the tables this level has unlocked. Nothing a
+   student types can change the data for the next run.
+3. A query still running after 5 seconds is stopped by restarting the worker.
+4. To check an answer, the reference solution runs the same way and `src/engine/checker.ts`
+   compares the two results: number of columns and rows, values (numbers rounded to 2
+   decimals), and, when a task asks for it, row order, column names or a keyword such as
+   DISTINCT. Every outcome has a plain-language explanation in both languages.
+
+The editor (CodeMirror) and the SQL engine load only on task pages, so the home page stays light.
+
+### Course content
+
+Levels live in `src/course/levels.ts` and tasks in `src/course/tasks/`. A task is a message
+from a character, a reference solution, hints and a reply for when it's solved. Data values
+stay in English in both languages, so each task has one solution; only the words around it
+are translated. The tests run every reference solution against the real database and check
+the table descriptions against it too, so content mistakes are caught before students see them.
 
 ### Interface text
 
 All interface text lives in `src/i18n/en.ts` and `src/i18n/uk.ts`. To add text, add the key
-to `en.ts` first; TypeScript and the tests then refuse to pass until `uk.ts` has it too. Course
-content (lessons and tasks) will get its own files in step 7.
+to `en.ts` first; TypeScript and the tests then refuse to pass until `uk.ts` has it too.
+Text that depends on a number is an object with one form per plural category, because
+Ukrainian needs four: 1 рядок, 2 рядки, 5 рядків, 1,5 рядка.
 
 Every first visit starts in English, whatever the browser's language. Visitors switch with the
 EN / УКР buttons and the site remembers their choice; a link with `?lang=uk` opens it in Ukrainian.

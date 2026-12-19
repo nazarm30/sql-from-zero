@@ -24,6 +24,25 @@
   --color-fig-tint: #f6eef2;
   --color-fig-ink: #5e4a55;
 
+  /* Amber: "not quite yet" feedback, friendlier than red */
+  --color-amber: #8a5300;
+  --color-amber-tint: #fbf1de;
+
+  /* Characters: avatar colour and the tint of their messages */
+  --color-maya: #1e5a3c;
+  --color-maya-tint: #f1f6f2;
+  --color-priya: #7b2d52;
+  --color-priya-tint: #f6eef2;
+  --color-leo: #2f5d7c;
+  --color-leo-tint: #edf3f8;
+  --color-olena: #3e6b2f;
+  --color-olena-tint: #eff5ea;
+
+  /* SQL editor */
+  --color-code-number: #a34a12;
+  --color-code-string: #1e7a4a;
+  --color-selection: #d6e9dc;
+
   /* Type */
   --font-sans: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;

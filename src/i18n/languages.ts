@@ -1,4 +1,4 @@
-import { en, type Dictionary, type MessageKey } from './en'
+import { en, type Dictionary, type MessageKey, type PluralKey } from './en'
 import { uk } from './uk'
 
 export const LANGUAGES = ['en', 'uk'] as const
@@ -35,14 +35,30 @@ export function detectLanguage({ search, stored }: DetectInput): Language {
   return DEFAULT_LANGUAGE
 }
 
-/** Looks up a message and fills in {placeholders}. Falls back to English. */
-export function translate(
-  language: Language,
-  key: MessageKey,
-  values: Record<string, string | number> = {},
-): string {
-  const template = DICTIONARIES[language][key] ?? en[key]
-  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+type Values = Record<string, string | number>
+
+const fill = (template: string, values: Values) =>
+  template.replace(/\{(\w+)\}/g, (match, name: string) =>
     name in values ? String(values[name]) : match,
   )
+
+/** Looks up a message and fills in {placeholders}. */
+export function translate(language: Language, key: MessageKey, values: Values = {}): string {
+  return fill(DICTIONARIES[language][key], values)
+}
+
+/**
+ * Looks up a message that depends on a number, picks the right plural form for the
+ * language (Ukrainian has four: 1 рядок, 2 рядки, 5 рядків, 1,5 рядка) and fills in
+ * {count} and any other placeholders.
+ */
+export function translatePlural(
+  language: Language,
+  key: PluralKey,
+  count: number,
+  values: Values = {},
+): string {
+  const forms = DICTIONARIES[language][key]
+  const category = new Intl.PluralRules(language).select(count)
+  return fill(forms[category] ?? forms.other, { count, ...values })
 }

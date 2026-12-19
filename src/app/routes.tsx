@@ -6,8 +6,15 @@ import { Layout } from './Layout'
 export const routes: RouteObject[] = [
   {
     element: <Layout />,
+    // While a lazily loaded page arrives on the very first visit, show the shell around it.
+    hydrateFallbackElement: <Layout />,
     children: [
       { index: true, element: <HomePage /> },
+      {
+        path: 'levels/:level/tasks/:number',
+        // Loaded only when needed, so the editor and SQL engine never slow down the home page.
+        lazy: () => import('../features/task/TaskPage').then((m) => ({ Component: m.TaskPage })),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

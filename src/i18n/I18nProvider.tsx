@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { I18nContext, type I18nValue } from './context'
-import { detectLanguage, STORAGE_KEY, translate, type Language } from './languages'
+import { detectLanguage, STORAGE_KEY, translate, translatePlural, type Language } from './languages'
 
 function readStored(): string | null {
   try {
@@ -31,11 +31,15 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = language
-    document.title = translate(language, 'app.name')
   }, [language])
 
   const value = useMemo<I18nValue>(
-    () => ({ language, setLanguage, t: (key, values) => translate(language, key, values) }),
+    () => ({
+      language,
+      setLanguage,
+      t: (key, values) => translate(language, key, values),
+      tn: (key, count, values) => translatePlural(language, key, count, values),
+    }),
     [language, setLanguage],
   )
 

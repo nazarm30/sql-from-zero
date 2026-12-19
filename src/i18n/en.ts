@@ -1,7 +1,11 @@
 /**
  * English interface text. This is the source dictionary: every other
  * language must provide exactly the same keys (TypeScript enforces it).
- * Use {name} placeholders for values filled in at runtime.
+ *
+ * - {name} placeholders are filled in at runtime.
+ * - `code` in backticks is shown as code by <RichText>.
+ * - Entries that depend on a number are objects with one form per plural category
+ *   (English: one, other; Ukrainian: one, few, many, other).
  */
 export const en = {
   'app.name': 'SQL from Zero',
@@ -17,9 +21,10 @@ export const en = {
   'home.fact.levels': '9 levels',
   'home.fact.tasks': '140 tasks',
   'home.fact.languages': 'English and Ukrainian',
-  'home.status.title': 'The course is being built',
+  'home.status.title': 'The first tasks are open',
   'home.status.body':
-    "This is the foundation of the site, and the first levels open soon. There's nothing to install: every query runs right here in your browser.",
+    "The course is still being written, and the first tasks of Level 1 are ready to try. There's nothing to install: every query runs right here in your browser.",
+  'home.start': 'Try the first task',
 
   'notFound.title': 'This page has wandered off',
   'notFound.body': "We couldn't find what you were looking for.",
@@ -27,7 +32,128 @@ export const en = {
 
   'footer.madeBy': 'Made by {author}',
   'footer.dataNote': 'Practice data is fictional.',
+
+  'count.rows': { one: '{count} row', other: '{count} rows' },
+  'count.rowsOutOf': { one: '{count} row', other: '{count} rows' },
+  'count.columns': { one: '{count} column', other: '{count} columns' },
+
+  'task.position': 'Level {level} · {levelTitle} · Task {number} of {total}',
+  'task.messageFrom': 'Message from {name}',
+  'task.tables': 'Tables you can use:',
+  'task.tablesHint': 'Click a table to see its columns',
+  'task.solved': 'Solved',
+  'task.lastOne': "That's every task in this level for now. More are on the way.",
+
+  'editor.title': 'Your query',
+  'editor.label': 'SQL editor',
+  'editor.shortcut': '{key} + Enter to run',
+  'editor.placeholder': 'Write your SQL here…',
+  'editor.draftSaved': 'Draft saved',
+
+  'action.run': 'Run',
+  'action.check': 'Check answer',
+  'action.hint': 'Hint {number} of {total}',
+  'action.solution': 'Show solution',
+  'action.reset': 'Start over',
+  'action.next': 'Next task',
+  'action.home': 'Back to the start',
+
+  'engine.loading': 'Starting the SQL engine…',
+  'engine.failed': "The SQL engine couldn't start. Check your connection and try again.",
+  'engine.retry': 'Try again',
+
+  'hints.title': 'Hints',
+  'hints.item': 'Hint {number}',
+  'solution.title': 'One possible solution',
+  'solution.note': 'Type it in yourself, or write your own version, then check it.',
+
+  'result.title': 'Result',
+  'result.firstRows': 'showing the first {count}',
+  'result.moreThan': 'more than {rows}',
+  'result.empty': 'The query ran, but no rows matched.',
+
+  'feedback.correct': 'Correct',
+  'feedback.correctFirstTry': 'Correct, first try',
+  'feedback.reply': '{name}: “{reply}”',
+  'feedback.empty.title': 'The editor is empty',
+  'feedback.empty.body': 'Write a query first, for example `SELECT * FROM products`.',
+  'feedback.error.title': "There's an error in the query",
+  'feedback.error.sqlite': 'SQLite says: {message}',
+  'feedback.noTable.title': 'The query ran, but returned no table',
+  'feedback.noTable.body': 'To see data, start with `SELECT ... FROM ...`.',
+  'feedback.timeout.title': 'The query took too long',
+  'feedback.timeout.body':
+    'It was stopped after {seconds} seconds. Queries in this course take a fraction of a second, so something is creating far too many rows.',
+  'feedback.broken.title': 'This task has a problem',
+  'feedback.broken.body': "Its reference answer doesn't run. Please let us know.",
+
+  'verdict.columnCount.title': 'Wrong number of columns',
+  'verdict.columnCount.body':
+    'Your result has {got}, but it should have {expected}. Check what you listed after SELECT.',
+  'verdict.tooMany.title': 'Too many rows',
+  'verdict.tooMany.body':
+    'You have {got}, but there should be {expected}. Maybe a WHERE condition, DISTINCT or LIMIT is missing?',
+  'verdict.tooFew.title': 'Too few rows',
+  'verdict.tooFew.body':
+    'You have {got}, but there should be {expected}. Maybe a condition is too strict, or LIMIT is too small?',
+  'verdict.wrongOrder.title': 'Right rows, wrong order',
+  'verdict.wrongOrder.body':
+    'Check ORDER BY: which column you sort by, and the direction, ASC (smallest first) or DESC (largest first).',
+  'verdict.columnOrder.title': 'Right data, but the columns are in a different order',
+  'verdict.columnOrder.body': 'List the columns after SELECT in the order the task asks for.',
+  'verdict.wrongValues.title': "The values don't match",
+  'verdict.wrongValues.body':
+    '{matching} of {expected} match. Check which columns you chose, and any conditions or calculations.',
+  'verdict.columnNames.title': 'Right data, but check the column names',
+  'verdict.columnNames.body': 'The columns should be called {names}.',
+  'verdict.missingKeyword.title': 'Right result, but…',
+  'verdict.missingKeyword.body': 'This task is practice for {keywords}. Try solving it that way.',
+
+  'error.unknownTable':
+    "There's no table called `{name}` here. The tables you can use are listed above the editor.",
+  'error.unknownColumn':
+    "There's no column called `{name}`. Check the spelling, or click a table above to see its columns. If `{name}` is a text value, put it in single quotes: `'{name}'`.",
+  'error.ambiguousColumn':
+    'Column `{name}` is in more than one table. Say which one you mean, for example `o.{name}`.',
+  'error.unknownFunction': "SQLite doesn't have a function called `{name}`. Check the spelling.",
+  'error.syntax':
+    'Something is off near `{near}`. Check commas, quotes and the order of the parts: SELECT, FROM, WHERE, GROUP BY, ORDER BY, LIMIT.',
+  'error.syntaxEnd':
+    'The query ends too early. Maybe something is missing after the last word, or a bracket or quote is not closed?',
+  'error.aggregate':
+    "An aggregate like COUNT or SUM is in the wrong place. WHERE can't use them; that's what HAVING is for.",
+  'error.token':
+    "There's something SQL doesn't understand near `{token}`. Text goes in single quotes, like `'Plants'`.",
+  'error.other': 'SQLite could not run this query.',
+
+  'schema.title': 'Table {name}',
+  'schema.close': 'Close',
+  'schema.column': 'Column',
+  'schema.type': 'Type',
+  'schema.about': 'What it holds',
+  'schema.example': 'Example',
+  'schema.key': 'key',
+  'schema.nullable': 'can be NULL',
+  'schema.tip': 'Tip: click a column name to add it to your query.',
+  'schema.preview': 'Preview first 5 rows',
+  'schema.type.integer': 'integer',
+  'schema.type.decimal': 'decimal',
+  'schema.type.text': 'text',
+  'schema.type.date': 'text (date)',
 } as const
 
-export type MessageKey = keyof typeof en
-export type Dictionary = Record<MessageKey, string>
+type Source = typeof en
+
+/** Forms of a message that depends on a number, keyed by Intl.PluralRules category. */
+export interface PluralForms {
+  one: string
+  other: string
+  two?: string
+  few?: string
+  many?: string
+  zero?: string
+}
+
+export type MessageKey = { [K in keyof Source]: Source[K] extends string ? K : never }[keyof Source]
+export type PluralKey = Exclude<keyof Source, MessageKey>
+export type Dictionary = { [K in keyof Source]: Source[K] extends string ? string : PluralForms }

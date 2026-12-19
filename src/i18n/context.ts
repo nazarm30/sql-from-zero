@@ -1,11 +1,13 @@
 import { createContext, useContext } from 'react'
-import type { MessageKey } from './en'
+import type { MessageKey, PluralKey } from './en'
 import type { Language } from './languages'
 
 export interface I18nValue {
   language: Language
   setLanguage: (language: Language) => void
   t: (key: MessageKey, values?: Record<string, string | number>) => string
+  /** A message that depends on a number, e.g. tn('count.rows', 3) → "3 rows". */
+  tn: (key: PluralKey, count: number, values?: Record<string, string | number>) => string
 }
 
 export const I18nContext = createContext<I18nValue | null>(null)

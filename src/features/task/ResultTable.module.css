@@ -1,0 +1,76 @@
+.panel {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.meta {
+  margin: 0;
+  padding: 10px 18px;
+  background: var(--color-code-bg);
+  border-bottom: 1px solid var(--color-line);
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.empty {
+  margin: 0;
+  padding: 14px 18px;
+  color: var(--color-ink-soft);
+}
+
+.scroll {
+  overflow: auto;
+  max-height: 560px;
+}
+
+.scroll:focus-visible {
+  outline-offset: -3px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  padding: 10px 18px;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-line);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--color-line-soft);
+  vertical-align: top;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table [data-numeric] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table td[data-null] {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.panel[data-compact] .table th,
+.panel[data-compact] .table td {
+  padding: 8px 14px;
+  font-size: 13px;
+}

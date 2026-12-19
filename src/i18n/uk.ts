@@ -15,9 +15,10 @@ export const uk: Dictionary = {
   'home.fact.levels': '9 рівнів',
   'home.fact.tasks': '140 завдань',
   'home.fact.languages': 'Англійською та українською',
-  'home.status.title': 'Курс у розробці',
+  'home.status.title': 'Перші завдання вже відкриті',
   'home.status.body':
-    'Це фундамент сайту, і перші рівні відкриються незабаром. Нічого не треба встановлювати: кожен запит виконується прямо у вашому браузері.',
+    'Курс ще пишеться, але перші завдання рівня 1 уже можна спробувати. Нічого не треба встановлювати: кожен запит виконується прямо у вашому браузері.',
+  'home.start': 'Спробувати перше завдання',
 
   'notFound.title': 'Цю сторінку не знайдено',
   'notFound.body': 'Ми не змогли знайти те, що ви шукали.',
@@ -25,4 +26,128 @@ export const uk: Dictionary = {
 
   'footer.madeBy': 'Автор: {author}',
   'footer.dataNote': 'Дані для практики вигадані.',
+
+  'count.rows': {
+    one: '{count} рядок',
+    few: '{count} рядки',
+    many: '{count} рядків',
+    other: '{count} рядка',
+  },
+  'count.rowsOutOf': {
+    one: '{count} рядка',
+    few: '{count} рядків',
+    many: '{count} рядків',
+    other: '{count} рядка',
+  },
+  'count.columns': {
+    one: '{count} колонка',
+    few: '{count} колонки',
+    many: '{count} колонок',
+    other: '{count} колонки',
+  },
+
+  'task.position': 'Рівень {level} · {levelTitle} · Завдання {number} з {total}',
+  'task.messageFrom': 'Повідомлення від {name}',
+  'task.tables': 'Доступні таблиці:',
+  'task.tablesHint': 'Натисніть на таблицю, щоб побачити її колонки',
+  'task.solved': 'Розв’язано',
+  'task.lastOne': 'Це поки всі завдання цього рівня. Нові вже на підході.',
+
+  'editor.title': 'Ваш запит',
+  'editor.label': 'Редактор SQL',
+  'editor.shortcut': '{key} + Enter — виконати',
+  'editor.placeholder': 'Напишіть свій SQL тут…',
+  'editor.draftSaved': 'Чернетку збережено',
+
+  'action.run': 'Виконати',
+  'action.check': 'Перевірити',
+  'action.hint': 'Підказка {number} з {total}',
+  'action.solution': 'Показати розв’язок',
+  'action.reset': 'Почати спочатку',
+  'action.next': 'Наступне завдання',
+  'action.home': 'Повернутися на початок',
+
+  'engine.loading': 'Запускаємо SQL-рушій…',
+  'engine.failed': 'Не вдалося запустити SQL-рушій. Перевірте з’єднання і спробуйте ще раз.',
+  'engine.retry': 'Спробувати ще раз',
+
+  'hints.title': 'Підказки',
+  'hints.item': 'Підказка {number}',
+  'solution.title': 'Один із можливих розв’язків',
+  'solution.note': 'Наберіть його самостійно або напишіть свій варіант, а потім перевірте.',
+
+  'result.title': 'Результат',
+  'result.firstRows': 'показано перші {count}',
+  'result.moreThan': 'понад {rows}',
+  'result.empty': 'Запит виконано, але жоден рядок не підійшов.',
+
+  'feedback.correct': 'Правильно',
+  'feedback.correctFirstTry': 'Правильно, з першої спроби',
+  'feedback.reply': '{name}: «{reply}»',
+  'feedback.empty.title': 'Редактор порожній',
+  'feedback.empty.body': 'Спершу напишіть запит, наприклад `SELECT * FROM products`.',
+  'feedback.error.title': 'У запиті помилка',
+  'feedback.error.sqlite': 'Повідомлення SQLite: {message}',
+  'feedback.noTable.title': 'Запит виконано, але він не повернув таблиці',
+  'feedback.noTable.body': 'Щоб побачити дані, почніть із `SELECT ... FROM ...`.',
+  'feedback.timeout.title': 'Запит виконувався занадто довго',
+  'feedback.timeout.body':
+    'Його зупинено через {seconds} секунд. Запити в цьому курсі виконуються за частку секунди, тож щось створює забагато рядків.',
+  'feedback.broken.title': 'Із цим завданням проблема',
+  'feedback.broken.body': 'Його еталонна відповідь не виконується. Будь ласка, повідомте нам.',
+
+  'verdict.columnCount.title': 'Не та кількість колонок',
+  'verdict.columnCount.body':
+    'У вашому результаті {got}, а має бути {expected}. Перевірте, що ви перелічили після SELECT.',
+  'verdict.tooMany.title': 'Забагато рядків',
+  'verdict.tooMany.body':
+    'У вас {got}, а має бути {expected}. Можливо, бракує умови WHERE, DISTINCT або LIMIT?',
+  'verdict.tooFew.title': 'Замало рядків',
+  'verdict.tooFew.body':
+    'У вас {got}, а має бути {expected}. Можливо, умова занадто сувора або LIMIT замалий?',
+  'verdict.wrongOrder.title': 'Рядки правильні, але порядок інший',
+  'verdict.wrongOrder.body':
+    'Перевірте ORDER BY: за якою колонкою ви сортуєте і в який бік — ASC (від меншого) чи DESC (від більшого).',
+  'verdict.columnOrder.title': 'Дані правильні, але колонки в іншому порядку',
+  'verdict.columnOrder.body':
+    'Перелічіть колонки після SELECT у тому порядку, як просять у завданні.',
+  'verdict.wrongValues.title': 'Значення не збігаються',
+  'verdict.wrongValues.body':
+    'Збігається {matching} з {expected}. Перевірте, які колонки ви вибрали, а також умови й обчислення.',
+  'verdict.columnNames.title': 'Дані правильні, але перевірте назви колонок',
+  'verdict.columnNames.body': 'Колонки мають називатися {names}.',
+  'verdict.missingKeyword.title': 'Результат правильний, але…',
+  'verdict.missingKeyword.body':
+    'Це завдання — щоб потренувати {keywords}. Спробуйте розв’язати саме так.',
+
+  'error.unknownTable': 'Таблиці `{name}` тут немає. Доступні таблиці перелічено над редактором.',
+  'error.unknownColumn':
+    "Колонки `{name}` немає. Перевірте написання або натисніть на таблицю вгорі, щоб побачити її колонки. Якщо `{name}` — це текстове значення, візьміть його в одинарні лапки: `'{name}'`.",
+  'error.ambiguousColumn':
+    'Колонка `{name}` є в кількох таблицях. Уточніть, з якої саме, наприклад `o.{name}`.',
+  'error.unknownFunction': 'У SQLite немає функції `{name}`. Перевірте написання.',
+  'error.syntax':
+    'Щось не так біля `{near}`. Перевірте коми, лапки та порядок частин запиту: SELECT, FROM, WHERE, GROUP BY, ORDER BY, LIMIT.',
+  'error.syntaxEnd':
+    'Запит обривається занадто рано. Можливо, після останнього слова чогось бракує або не закрито дужку чи лапку?',
+  'error.aggregate':
+    'Агрегатну функцію на кшталт COUNT чи SUM використано не там. У WHERE їх писати не можна — для цього є HAVING.',
+  'error.token':
+    "SQL не розуміє, що написано біля `{token}`. Текст беріть в одинарні лапки, наприклад `'Plants'`.",
+  'error.other': 'SQLite не зміг виконати цей запит.',
+
+  'schema.title': 'Таблиця {name}',
+  'schema.close': 'Закрити',
+  'schema.column': 'Колонка',
+  'schema.type': 'Тип',
+  'schema.about': 'Що містить',
+  'schema.example': 'Приклад',
+  'schema.key': 'ключ',
+  'schema.nullable': 'може бути NULL',
+  'schema.tip': 'Порада: натисніть на назву колонки, щоб додати її в запит.',
+  'schema.preview': 'Показати перші 5 рядків',
+  'schema.type.integer': 'ціле число',
+  'schema.type.decimal': 'дробове число',
+  'schema.type.text': 'текст',
+  'schema.type.date': 'текст (дата)',
 }
