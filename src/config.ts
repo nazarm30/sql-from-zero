@@ -1,0 +1,4 @@
+/** Site-wide settings that aren't translated. */
+export const SITE = {
+  author: { name: 'Nazar', url: 'https://github.com/nazarm30' },
+} as const

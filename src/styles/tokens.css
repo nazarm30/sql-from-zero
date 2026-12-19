@@ -1,0 +1,39 @@
+/*
+ * Greenhouse design tokens. Every colour, font and radius in the app comes
+ * from here, so the look can be adjusted in one place.
+ */
+:root {
+  /* Ground and text */
+  --color-bg: #ffffff;
+  --color-ink: #16211b;
+  --color-ink-soft: #3a4a40;
+  --color-muted: #56645b;
+  --color-line: #dce6df;
+  --color-line-soft: #edf2ee;
+
+  /* Fern: the brand colour, used for actions and "done" */
+  --color-fern: #1e5a3c;
+  --color-fern-strong: #123b27;
+  --color-leaf: #3e8e5f;
+  --color-tint: #f1f6f2;
+  --color-success-tint: #e3f1e8;
+  --color-code-bg: #f7faf8;
+
+  /* Fig: characters and "in progress" */
+  --color-fig: #7b2d52;
+  --color-fig-tint: #f6eef2;
+  --color-fig-ink: #5e4a55;
+
+  /* Type */
+  --font-sans: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Shape and space */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --page-max: 1280px;
+  --page-gutter: clamp(16px, 4vw, 32px);
+  --tap-target: 44px;
+}

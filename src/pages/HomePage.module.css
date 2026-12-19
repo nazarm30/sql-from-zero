@@ -1,0 +1,81 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.hero {
+  max-width: 760px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-fig);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(34px, 5vw, 52px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 18px 0 0;
+  font-size: 18px;
+  color: var(--color-ink-soft);
+  max-width: 640px;
+}
+
+.facts {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.facts li {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-tint);
+  color: var(--color-fern);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 760px;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--color-fig-tint);
+}
+
+.statusIcon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--color-fig);
+  display: grid;
+  place-items: center;
+}
+
+.statusTitle {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.statusBody {
+  margin: 0;
+  color: var(--color-fig-ink);
+}

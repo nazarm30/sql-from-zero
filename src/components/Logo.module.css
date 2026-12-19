@@ -1,0 +1,10 @@
+.mark {
+  flex: none;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: 14px;
+  background: var(--color-fern);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
