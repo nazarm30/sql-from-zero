@@ -2,7 +2,13 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { getProgress } from '../../progress/progress'
-import { LEVEL1, renderAt, solve } from '../../test/render'
+import { taskAt, taskIds } from '../../test/course'
+import { renderAt, solve } from '../../test/render'
+
+const LEVEL1 = taskIds(1)
+const fix = taskAt('l1-fix-comma').path
+const predict = taskAt('l1-predict-null').path
+const challenge = taskAt('l1-challenge-margin')
 
 async function editorAt(path: string) {
   const app = renderAt(path)
@@ -20,7 +26,7 @@ async function editorAt(path: string) {
 
 describe('Fix tasks', () => {
   it('start from the broken query and explain what is wrong with it', async () => {
-    const { editor, check } = await editorAt('/levels/1/tasks/4')
+    const { editor, check } = await editorAt(fix)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('FixOne column short')
     expect(screen.getByText('This query has a mistake. Find it and fix it.')).toBeInTheDocument()
     expect(editor).toHaveValue('SELECT name price\nFROM products;')
@@ -29,7 +35,7 @@ describe('Fix tasks', () => {
   })
 
   it('are solved by fixing the query, and Start over brings the broken one back', async () => {
-    const { user, editor, write, check } = await editorAt('/levels/1/tasks/4')
+    const { user, editor, write, check } = await editorAt(fix)
     await write('SELECT name, price FROM products')
     await check()
     expect(await screen.findByText('Correct, first try')).toBeInTheDocument()
@@ -41,7 +47,7 @@ describe('Fix tasks', () => {
 
 describe('Predict tasks', () => {
   it('have no editor, and explain a wrong guess', async () => {
-    const { user } = renderAt('/levels/1/tasks/7')
+    const { user } = renderAt(predict)
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Predict')
     expect(screen.queryByRole('textbox', { name: 'SQL editor' })).not.toBeInTheDocument()
     expect(screen.getByRole('figure', { name: 'The query' })).toHaveTextContent(
@@ -55,7 +61,7 @@ describe('Predict tasks', () => {
   })
 
   it('show the real result once the guess is right', async () => {
-    const { user } = renderAt('/levels/1/tasks/7')
+    const { user } = renderAt(predict)
     await user.click(await screen.findByRole('button', { name: '30' }))
     await user.click(screen.getByRole('button', { name: '3' }))
     expect(screen.getByText(/Yes: 0, 1 and NULL/)).toBeInTheDocument()
@@ -67,7 +73,7 @@ describe('Predict tasks', () => {
   })
 
   it('count a right first guess as first try', async () => {
-    const { user } = renderAt('/levels/1/tasks/7')
+    const { user } = renderAt(predict)
     await user.click(await screen.findByRole('button', { name: '3' }))
     expect(screen.getByText('Correct, first try')).toBeInTheDocument()
   })
@@ -75,10 +81,8 @@ describe('Predict tasks', () => {
 
 describe('Challenge tasks', () => {
   it('have no hints, and offer the solution only after three tries', async () => {
-    const { write, check } = await editorAt('/levels/1/tasks/8')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'ChallengeSpring sale prices',
-    )
+    const { write, check } = await editorAt(challenge.path)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ChallengeOur best earners')
     expect(
       screen.getByText('No hints this time. The solution opens after 3 tries.'),
     ).toBeInTheDocument()
@@ -96,17 +100,18 @@ describe('Challenge tasks', () => {
 })
 
 describe('level complete', () => {
-  const challenge =
-    'SELECT name, price * 0.8 AS spring_price, price * 0.8 - cost AS spring_margin FROM products'
+  const answer = 'SELECT name, price - cost AS margin FROM products ORDER BY margin DESC LIMIT 3'
 
   it('celebrates the answer that finishes a level and points to the next one', async () => {
     solve(...LEVEL1.slice(0, -1))
-    const { write, check } = await editorAt('/levels/1/tasks/8')
-    await write(challenge)
+    const { write, check } = await editorAt(challenge.path)
+    await write(answer)
     await check()
     expect(await screen.findByRole('heading', { name: 'Level 1 complete!' })).toBeInTheDocument()
     expect(
-      screen.getByText('You’ve solved all 8 tasks, 8 of them on the first try.'),
+      screen.getByText(
+        `You’ve solved all ${LEVEL1.length} tasks, ${LEVEL1.length} of them on the first try.`,
+      ),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Next level: Who buys from us?' })).toHaveAttribute(
       'href',
@@ -135,11 +140,11 @@ describe('task kinds around the course', () => {
     const titles = items.map((item) => item.textContent ?? '')
     expect(titles.find((text) => text.includes('One column short'))).toContain('Fix')
     expect(titles.find((text) => text.includes('Guess before you run'))).toContain('Predict')
-    expect(titles.find((text) => text.includes('Spring sale prices'))).toContain('Challenge')
+    expect(titles.find((text) => text.includes('Our best earners'))).toContain('Challenge')
   })
 
   it('are translated', async () => {
-    const { user } = renderAt('/levels/1/tasks/4')
+    const { user } = renderAt(fix)
     await screen.findByRole('heading', { level: 1 })
     await user.click(screen.getByRole('button', { name: 'УКР' }))
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ВиправленняБракує колонки')

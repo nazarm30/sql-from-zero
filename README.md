@@ -6,16 +6,16 @@ Every query runs in the browser, so there is nothing to install. English and Ukr
 
 ## Status
 
-| Step | What                                                              | State |
-| ---- | ----------------------------------------------------------------- | ----- |
-| 1    | Foundation: project, design tokens, languages, checks, publishing | Done  |
-| 2    | Dataset: generator script and the Fern & Fig database             | Done  |
-| 3    | Engine: running queries, checking answers, task screen            | Done  |
-| 4    | Course structure: level map, progress, navigation                 | Done  |
-| 5    | Step-by-step lessons                                              | Done  |
-| 6    | Fix, Predict and Challenge tasks                                  | Done  |
-| 7    | Content: 9 levels, 140 tasks, both languages                      | Next  |
-| 8    | Launch polish: phones, accessibility, analytics, domain           |       |
+| Step | What                                                              | State                                             |
+| ---- | ----------------------------------------------------------------- | ------------------------------------------------- |
+| 1    | Foundation: project, design tokens, languages, checks, publishing | Done                                              |
+| 2    | Dataset: generator script and the Fern & Fig database             | Done                                              |
+| 3    | Engine: running queries, checking answers, task screen            | Done                                              |
+| 4    | Course structure: level map, progress, navigation                 | Done                                              |
+| 5    | Step-by-step lessons                                              | Done                                              |
+| 6    | Fix, Predict and Challenge tasks                                  | Done                                              |
+| 7    | Content: 9 levels, 140 tasks, both languages                      | In progress: Levels 0–1 written (19 of 140 tasks) |
+| 8    | Launch polish: phones, accessibility, analytics, domain           |                                                   |
 
 ## Run it on your computer
 

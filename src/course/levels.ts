@@ -1,4 +1,6 @@
+import { level0Lessons } from './lessons/level0'
 import { level1Lessons } from './lessons/level1'
+import { level0 } from './tasks/level0'
 import { level1 } from './tasks/level1'
 import type { Lesson, Level, TableName, Task } from './types'
 
@@ -11,10 +13,10 @@ export const LEVELS: Level[] = [
       en: 'Maya welcomes you and explains why the shop needs SQL.',
       uk: 'Мая вітає вас і пояснює, навіщо магазину SQL.',
     },
-    concepts: [],
+    concepts: ['SELECT *'],
     newTables: ['products'],
-    lessons: [],
-    tasks: [],
+    lessons: level0Lessons,
+    tasks: level0,
   },
   {
     id: 1,
@@ -23,7 +25,7 @@ export const LEVELS: Level[] = [
       en: 'Maya hands you the product catalogue.',
       uk: 'Мая передає вам каталог товарів.',
     },
-    concepts: ['SELECT', 'ORDER BY', 'LIMIT'],
+    concepts: ['SELECT', 'AS', 'DISTINCT', 'ORDER BY', 'LIMIT'],
     newTables: [],
     lessons: level1Lessons,
     tasks: level1,

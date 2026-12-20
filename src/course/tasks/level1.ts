@@ -2,7 +2,7 @@ import type { Task } from '../types'
 
 /**
  * Level 1 · First day: the catalogue. Maya asks; only the products table is available.
- * One task of each kind so far; the level grows to 16 tasks with the course content.
+ * Lessons sit before tasks 1, 4, 9, 11 and 14; the last task is the level's Challenge.
  */
 export const level1: Task[] = [
   {
@@ -50,6 +50,30 @@ export const level1: Task[] = [
       {
         en: 'Columns appear in the result in the order you list them after SELECT.',
         uk: 'Колонки з’являються в результаті в тому порядку, в якому ви перелічили їх після SELECT.',
+      },
+    ],
+  },
+  {
+    id: 'l1-light',
+    title: { en: 'How much light?', uk: 'Скільки світла?' },
+    from: 'maya',
+    message: {
+      en: 'A customer asked which of our plants like bright light. For now, just show every product’s name and how much light it needs.',
+      uk: 'Покупчиня спитала, яким із наших рослин потрібне яскраве світло. Поки що просто покажіть назву кожного товару і скільки світла йому потрібно.',
+    },
+    reply: {
+      en: 'Oh, the pots and tools have nothing in that column. Makes sense: they don’t need light!',
+      uk: 'О, у горщиків та інструментів у цій колонці порожньо. Логічно: їм світло не потрібне!',
+    },
+    solution: 'SELECT name, light\nFROM products;',
+    hints: [
+      {
+        en: 'Open the products table above to find the column about light.',
+        uk: 'Відкрийте таблицю products угорі й знайдіть колонку про світло.',
+      },
+      {
+        en: 'Two columns this time: `name` and `light`.',
+        uk: 'Цього разу дві колонки: `name` і `light`.',
       },
     ],
   },
@@ -130,6 +154,57 @@ export const level1: Task[] = [
     check: { checkColumnNames: true },
   },
   {
+    id: 'l1-stock-value',
+    title: { en: 'What our stock is worth', uk: 'Скільки коштують наші запаси' },
+    from: 'maya',
+    message: {
+      en: 'Our accountant wants to know what our stock is worth. For every product, show its name and its price times its stock, as `stock_value`.',
+      uk: 'Наша бухгалтерка хоче знати, скільки коштують наші запаси. Для кожного товару покажіть назву і ціну, помножену на запас, як `stock_value`.',
+    },
+    reply: {
+      en: 'Thanks! I’ll send this straight to the accountant.',
+      uk: 'Дякую! Одразу надішлю бухгалтерці.',
+    },
+    solution: 'SELECT name, price * stock AS stock_value\nFROM products;',
+    hints: [
+      {
+        en: 'In a calculation, `*` multiplies: `price * stock`.',
+        uk: 'В обчисленнях `*` множить: `price * stock`.',
+      },
+      {
+        en: 'Name the new column with AS: `price * stock AS stock_value`.',
+        uk: 'Назвіть нову колонку через AS: `price * stock AS stock_value`.',
+      },
+    ],
+    check: { checkColumnNames: true },
+  },
+  {
+    id: 'l1-spring-prices',
+    title: { en: 'Spring sale prices', uk: 'Весняні ціни' },
+    from: 'maya',
+    message: {
+      en: "Spring is coming, and I'm planning a 20% sale. For every product, show its name, the sale price as `spring_price`, and what we'd still earn on it as `spring_margin`.",
+      uk: 'Наближається весна, і я планую розпродаж зі знижкою 20%. Для кожного товару покажіть назву, ціну зі знижкою як `spring_price` і скільки ми все одно заробимо на ньому як `spring_margin`.',
+    },
+    reply: {
+      en: "Good news: we still make money on everything. Let's do it!",
+      uk: 'Добра новина: ми все одно заробляємо на кожному товарі. Робимо!',
+    },
+    solution:
+      'SELECT name,\n       price * 0.8 AS spring_price,\n       price * 0.8 - cost AS spring_margin\nFROM products;',
+    hints: [
+      {
+        en: '20% off means paying 80% of the price: `price * 0.8`.',
+        uk: 'Знижка 20% означає, що платять 80% ціни: `price * 0.8`.',
+      },
+      {
+        en: 'For the margin, take the cost away from the sale price: `price * 0.8 - cost`. Name both new columns with AS.',
+        uk: 'Для маржі відніміть собівартість від ціни зі знижкою: `price * 0.8 - cost`. Назвіть обидві нові колонки через AS.',
+      },
+    ],
+    check: { checkColumnNames: true },
+  },
+  {
     id: 'l1-categories',
     title: { en: 'What kinds of things we sell', uk: 'Що саме ми продаємо' },
     from: 'maya',
@@ -195,21 +270,162 @@ export const level1: Task[] = [
     answer: 1,
     verify: (result) => String(result.rows.length),
   },
+
   {
-    id: 'l1-challenge-spring',
-    kind: 'challenge',
-    title: { en: 'Spring sale prices', uk: 'Весняні ціни' },
+    id: 'l1-alphabetical',
+    title: { en: 'An alphabetical price list', uk: 'Прайс-лист за абеткою' },
     from: 'maya',
     message: {
-      en: "Spring is coming, and I'm planning a 20% sale. For every product, show its name, the sale price as `spring_price`, and what we'd still earn on it as `spring_margin`.",
-      uk: 'Наближається весна, і я планую розпродаж зі знижкою 20%. Для кожного товару покажіть назву, ціну зі знижкою як `spring_price` і скільки ми все одно заробимо на ньому як `spring_margin`.',
+      en: 'I’m printing a price list for the market stall. Show each product’s name and price, in alphabetical order by name.',
+      uk: 'Я друкую прайс-лист для ринку. Покажіть назву й ціну кожного товару в алфавітному порядку за назвою.',
     },
     reply: {
-      en: "Good news: we still make money on everything. Let's do it!",
-      uk: 'Добра новина: ми все одно заробляємо на кожному товарі. Робимо!',
+      en: 'Perfect. Customers will find things in a second.',
+      uk: 'Чудово. Тепер покупці знайдуть усе за секунду.',
     },
-    solution:
-      'SELECT name,\n       price * 0.8 AS spring_price,\n       price * 0.8 - cost AS spring_margin\nFROM products;',
-    check: { checkColumnNames: true },
+    solution: 'SELECT name, price\nFROM products\nORDER BY name;',
+    hints: [
+      {
+        en: 'Sorting goes at the end of the query: `ORDER BY` and a column.',
+        uk: 'Сортування пишуть у кінці запиту: `ORDER BY` і колонка.',
+      },
+      {
+        en: 'Text sorts from A to Z by default: `ORDER BY name`.',
+        uk: 'Текст за замовчуванням сортується від A до Z: `ORDER BY name`.',
+      },
+    ],
+    check: { orderMatters: true },
+  },
+  {
+    id: 'l1-cheapest-first',
+    title: { en: 'Cheapest first', uk: 'Спочатку найдешевші' },
+    from: 'maya',
+    message: {
+      en: 'Students on a budget keep asking what’s cheapest. Show names and prices, cheapest first. When two prices are the same, sort those products by name.',
+      uk: 'Студенти з обмеженим бюджетом постійно питають, що найдешевше. Покажіть назви й ціни, від найдешевших. Якщо ціни однакові, відсортуйте ці товари за назвою.',
+    },
+    reply: {
+      en: 'The Echeveria wins at 6 dollars. I’ll tell the students!',
+      uk: 'Перемагає ехеверія за 6 доларів. Скажу студентам!',
+    },
+    solution: 'SELECT name, price\nFROM products\nORDER BY price, name;',
+    hints: [
+      {
+        en: 'Sort by price first: smallest first is the default.',
+        uk: 'Спершу відсортуйте за ціною: від меншого до більшого — це порядок за замовчуванням.',
+      },
+      {
+        en: 'Add a second column for ties, after a comma: `ORDER BY price, name`.',
+        uk: 'Додайте другу колонку для однакових цін, через кому: `ORDER BY price, name`.',
+      },
+    ],
+    check: { orderMatters: true },
+  },
+  {
+    id: 'l1-most-stock',
+    title: { en: 'What we have most of', uk: 'Чого в нас найбільше' },
+    from: 'maya',
+    message: {
+      en: 'Which products fill the warehouse? Show each product’s name and stock, largest stock first. If two have the same stock, sort them by name.',
+      uk: 'Які товари займають склад? Покажіть назву та запас кожного товару, від найбільшого запасу. Якщо запас однаковий, відсортуйте за назвою.',
+    },
+    reply: {
+      en: '120 Echeverias! Maybe it’s time for a succulent sale.',
+      uk: '120 ехеверій! Мабуть, час влаштувати розпродаж сукулентів.',
+    },
+    solution: 'SELECT name, stock\nFROM products\nORDER BY stock DESC, name;',
+    hints: [
+      {
+        en: 'DESC after a column sorts it from largest to smallest.',
+        uk: 'DESC після колонки сортує її від більшого до меншого.',
+      },
+      {
+        en: 'Each column gets its own direction: `ORDER BY stock DESC, name`.',
+        uk: 'Кожна колонка має власний напрямок: `ORDER BY stock DESC, name`.',
+      },
+    ],
+    check: { orderMatters: true },
+  },
+  {
+    id: 'l1-five-cheapest',
+    title: { en: 'The five cheapest', uk: 'П’ять найдешевших' },
+    from: 'maya',
+    message: {
+      en: 'For a “gifts under $12” corner at the stall, I need our five cheapest products: their names and prices.',
+      uk: 'Для куточка «подарунки до $12» на ринку мені потрібні п’ять наших найдешевших товарів: їхні назви й ціни.',
+    },
+    reply: {
+      en: 'All five are under $12. The gift corner is ready!',
+      uk: 'Усі п’ять дешевші за $12. Подарунковий куточок готовий!',
+    },
+    solution: 'SELECT name, price\nFROM products\nORDER BY price\nLIMIT 5;',
+    hints: [
+      {
+        en: 'Sort so the cheapest come first, then keep only the first rows.',
+        uk: 'Відсортуйте так, щоб найдешевші були першими, а потім залиште лише перші рядки.',
+      },
+      {
+        en: '`ORDER BY price LIMIT 5`: LIMIT always goes last.',
+        uk: '`ORDER BY price LIMIT 5`: LIMIT завжди йде останнім.',
+      },
+    ],
+    check: { requires: ['ORDER BY', 'LIMIT'] },
+  },
+  {
+    id: 'l1-predict-limit',
+    kind: 'predict',
+    title: { en: 'Top of the list', uk: 'Перший у списку' },
+    from: 'maya',
+    message: {
+      en: 'Quiz time again! Without running it: which product will this query return?',
+      uk: 'Знову вікторина! Не виконуючи запит, скажіть: який товар він поверне?',
+    },
+    reply: {
+      en: 'The Bonsai kit. Funny, I don’t think we’ve ever sold one…',
+      uk: 'Бонсай-набір. Смішно, здається, ми не продали жодного…',
+    },
+    query: 'SELECT name\nFROM products\nORDER BY price DESC\nLIMIT 1;',
+    question: { en: 'Which product does it return?', uk: 'Який товар він поверне?' },
+    options: [
+      {
+        label: 'Echeveria',
+        why: {
+          en: 'That’s our cheapest product. DESC flips the order, so the most expensive comes first.',
+          uk: 'Це наш найдешевший товар. DESC перевертає порядок, тож першим іде найдорожчий.',
+        },
+      },
+      {
+        label: 'Bonsai Starter Kit',
+        why: {
+          en: 'Yes: at $89 it’s our most expensive product, DESC puts it first, and LIMIT 1 keeps just that row.',
+          uk: 'Так: за $89 це наш найдорожчий товар, DESC ставить його першим, а LIMIT 1 залишає лише цей рядок.',
+        },
+      },
+      {
+        label: 'Bird of Paradise',
+        why: {
+          en: 'Close: at $58 it’s our most expensive plant, but the Bonsai Starter Kit costs $89.',
+          uk: 'Майже: за $58 це наша найдорожча рослина, але бонсай-набір коштує $89.',
+        },
+      },
+    ],
+    answer: 1,
+    verify: (result) => String(result.rows[0]?.[0]),
+  },
+  {
+    id: 'l1-challenge-margin',
+    kind: 'challenge',
+    title: { en: 'Our best earners', uk: 'Наші найприбутковіші товари' },
+    from: 'maya',
+    message: {
+      en: 'Last one for today: which 3 products earn us the most on each sale? Show their names and margins (price minus cost, called `margin`), biggest margin first.',
+      uk: 'Останнє на сьогодні: які 3 товари приносять нам найбільше з кожного продажу? Покажіть їхні назви й маржу (ціна мінус собівартість, назва `margin`), від найбільшої.',
+    },
+    reply: {
+      en: 'The Bonsai kit tops the list, if only someone would buy it! Great first day.',
+      uk: 'Бонсай-набір на першому місці — якби ж хтось його купив! Чудовий перший день.',
+    },
+    solution: 'SELECT name, price - cost AS margin\nFROM products\nORDER BY margin DESC\nLIMIT 3;',
+    check: { orderMatters: true, checkColumnNames: true },
   },
 ]

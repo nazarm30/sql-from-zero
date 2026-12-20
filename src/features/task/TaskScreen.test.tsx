@@ -6,6 +6,7 @@ import { routes } from '../../app/routes'
 import { EngineProvider } from '../../engine/EngineProvider'
 import { I18nProvider } from '../../i18n/I18nProvider'
 import { getProgress } from '../../progress/progress'
+import { taskAt, totalTasks } from '../../test/course'
 import { createTestEngine } from '../../test/engine'
 
 const engine = createTestEngine()
@@ -37,7 +38,9 @@ describe('task screen', () => {
     expect(
       screen.getByRole('link', { name: 'Level 1 · First day: the catalogue' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/Task 1 of 8/)).toBeInTheDocument()
+    expect(
+      screen.getByText(new RegExp(`Task 1 of ${taskAt('l1-names-prices').total}\\b`)),
+    ).toBeInTheDocument()
     const message = screen.getByRole('region', { name: 'Message from Maya Chen' })
     expect(message).toHaveTextContent('Founder and CEO')
     expect(screen.getByRole('button', { name: 'products' })).toBeInTheDocument()
@@ -70,10 +73,14 @@ describe('task screen', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Next task' })).toHaveAttribute(
       'href',
-      '/levels/1/tasks/2',
+      taskAt('l1-stock').path,
     )
     expect(getProgress().solved['l1-names-prices']).toMatchObject({ firstTry: false })
-    expect(screen.getByRole('link', { name: /Your progress: 1 of 8 tasks/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', {
+        name: `Your progress: 1 of ${totalTasks()} tasks. See all levels`,
+      }),
+    ).toBeInTheDocument()
   })
 
   it('celebrates a first-try answer', async () => {
@@ -122,7 +129,7 @@ describe('task screen', () => {
   })
 
   it('checks column names when the task is about AS', async () => {
-    const { user, write } = await openTask('/levels/1/tasks/3')
+    const { user, write } = await openTask(taskAt('l1-aliases').path)
     await write('SELECT name, price FROM products')
     await user.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(await screen.findByText('Right data, but check the column names')).toBeInTheDocument()
@@ -132,7 +139,7 @@ describe('task screen', () => {
   })
 
   it('insists on the keyword a task practises', async () => {
-    const { user, write } = await openTask('/levels/1/tasks/6')
+    const { user, write } = await openTask(taskAt('l1-categories').path)
     await write('SELECT category FROM products GROUP BY category')
     await user.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(await screen.findByText('Right result, but…')).toBeInTheDocument()

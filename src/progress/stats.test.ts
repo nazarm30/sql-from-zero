@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LEVELS } from '../course/levels'
+import { allTaskIds, fakeLevel, totalTasks } from '../test/course'
 import type { Progress } from './progress'
 import {
   courseProgress,
@@ -14,79 +15,91 @@ import {
 const solved = (...ids: string[]): Progress['solved'] =>
   Object.fromEntries(ids.map((id) => [id, { at: '2026-12-20T10:00:00.000Z', firstTry: true }]))
 
-const level0 = LEVELS[0]!
-const level1 = LEVELS[1]!
-const all = level1.tasks.map((t) => t.id)
+const progress = (ids: string[], lessons: string[] = []): Progress => ({
+  solved: solved(...ids),
+  drafts: {},
+  lessons: Object.fromEntries(lessons.map((id) => [id, { at: '' }])),
+})
+
+// Four tasks, with lessons before tasks 1 and 3.
+const level = fakeLevel(4, [1, 3])
+const [t1, t2, t3] = level.tasks.map((task) => task.id)
 
 describe('level progress', () => {
   it('knows a level without tasks is coming soon', () => {
-    expect(levelProgress(level0, {})).toEqual({ solved: 0, total: 0, status: 'coming-soon' })
+    expect(levelProgress(fakeLevel(0), {})).toEqual({ solved: 0, total: 0, status: 'coming-soon' })
   })
 
   it('moves from not started, to in progress, to done', () => {
-    expect(levelProgress(level1, {}).status).toBe('not-started')
-    expect(levelProgress(level1, solved(all[0]!))).toEqual({
+    expect(levelProgress(level, {}).status).toBe('not-started')
+    expect(levelProgress(level, solved(t1!))).toEqual({
       solved: 1,
-      total: 8,
+      total: 4,
       status: 'in-progress',
     })
-    expect(levelProgress(level1, solved(...all)).status).toBe('done')
+    expect(levelProgress(level, solved(...level.tasks.map((t) => t.id))).status).toBe('done')
   })
 
   it('ignores saved ids of tasks that no longer exist', () => {
-    expect(levelProgress(level1, solved('an-old-task', all[0]!)).solved).toBe(1)
-    expect(courseProgress(solved('an-old-task'))).toEqual({ solved: 0, total: 8 })
+    expect(levelProgress(level, solved('an-old-task', t1!)).solved).toBe(1)
+    expect(courseProgress(solved('an-old-task'))).toEqual({ solved: 0, total: totalTasks() })
   })
 })
 
-describe('what comes next', () => {
-  it('starts at the first task of the first level that has any', () => {
-    expect(firstTask()).toMatchObject({ level: { id: 1 }, number: 1 })
-    expect(nextUp({})).toMatchObject({ level: { id: 1 }, number: 1 })
-  })
-
+describe('what comes next in a level', () => {
   it('continues at the first unsolved task, even after skipping ahead', () => {
-    expect(nextUp(solved(all[0]!, all[1]!))).toMatchObject({ number: 3 })
-    expect(nextUp(solved(all[0]!, all[3]!))).toMatchObject({ number: 2 })
-    expect(nextInLevel(level1, solved(...all))).toBeNull()
-  })
-
-  it('has nothing left when every task is solved', () => {
-    expect(nextUp(solved(...all))).toBeNull()
-  })
-})
-
-describe('next step, lessons included', () => {
-  const progress = (ids: string[], lessons: string[] = []): Progress => ({
-    solved: solved(...ids),
-    drafts: {},
-    lessons: Object.fromEntries(lessons.map((id) => [id, { at: '' }])),
-  })
-
-  it('opens with the first lesson', () => {
-    expect(nextStep(progress([]))).toMatchObject({
-      kind: 'lesson',
-      location: { number: 1, lesson: { id: 'l1-lesson-select' } },
-    })
+    expect(nextInLevel(level, solved(t1!, t2!))).toMatchObject({ number: 3 })
+    expect(nextInLevel(level, solved(t1!, t3!))).toMatchObject({ number: 2 })
+    expect(nextInLevel(level, solved(...level.tasks.map((t) => t.id)))).toBeNull()
   })
 
   it('offers a lesson once, right before the task it teaches', () => {
-    expect(nextStepInLevel(level1, progress([], ['l1-lesson-select']))).toMatchObject({
+    expect(nextStepInLevel(level, progress([]))).toMatchObject({
+      kind: 'lesson',
+      location: { number: 1 },
+    })
+    expect(nextStepInLevel(level, progress([], ['fake-lesson-1']))).toMatchObject({
       kind: 'task',
       location: { number: 1 },
     })
-    expect(
-      nextStepInLevel(level1, progress([all[0]!, all[1]!], ['l1-lesson-select'])),
-    ).toMatchObject({
+    expect(nextStepInLevel(level, progress([t1!, t2!], ['fake-lesson-1']))).toMatchObject({
       kind: 'lesson',
       location: { number: 2 },
     })
   })
 
   it('does not send a student back to a lesson they skipped', () => {
-    expect(nextStepInLevel(level1, progress([all[0]!, all[1]!, all[2]!]))).toMatchObject({
+    expect(nextStepInLevel(level, progress([t1!, t2!, t3!]))).toMatchObject({
       kind: 'task',
       location: { number: 4 },
     })
+  })
+})
+
+describe('what comes next in the course', () => {
+  const first = LEVELS.find((l) => l.tasks.length > 0)!
+
+  it('starts at the first level that has tasks, with its opening lesson if it has one', () => {
+    expect(firstTask()).toMatchObject({ level: { id: first.id }, number: 1 })
+    expect(nextUp({})).toMatchObject({ level: { id: first.id }, number: 1 })
+    const opening = first.lessons.find((lesson) => lesson.beforeTask === 1)
+    expect(nextStep(progress([]))).toMatchObject(
+      opening
+        ? { kind: 'lesson', location: { lesson: { id: opening.id } } }
+        : { kind: 'task', location: { number: 1 } },
+    )
+  })
+
+  it('moves on to the next level once a level is finished', () => {
+    const second = LEVELS.find((l) => l.id > first.id && l.tasks.length > 0)!
+    expect(nextUp(solved(...first.tasks.map((t) => t.id)))).toMatchObject({
+      level: { id: second.id },
+      number: 1,
+    })
+  })
+
+  it('has nothing left when every task is solved', () => {
+    expect(nextUp(solved(...allTaskIds()))).toBeNull()
+    expect(nextStep(progress(allTaskIds()))).toBeNull()
   })
 })

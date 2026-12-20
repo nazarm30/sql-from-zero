@@ -60,6 +60,34 @@ describe('tasks', () => {
     },
   )
 
+  /** Adds random() as the last sort key, so tied rows come out in a new order each run. */
+  const shuffleTies = (sql: string) =>
+    sql.replace(/(ORDER\s+BY\s+[\s\S]*?)(\s+LIMIT\s+\d+)?\s*;?\s*$/i, '$1, random()$2;')
+
+  it.each(editorTasks)(
+    '%s: the answer doesn’t depend on how tied rows happen to fall',
+    async (_id, level, task) => {
+      const code = codeOnly(task.solution)
+      const sorted = /ORDER\s+BY/.test(code)
+      // LIMIT without ORDER BY keeps arbitrary rows, so the answer would be a matter of luck.
+      expect(!/\bLIMIT\b/.test(code) || sorted).toBe(true)
+      if (!sorted) return
+      const tables = tablesFor(level)
+      const reference = await engine.run(task.solution, tables)
+      if (reference.kind !== 'result') throw new Error('reference failed')
+      const problems: string[] = []
+      for (let run = 0; run < 16; run++) {
+        const shuffled = await engine.run(shuffleTies(task.solution), tables)
+        const verdict =
+          shuffled.kind === 'result'
+            ? checkAnswer(shuffled.result, reference.result, task.solution, task.check)
+            : { correct: false }
+        if (!verdict.correct) problems.push(`run ${run + 1}: tied rows changed the answer`)
+      }
+      expect(problems).toEqual([])
+    },
+  )
+
   it.each(fixTasks)('%s: the broken query really is broken', async (_id, level, task) => {
     const tables = tablesFor(level)
     const [broken, reference] = await Promise.all([

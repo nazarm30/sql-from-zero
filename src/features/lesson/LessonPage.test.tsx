@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { getProgress } from '../../progress/progress'
+import { taskAt } from '../../test/course'
 import { renderAt } from '../../test/render'
 
 describe('lesson screen', () => {
@@ -12,7 +13,7 @@ describe('lesson screen', () => {
     expect(screen.getByText(/Level 1 lesson · Choosing columns with SELECT/)).toHaveTextContent(
       'Step 1 of 4',
     )
-    expect(screen.getByText(/Everything Fern & Fig knows is kept in tables/)).toBeInTheDocument()
+    expect(screen.getByText(/Welcome to your first real day/)).toBeInTheDocument()
     const example = screen.getByRole('figure', { name: 'Example' })
     expect(example).toHaveTextContent('SELECT * FROM products;')
     expect(
@@ -74,16 +75,14 @@ describe('lesson screen', () => {
   })
 
   it('closes back to the task that opened it', async () => {
-    const { user } = renderAt('/levels/1/tasks/3')
+    const aliases = taskAt('l1-aliases').path
+    const { user } = renderAt(aliases)
     await user.click(await screen.findByRole('link', { name: 'Open lesson' }))
     // Wait for the lesson's own heading: the task's heading is still there for a moment.
     expect(
       await screen.findByRole('heading', { level: 1, name: 'AS gives a column a new name' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Close lesson' })).toHaveAttribute(
-      'href',
-      '/levels/1/tasks/3',
-    )
+    expect(screen.getByRole('link', { name: 'Close lesson' })).toHaveAttribute('href', aliases)
   })
 
   it('closes to the level when opened from anywhere else', async () => {
@@ -115,7 +114,7 @@ describe('lesson screen', () => {
 
 describe('lesson banner on a task', () => {
   it('links each task to the lesson that teaches it', async () => {
-    renderAt('/levels/1/tasks/4')
+    renderAt(taskAt('l1-margin').path)
     expect(await screen.findByText('Olena’s lesson:')).toBeInTheDocument()
     expect(screen.getByText(/Renaming and calculating/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open lesson' })).toHaveAttribute(

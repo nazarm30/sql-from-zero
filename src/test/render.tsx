@@ -27,14 +27,3 @@ export function renderAt(path: string) {
   )
   return { router, user: userEvent.setup() }
 }
-
-export const LEVEL1 = [
-  'l1-names-prices',
-  'l1-stock',
-  'l1-aliases',
-  'l1-fix-comma',
-  'l1-margin',
-  'l1-categories',
-  'l1-predict-null',
-  'l1-challenge-spring',
-]
