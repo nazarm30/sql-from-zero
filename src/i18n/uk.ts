@@ -140,6 +140,7 @@ export const uk: Dictionary = {
   'task.tables': 'Доступні таблиці:',
   'task.tablesHint': 'Натисніть на таблицю, щоб побачити її колонки',
   'task.solved': 'Розв’язано',
+  'task.skip': 'Пропустити завдання',
   'task.lastOne': 'Це поки всі завдання цього рівня. Нові вже на підході.',
 
   'editor.title': 'Ваш запит',

@@ -91,13 +91,17 @@ export interface PredictTask extends TaskBase {
   /** The query to read. Its real result is shown once the student answers correctly. */
   query: string
   question: Localized
-  /** Every option explains itself, the right one included. */
-  options: Array<{ label: string | Localized; why: Localized }>
+  /**
+   * Every option explains itself, the right one included. `detail` is shown beside the
+   * label, for facts the student needs to reason with, like a product's price.
+   */
+  options: Array<{ label: string | Localized; detail?: string; why: Localized }>
   /** Index of the right option. */
   answer: number
   /**
-   * Works out the right option's label from the query's real result, e.g. the row count.
-   * The tests compare it with `answer`, so the data and the question can't drift apart.
+   * Works out the right option's label (its English text) from the query's real result,
+   * e.g. the row count. The tests compare it with `answer`, so the data and the question
+   * can't drift apart.
    */
   verify?: (result: ResultSet) => string
 }
@@ -121,7 +125,8 @@ export type IllustrationCell = string | Localized | { mark: 'yes' | 'no' }
 
 /** A small hand-made table that walks through an idea one row at a time. */
 export interface Illustration {
-  columns: Array<{ label: string | Localized; code?: boolean }>
+  /** `code`: the header is a column name. `codeCells`: the cells are SQL, like `<>`. */
+  columns: Array<{ label: string | Localized; code?: boolean; codeCells?: boolean }>
   rows: Array<{ cells: IllustrationCell[]; highlight?: boolean }>
 }
 

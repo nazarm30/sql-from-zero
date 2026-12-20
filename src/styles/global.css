@@ -16,6 +16,9 @@ body {
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  /* SQL anywhere (editor, answer buttons, tables) must look exactly as students type it:
+     no ligatures turning <= into ≤ or != into ≠. */
+  font-variant-ligatures: none;
 }
 
 h1,

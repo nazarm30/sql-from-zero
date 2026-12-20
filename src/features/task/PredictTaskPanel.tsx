@@ -51,6 +51,7 @@ export function PredictTaskPanel({ location, task, run }: Props) {
         </p>
         <Choices
           labels={task.options.map((option) => option.label)}
+          details={task.options.map((option) => option.detail)}
           picked={picked}
           answer={task.answer}
           onPick={onPick}

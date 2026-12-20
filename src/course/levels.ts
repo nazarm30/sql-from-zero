@@ -1,7 +1,9 @@
 import { level0Lessons } from './lessons/level0'
 import { level1Lessons } from './lessons/level1'
+import { level2Lessons } from './lessons/level2'
 import { level0 } from './tasks/level0'
 import { level1 } from './tasks/level1'
+import { level2 } from './tasks/level2'
 import type { Lesson, Level, TableName, Task } from './types'
 
 /** The nine levels in their recommended order. Tasks arrive level by level. */
@@ -37,10 +39,10 @@ export const LEVELS: Level[] = [
       en: 'Leo and Priya ask who our customers are.',
       uk: 'Лео і Прія питають, хто наші клієнти.',
     },
-    concepts: ['WHERE', 'AND / OR', 'LIKE', 'NULL'],
+    concepts: ['WHERE', 'AND / OR / NOT', 'IN', 'BETWEEN', 'LIKE', 'IS NULL'],
     newTables: ['customers'],
-    lessons: [],
-    tasks: [],
+    lessons: level2Lessons,
+    tasks: level2,
   },
   {
     id: 3,

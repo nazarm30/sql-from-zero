@@ -235,8 +235,8 @@ export const level1: Task[] = [
     title: { en: 'Guess before you run', uk: 'Вгадайте, перш ніж виконати' },
     from: 'maya',
     message: {
-      en: 'Quick game before lunch! Without running anything: how many rows do you think this query returns?',
-      uk: 'Коротка гра перед обідом! Нічого не виконуючи, скажіть: скільки рядків, на вашу думку, поверне цей запит?',
+      en: 'Quick game before lunch! A reminder: every plant has 1 or 0 in `pet_safe`, and the other products have no value there at all. Without running anything: how many rows do you think this query returns?',
+      uk: 'Коротка гра перед обідом! Нагадаю: у кожної рослини в `pet_safe` стоїть 1 або 0, а в інших товарів там немає значення взагалі. Нічого не виконуючи, скажіть: скільки рядків, на вашу думку, поверне цей запит?',
     },
     reply: {
       en: "Ha, you got it! I'd have said two.",
@@ -377,8 +377,8 @@ export const level1: Task[] = [
     title: { en: 'Top of the list', uk: 'Перший у списку' },
     from: 'maya',
     message: {
-      en: 'Quiz time again! Without running it: which product will this query return?',
-      uk: 'Знову вікторина! Не виконуючи запит, скажіть: який товар він поверне?',
+      en: 'Quiz time again! Here are three of our products with their prices. Without running it: which one will this query return?',
+      uk: 'Знову вікторина! Ось три наші товари з цінами. Не виконуючи запит, скажіть: який із них він поверне?',
     },
     reply: {
       en: 'The Bonsai kit. Funny, I don’t think we’ve ever sold one…',
@@ -389,13 +389,15 @@ export const level1: Task[] = [
     options: [
       {
         label: 'Echeveria',
+        detail: '$6',
         why: {
-          en: 'That’s our cheapest product. DESC flips the order, so the most expensive comes first.',
-          uk: 'Це наш найдешевший товар. DESC перевертає порядок, тож першим іде найдорожчий.',
+          en: 'That’s our cheapest product, so it would come first without DESC. DESC flips the order: the most expensive comes first.',
+          uk: 'Це наш найдешевший товар: він був би першим без DESC. DESC перевертає порядок, тож першим іде найдорожчий.',
         },
       },
       {
         label: 'Bonsai Starter Kit',
+        detail: '$89',
         why: {
           en: 'Yes: at $89 it’s our most expensive product, DESC puts it first, and LIMIT 1 keeps just that row.',
           uk: 'Так: за $89 це наш найдорожчий товар, DESC ставить його першим, а LIMIT 1 залишає лише цей рядок.',
@@ -403,9 +405,10 @@ export const level1: Task[] = [
       },
       {
         label: 'Bird of Paradise',
+        detail: '$58',
         why: {
-          en: 'Close: at $58 it’s our most expensive plant, but the Bonsai Starter Kit costs $89.',
-          uk: 'Майже: за $58 це наша найдорожча рослина, але бонсай-набір коштує $89.',
+          en: 'Close: it’s our most expensive plant, so it comes second. LIMIT 1 keeps only the first row, and the $89 Bonsai Starter Kit comes before it.',
+          uk: 'Майже: це наша найдорожча рослина, тож вона друга. LIMIT 1 залишає лише перший рядок, а бонсай-набір за $89 іде перед нею.',
         },
       },
     ],

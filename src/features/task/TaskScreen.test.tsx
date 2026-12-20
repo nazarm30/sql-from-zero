@@ -71,10 +71,10 @@ describe('task screen', () => {
     expect(
       screen.getByText("Maya: “That's the list I wanted. Short and clear!”"),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Next task' })).toHaveAttribute(
-      'href',
-      taskAt('l1-stock').path,
-    )
+    // One in the success message, one at the top of the task: both lead on.
+    const nextLinks = screen.getAllByRole('link', { name: 'Next task' })
+    expect(nextLinks).toHaveLength(2)
+    for (const link of nextLinks) expect(link).toHaveAttribute('href', taskAt('l1-stock').path)
     expect(getProgress().solved['l1-names-prices']).toMatchObject({ firstTry: false })
     expect(
       screen.getByRole('link', {

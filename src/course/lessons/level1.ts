@@ -632,7 +632,7 @@ export const level1Lessons: Lesson[] = [
           sql: 'SELECT name, price\nFROM products\nORDER BY price DESC\nLIMIT 3;',
           show: {
             columns: [
-              { label: { en: 'Part', uk: 'Частина' } },
+              { label: { en: 'Part', uk: 'Частина' }, codeCells: true },
               { label: { en: 'What it says', uk: 'Що вона каже' } },
             ],
             rows: [

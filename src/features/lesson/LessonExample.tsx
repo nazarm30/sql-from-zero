@@ -98,7 +98,9 @@ function IllustrationTable({ illustration }: { illustration: Illustration }) {
                     {t(cell.mark === 'yes' ? 'lesson.yes' : 'lesson.no')}
                   </td>
                 ) : (
-                  <td key={c}>{text(cell)}</td>
+                  <td key={c} data-code={illustration.columns[c]?.codeCells || undefined}>
+                    {text(cell)}
+                  </td>
                 ),
               )}
             </tr>

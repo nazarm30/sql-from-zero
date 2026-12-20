@@ -24,6 +24,28 @@
   color: var(--color-ink);
 }
 
+.skipLink {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.skipLink:hover {
+  border-color: var(--color-leaf);
+  color: var(--color-ink);
+}
+
 .solvedBadge {
   padding: 1px 10px;
   border-radius: var(--radius-pill);

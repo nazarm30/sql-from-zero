@@ -107,12 +107,30 @@ describe('tasks', () => {
     async (_id, level, task) => {
       const outcome = await engine.run(task.query, tablesFor(level))
       if (outcome.kind !== 'result') throw new Error(`query failed: ${task.query}`)
-      const right = task.options[task.answer]?.label
+      const label = task.options[task.answer]?.label
+      const right = typeof label === 'object' ? label.en : label
       expect(task.verify ? task.verify(outcome.result) : right).toEqual(right)
       expect(task.options.length).toBeGreaterThanOrEqual(3)
       expect(task.options.length).toBeLessThanOrEqual(4)
       expect(task.options[task.answer]).toBeDefined()
       expect(task.options.every((option) => option.why.en && option.why.uk)).toBe(true)
+    },
+  )
+
+  it.each(predictTasks)(
+    '%s: prices shown beside options match the catalogue',
+    async (_id, level, task) => {
+      const priced = task.options.filter((option) => option.detail?.startsWith('$'))
+      for (const option of priced) {
+        const name = typeof option.label === 'string' ? option.label : option.label.en
+        const outcome = await engine.run(
+          `SELECT price FROM products WHERE name = '${name.replaceAll("'", "''")}'`,
+          tablesFor(level),
+        )
+        expect(outcome.kind === 'result' && outcome.result.rows[0]?.[0]).toBe(
+          Number(option.detail!.slice(1)),
+        )
+      }
     },
   )
 

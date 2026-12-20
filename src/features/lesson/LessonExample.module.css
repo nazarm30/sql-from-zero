@@ -49,6 +49,12 @@
   text-align: left;
 }
 
+.table td[data-code] {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .table th[data-code] {
   font-family: var(--font-mono);
   font-size: 12px;

@@ -116,6 +116,7 @@ export const en = {
   'task.tables': 'Tables you can use:',
   'task.tablesHint': 'Click a table to see its columns',
   'task.solved': 'Solved',
+  'task.skip': 'Skip task',
   'task.lastOne': "That's every task in this level for now. More are on the way.",
 
   'editor.title': 'Your query',

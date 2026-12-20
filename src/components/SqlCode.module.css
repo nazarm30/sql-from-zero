@@ -7,6 +7,14 @@
   overflow-x: auto;
 }
 
+/* On phones, wrap long lines rather than hide the end of a condition off-screen. */
+@media (max-width: 560px) {
+  .code {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+}
+
 .keyword {
   color: var(--color-fig);
   font-weight: 600;

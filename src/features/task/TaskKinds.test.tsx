@@ -118,7 +118,10 @@ describe('level complete', () => {
       '/levels/2',
     )
     expect(screen.getByRole('link', { name: 'See all levels' })).toHaveAttribute('href', '/levels')
-    expect(screen.queryByRole('link', { name: 'Next task' })).not.toBeInTheDocument()
+    // The card leads to the next level; any Next task link left is the one at the top.
+    for (const link of screen.queryAllByRole('link', { name: 'Next task' })) {
+      expect(link.closest('header')).not.toBeNull()
+    }
   })
 
   it('does not celebrate again when a finished level is reviewed', async () => {
@@ -151,5 +154,41 @@ describe('task kinds around the course', () => {
     expect(
       screen.getByText('У цьому запиті є помилка. Знайдіть і виправте її.'),
     ).toBeInTheDocument()
+  })
+})
+
+describe('skipping a task', () => {
+  it('goes to the next task without counting this one as solved', async () => {
+    const first = taskAt('l1-names-prices')
+    const { user, router } = renderAt(first.path)
+    const skip = await screen.findByRole('link', { name: 'Skip task' })
+    expect(skip).toHaveAttribute('href', taskAt('l1-stock').path)
+    await user.click(skip)
+    expect(router.state.location.pathname).toBe(taskAt('l1-stock').path)
+    expect(getProgress().solved[first.task.id]).toBeUndefined()
+  })
+
+  it('leads from a level’s last task to the first task of the next level', async () => {
+    renderAt(taskAt(taskIds(0).at(-1)!).path)
+    expect(await screen.findByRole('link', { name: 'Skip task' })).toHaveAttribute(
+      'href',
+      taskAt(LEVEL1[0]!).path,
+    )
+  })
+
+  it('says Next task once the task is solved, and works in Ukrainian', async () => {
+    solve(LEVEL1[0]!)
+    const { user } = renderAt(taskAt(LEVEL1[0]!).path)
+    expect(await screen.findByRole('link', { name: 'Next task' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'УКР' }))
+    expect(screen.getByRole('link', { name: 'Наступне завдання' })).toBeInTheDocument()
+  })
+})
+
+describe('Predict options', () => {
+  it('can show a fact beside each answer, like a price', async () => {
+    renderAt(taskAt('l1-predict-limit').path)
+    const bonsai = await screen.findByRole('button', { name: /Bonsai Starter Kit/ })
+    expect(bonsai).toHaveTextContent('Bonsai Starter Kit$89')
   })
 })

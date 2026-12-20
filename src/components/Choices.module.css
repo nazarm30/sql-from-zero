@@ -18,6 +18,24 @@
   font-weight: 600;
 }
 
+.option:has(.detail) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.detail {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.option:not([data-state]) .detail {
+  color: var(--color-muted);
+}
+
 .option:hover {
   border-color: var(--color-leaf);
 }
