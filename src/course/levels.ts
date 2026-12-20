@@ -1,9 +1,11 @@
 import { level0Lessons } from './lessons/level0'
 import { level1Lessons } from './lessons/level1'
 import { level2Lessons } from './lessons/level2'
+import { level3Lessons } from './lessons/level3'
 import { level0 } from './tasks/level0'
 import { level1 } from './tasks/level1'
 import { level2 } from './tasks/level2'
+import { level3 } from './tasks/level3'
 import type { Lesson, Level, TableName, Task } from './types'
 
 /** The nine levels in their recommended order. Tasks arrive level by level. */
@@ -48,13 +50,13 @@ export const LEVELS: Level[] = [
     id: 3,
     title: { en: 'Counting the orders', uk: 'Рахуємо замовлення' },
     summary: {
-      en: 'Priya wants the numbers behind every order.',
-      uk: 'Прія хоче бачити цифри за кожним замовленням.',
+      en: 'Priya and Maya want the numbers behind the orders.',
+      uk: 'Прія і Мая хочуть бачити цифри за замовленнями.',
     },
-    concepts: ['COUNT', 'SUM', 'GROUP BY'],
+    concepts: ['COUNT', 'SUM', 'AVG', 'MIN / MAX', 'ROUND', 'GROUP BY'],
     newTables: ['orders'],
-    lessons: [],
-    tasks: [],
+    lessons: level3Lessons,
+    tasks: level3,
   },
   {
     id: 4,

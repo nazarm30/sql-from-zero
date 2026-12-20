@@ -134,6 +134,14 @@ describe('tasks', () => {
     },
   )
 
+  it('words that quote a query’s result stay true', async () => {
+    // Without GROUP BY, SQLite shows the status of just one order. The lesson and the Fix
+    // task say it looks as if all 240 were delivered, so make sure it still does.
+    const level = findTask(3, 1)!.level
+    const outcome = await engine.run('SELECT status, COUNT(*) FROM orders;', tablesFor(level))
+    expect(outcome.kind === 'result' && outcome.result.rows).toEqual([['Delivered', 240]])
+  })
+
   it('keep challenges at the end of a level', () => {
     for (const level of LEVELS) {
       const kinds = level.tasks.map((task) => task.kind ?? 'write')
