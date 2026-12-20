@@ -3,11 +3,13 @@ import { level1Lessons } from './lessons/level1'
 import { level2Lessons } from './lessons/level2'
 import { level3Lessons } from './lessons/level3'
 import { level4Lessons } from './lessons/level4'
+import { level5Lessons } from './lessons/level5'
 import { level0 } from './tasks/level0'
 import { level1 } from './tasks/level1'
 import { level2 } from './tasks/level2'
 import { level3 } from './tasks/level3'
 import { level4 } from './tasks/level4'
+import { level5 } from './tasks/level5'
 import type { Lesson, Level, TableName, Task } from './types'
 
 /** The nine levels in their recommended order. Tasks arrive level by level. */
@@ -79,10 +81,10 @@ export const LEVELS: Level[] = [
       en: 'Leo wants customers and products sorted into groups.',
       uk: 'Лео хоче розкласти клієнтів і товари по групах.',
     },
-    concepts: ['CASE WHEN'],
+    concepts: ['CASE WHEN', 'ELSE', 'SUM(CASE …)', 'Percentages'],
     newTables: [],
-    lessons: [],
-    tasks: [],
+    lessons: level5Lessons,
+    tasks: level5,
   },
   {
     id: 6,

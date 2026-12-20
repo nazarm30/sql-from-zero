@@ -123,7 +123,7 @@ export const en = {
   'task.tablesHint': 'Click a table to see its columns',
   'task.solved': 'Solved',
   'task.skip': 'Skip task',
-  'task.lastOne': "That's every task in this level for now. More are on the way.",
+  'task.lastOne': "That's the last task written so far. More levels are on the way.",
 
   'editor.title': 'Your query',
   'editor.label': 'SQL editor',
