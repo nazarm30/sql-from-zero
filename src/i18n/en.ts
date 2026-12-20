@@ -21,9 +21,9 @@ export const en = {
   'home.fact.levels': '9 levels',
   'home.fact.tasks': '140 tasks',
   'home.fact.languages': 'English and Ukrainian',
-  'home.status.title': 'The first tasks are open',
+  'home.status.title': 'All 9 levels are open',
   'home.status.body':
-    "The course is still being written, and the first tasks of Level 1 are ready to try. There's nothing to install: every query runs right here in your browser.",
+    "Follow the recommended order or jump to any level. There's nothing to install: every query runs right here in your browser, and your progress is saved in it.",
   'home.start': 'Start the course',
   'home.continue': 'Continue: {where}',
   'home.where': 'Level {level} · Task {number}',
@@ -36,6 +36,27 @@ export const en = {
 
   'footer.madeBy': 'Made by {author}',
   'footer.dataNote': 'Practice data is fictional.',
+  'footer.privacy': 'Privacy',
+
+  'consent.label': 'Cookie choice',
+  'consent.title': 'Help us improve the course',
+  'consent.body':
+    'May we use Google Analytics cookies to see how visitors find and use the site? Course statistics are counted anonymously, without cookies. More on the {privacy}.',
+  'consent.privacyLink': 'privacy page',
+  'consent.allow': 'Allow',
+  'consent.deny': 'No thanks',
+
+  'privacy.title': 'Privacy',
+  'privacy.ga.granted': 'Google Analytics is allowed in this browser.',
+  'privacy.ga.denied': 'Google Analytics is not allowed in this browser.',
+  'privacy.ga.unset': "You haven't chosen yet, so Google Analytics is off.",
+  'privacy.ga.allow': 'Allow Google Analytics',
+  'privacy.ga.deny': "Don't allow",
+  'privacy.stats.on': 'Course statistics are on in this browser.',
+  'privacy.stats.off': 'Course statistics are off in this browser.',
+  'privacy.stats.turnOff': 'Switch off',
+  'privacy.stats.turnOn': 'Switch on',
+  'privacy.owner': 'This browser holds the dashboard key, so nothing from it is counted.',
 
   'count.rows': { one: '{count} row', other: '{count} rows' },
   'count.rowsOutOf': { one: '{count} row', other: '{count} rows' },

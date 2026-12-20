@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
+import { lessonLevel } from '../../analytics/milestones'
+import { track } from '../../analytics/track'
 import { Layout } from '../../app/Layout'
 import { useDocumentTitle } from '../../app/useDocumentTitle'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
@@ -57,6 +59,10 @@ function LessonScreen({ location }: { location: LessonLocation }) {
 
   const lessonTitle = pick(lesson.title, language)
   useDocumentTitle(`${lessonTitle} · ${t('app.name')}`)
+
+  useEffect(() => {
+    track({ name: 'lesson_open', lesson: lesson.id, level: lessonLevel(lesson.id) })
+  }, [lesson.id])
 
   useEffect(() => {
     if (isLast) markLessonRead(lesson.id)

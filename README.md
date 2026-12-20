@@ -15,7 +15,7 @@ Every query runs in the browser, so there is nothing to install. English and Ukr
 | 5    | Step-by-step lessons                                              | Done  |
 | 6    | Fix, Predict and Challenge tasks                                  | Done  |
 | 7    | Content: 9 levels, 140 tasks, both languages                      | Done  |
-| 8    | Launch polish: phones, accessibility, analytics, domain           | Next  |
+| 8    | Launch polish: phones, accessibility, analytics, domain           | Now   |
 
 ## Run it on your computer
 
@@ -51,8 +51,12 @@ src/
   progress/       solved tasks and drafts, saved in the visitor's browser
   i18n/           interface text in English (en.ts) and Ukrainian (uk.ts)
   styles/         design tokens (colours, fonts, radii) and global styles
-  config.ts       site settings that aren't translated
+  analytics/      tracking, consent, and the event schema shared with worker/
+  features/privacy/ the privacy page with both analytics switches
+  features/stats/ the owner's private dashboard at /stats
+  config.ts       site settings that aren't translated, including analytics ids
 data/             the Fern & Fig practice database and the script that builds it
+worker/           the course statistics service (Cloudflare Workers + D1)
 ```
 
 ### How a query runs
@@ -72,12 +76,14 @@ The editor (CodeMirror) and the SQL engine load only on task pages, so the home 
 
 ### Pages
 
-| Address             | Page                                                           |
-| ------------------- | -------------------------------------------------------------- |
-| `/`                 | Home: Start the course, or Continue where you left off         |
-| `/levels`           | Level map: all nine levels, with progress and filters          |
-| `/levels/1`         | A level: what it teaches, its tasks, Start / Continue / Review |
-| `/levels/1/tasks/3` | A task, with the levels beside it                              |
+| Address             | Page                                                            |
+| ------------------- | --------------------------------------------------------------- |
+| `/`                 | Home: Start the course, or Continue where you left off          |
+| `/levels`           | Level map: all nine levels, with progress and filters           |
+| `/levels/1`         | A level: what it teaches, its tasks, Start / Continue / Review  |
+| `/levels/1/tasks/3` | A task, with the levels beside it                               |
+| `/privacy`          | What the site records, with switches for both kinds of tracking |
+| `/stats`            | The owner's dashboard; unlocked with the `STATS_KEY` secret     |
 
 Progress counts the tasks that exist today, so it never promises more than the site has.
 Levels without tasks yet show "Coming soon".
@@ -125,12 +131,51 @@ Greenhouse design. Body text uses Manrope rather than Plus Jakarta Sans from the
 because Plus Jakarta Sans has no basic Cyrillic letters. Fonts are bundled with the site,
 so no request goes to Google.
 
+### Analytics
+
+`src/analytics/track.ts` records what learners do and sends each event to two places:
+
+- **Course statistics** (`worker/`): a Cloudflare Worker that saves events in a D1 database.
+  No cookies, names, emails, IP addresses or browser IDs: events from one page load share a
+  random number kept only in memory. Learners are counted with once-per-browser milestones
+  (first lesson or task, first solve, each level, the whole course) worked out from the progress
+  the site already keeps. On unless the visitor switches it off on the privacy page.
+- **Google Analytics** (`G-VPLBN694EN`): loaded only after the visitor clicks Allow in the
+  consent banner. Google signals and ad personalisation are off. It shares the event names
+  below, with parameters `task_id`, `lesson_id`, `level`, `task_kind`, `detail`, `number` and
+  `site_language`.
+
+| Event                                       | When                                          |
+| ------------------------------------------- | --------------------------------------------- |
+| `session_start`                             | The site opens (detail: referrer or utm tag)  |
+| `lesson_open`, `lesson_complete`            | A lesson opens / is read to its last step     |
+| `task_open`, `task_skip`                    | A task opens / Skip task is clicked           |
+| `task_check`                                | An answer is checked (detail: pass or reason) |
+| `task_solved`                               | A task is solved for the first time           |
+| `hint_open`, `solution_open`, `lang_switch` | As named                                      |
+| `learner_start`, `first_solve`              | Once per browser                              |
+| `level_complete`, `course_complete`         | Once per browser                              |
+
+Nothing is sent unless the site runs on a host in `ANALYTICS.hosts` (`src/config.ts`), so
+development and tests never count, and nothing is sent from a browser that has unlocked `/stats`.
+
+The service has its own checks: `cd worker && npm ci && npm run check`. To try it locally,
+put `STATS_KEY="any key"` in `worker/.dev.vars`, run
+`npx wrangler d1 migrations apply sfz-events --local` and `npx wrangler dev`, then build the
+site with `VITE_ANALYTICS_ENDPOINT=http://localhost:8787 VITE_ANALYTICS_HOSTS=localhost`.
+
 ## Publishing
 
 Every push runs the checks in `.github/workflows/ci.yml`. A push to `main` also builds and
 publishes the site to GitHub Pages via `.github/workflows/deploy.yml`.
 
 One-time setup on GitHub: **Settings › Pages › Build and deployment › Source: GitHub Actions**.
+
+The statistics service deploys from `.github/workflows/worker.yml` whenever `worker/` changes on
+`main`: it applies database migrations, deploys the Worker and sets its dashboard key. It needs
+the repository secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, D1: Edit),
+`CLOUDFLARE_ACCOUNT_ID` and `STATS_KEY`. When the site moves to a custom domain, add it to
+`ALLOWED_ORIGINS` in `worker/wrangler.jsonc` and to `ANALYTICS.hosts`.
 
 GitHub Pages answers unknown addresses with `404.html`; the build makes that a copy of the app,
 so links such as `/levels/2` open correctly.

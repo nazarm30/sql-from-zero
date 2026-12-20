@@ -5,8 +5,9 @@ import { LevelsPage } from '../features/levels/LevelsPage'
 import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { Layout } from './Layout'
+import { Root } from './Root'
 
-export const routes: RouteObject[] = [
+const pages: RouteObject[] = [
   {
     // Lessons take the whole screen, with their own header, as in the design.
     path: 'levels/:level/lessons/:number',
@@ -26,7 +27,19 @@ export const routes: RouteObject[] = [
         // Loaded only when needed, so the editor and SQL engine never slow down the home page.
         lazy: () => import('../features/task/TaskPage').then((m) => ({ Component: m.TaskPage })),
       },
+      {
+        path: 'privacy',
+        lazy: () =>
+          import('../features/privacy/PrivacyPage').then((m) => ({ Component: m.PrivacyPage })),
+      },
+      {
+        // The owner's private dashboard; not linked from anywhere.
+        path: 'stats',
+        lazy: () => import('../features/stats/StatsPage').then((m) => ({ Component: m.StatsPage })),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
 ]
+
+export const routes: RouteObject[] = [{ element: <Root />, children: pages }]

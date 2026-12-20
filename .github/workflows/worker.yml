@@ -1,0 +1,47 @@
+# Deploys the course statistics service (worker/) to Cloudflare whenever it changes on main.
+# Needs three repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and STATS_KEY.
+name: Statistics service
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - worker/**
+      - src/analytics/schema.ts
+      - .github/workflows/worker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - name: Create or update the database tables
+        run: npx wrangler d1 migrations apply sfz-events --remote
+      - name: Deploy the service
+        run: npx wrangler deploy
+      - name: Set the dashboard key
+        env:
+          STATS_KEY: ${{ secrets.STATS_KEY }}
+        run: printf '%s' "$STATS_KEY" | npx wrangler secret put STATS_KEY

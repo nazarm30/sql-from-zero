@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { SITE } from '../config'
 import { useI18n } from '../i18n/context'
 import styles from './Footer.module.css'
@@ -14,7 +15,10 @@ export function Footer() {
           <a href={SITE.author.url}>{SITE.author.name}</a>
           {after}
         </span>
-        <span>{t('footer.dataNote')}</span>
+        <span className={styles.links}>
+          <span>{t('footer.dataNote')}</span>
+          <Link to="/privacy">{t('footer.privacy')}</Link>
+        </span>
       </div>
     </footer>
   )

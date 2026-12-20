@@ -15,9 +15,9 @@ export const uk: Dictionary = {
   'home.fact.levels': '9 рівнів',
   'home.fact.tasks': '140 завдань',
   'home.fact.languages': 'Англійською та українською',
-  'home.status.title': 'Перші завдання вже відкриті',
+  'home.status.title': 'Усі 9 рівнів відкриті',
   'home.status.body':
-    'Курс ще пишеться, але перші завдання рівня 1 уже можна спробувати. Нічого не треба встановлювати: кожен запит виконується прямо у вашому браузері.',
+    'Ідіть за рекомендованим порядком або переходьте до будь-якого рівня. Нічого не треба встановлювати: кожен запит виконується прямо у вашому браузері, і там же зберігається ваш прогрес.',
   'home.start': 'Почати курс',
   'home.continue': 'Продовжити: {where}',
   'home.where': 'Рівень {level} · Завдання {number}',
@@ -30,6 +30,27 @@ export const uk: Dictionary = {
 
   'footer.madeBy': 'Автор: {author}',
   'footer.dataNote': 'Дані для практики вигадані.',
+  'footer.privacy': 'Конфіденційність',
+
+  'consent.label': 'Вибір щодо cookie',
+  'consent.title': 'Допоможіть нам покращити курс',
+  'consent.body':
+    'Чи можемо ми використовувати файли cookie Google Analytics, щоб бачити, як відвідувачі знаходять сайт і користуються ним? Статистика курсу рахується анонімно, без файлів cookie. Детальніше — на {privacy}.',
+  'consent.privacyLink': 'сторінці конфіденційності',
+  'consent.allow': 'Дозволити',
+  'consent.deny': 'Ні, дякую',
+
+  'privacy.title': 'Конфіденційність',
+  'privacy.ga.granted': 'Google Analytics дозволено в цьому браузері.',
+  'privacy.ga.denied': 'Google Analytics не дозволено в цьому браузері.',
+  'privacy.ga.unset': 'Ви ще не обрали, тому Google Analytics вимкнено.',
+  'privacy.ga.allow': 'Дозволити Google Analytics',
+  'privacy.ga.deny': 'Не дозволяти',
+  'privacy.stats.on': 'Статистику курсу ввімкнено в цьому браузері.',
+  'privacy.stats.off': 'Статистику курсу вимкнено в цьому браузері.',
+  'privacy.stats.turnOff': 'Вимкнути',
+  'privacy.stats.turnOn': 'Увімкнути',
+  'privacy.owner': 'У цьому браузері збережено ключ панелі, тому з нього нічого не рахується.',
 
   'count.rows': {
     one: '{count} рядок',

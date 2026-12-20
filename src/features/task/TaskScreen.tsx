@@ -1,5 +1,7 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { taskInfo } from '../../analytics/milestones'
+import { track } from '../../analytics/track'
 import { useDocumentTitle } from '../../app/useDocumentTitle'
 import { CHARACTERS } from '../../course/characters'
 import {
@@ -42,6 +44,10 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
   )
   const run = useCallback((sql: string) => engine.run(sql, tables), [engine, tables])
 
+  useEffect(() => {
+    track({ name: 'task_open', task: task.id, ...taskInfo(task.id) })
+  }, [task.id])
+
   const title = pick(task.title, language)
   useDocumentTitle(`${title} · ${t('app.name')}`)
 
@@ -72,7 +78,15 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
           {solved && <span className={styles.solvedBadge}>{t('task.solved')}</span>}
           {after && (
             // Skipping doesn't count as solving: the task stays next up on the level page.
-            <StepAfterLink step={after} className={styles.skipLink}>
+            <StepAfterLink
+              step={after}
+              className={styles.skipLink}
+              onClick={
+                solved
+                  ? undefined
+                  : () => track({ name: 'task_skip', task: task.id, ...taskInfo(task.id) })
+              }
+            >
               {solved ? nextLabel : t('task.skip')}
               <span aria-hidden="true">→</span>
             </StepAfterLink>

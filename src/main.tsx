@@ -6,8 +6,11 @@ import './styles/global.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
+import { startAnalytics } from './analytics/track'
 import { routes } from './app/routes'
 import { I18nProvider } from './i18n/I18nProvider'
+
+startAnalytics()
 
 const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL })
 

@@ -1,0 +1,23 @@
+// The course statistics service: https://sfz-api.nazarmamonov.workers.dev
+// Deployed by .github/workflows/worker.yml whenever worker/ changes on main.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sfz-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    // Where the site runs. Add the custom domain here when it moves.
+    "ALLOWED_ORIGINS": "https://nazarm30.github.io",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sfz-events",
+      "database_id": "bcb8e068-a45b-4b49-a546-70d5329f669b",
+      "migrations_dir": "migrations",
+    },
+  ],
+}

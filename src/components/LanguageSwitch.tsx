@@ -1,3 +1,4 @@
+import { track } from '../analytics/track'
 import { useI18n } from '../i18n/context'
 import { LANGUAGE_LABELS, LANGUAGES } from '../i18n/languages'
 import styles from './LanguageSwitch.module.css'
@@ -15,7 +16,10 @@ export function LanguageSwitch() {
           lang={code}
           className={styles.option}
           aria-pressed={code === language}
-          onClick={() => setLanguage(code)}
+          onClick={() => {
+            if (code !== language) track({ name: 'lang_switch', detail: code })
+            setLanguage(code)
+          }}
         >
           {LANGUAGE_LABELS[code]}
         </button>

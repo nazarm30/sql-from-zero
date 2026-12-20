@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { taskInfo } from '../../analytics/milestones'
+import { track } from '../../analytics/track'
 import { Choices } from '../../components/Choices'
 import { RichText } from '../../components/RichText'
 import { SqlCode } from '../../components/SqlCode'
@@ -27,6 +29,10 @@ export function PredictTaskPanel({ location, task, run }: Props) {
 
   function onPick(index: number) {
     setPicked(index)
+    if (!solved) {
+      const detail = index === task.answer ? 'pass' : `wrong:option-${index + 1}`
+      track({ name: 'task_check', task: task.id, ...taskInfo(task.id), detail })
+    }
     if (index !== task.answer) {
       setWrongPicks((n) => n + 1)
       return

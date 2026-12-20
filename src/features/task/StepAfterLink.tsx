@@ -10,10 +10,12 @@ import { stepPath, type NextStep } from '../../progress/stats'
 export function StepAfterLink({
   step,
   className,
+  onClick,
   children,
 }: {
   step: NextStep
   className?: string
+  onClick?: () => void
   children: ReactNode
 }) {
   const state =
@@ -24,7 +26,7 @@ export function StepAfterLink({
         })()
       : undefined
   return (
-    <Link to={stepPath(step)} state={state} className={className}>
+    <Link to={stepPath(step)} state={state} className={className} onClick={onClick}>
       {children}
     </Link>
   )

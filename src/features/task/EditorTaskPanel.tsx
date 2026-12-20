@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { taskInfo } from '../../analytics/milestones'
+import { track } from '../../analytics/track'
 import { RichText } from '../../components/RichText'
 import { SqlCode } from '../../components/SqlCode'
 import type { TaskLocation } from '../../course/levels'
 import { hintsOf, pick, starterOf, type EditorTask } from '../../course/types'
 import { checkAnswer } from '../../engine/checker'
+import { explainError } from '../../engine/errors'
 import type { EngineStatus } from '../../engine/hooks'
 import type { ResultSet, RunOutcome } from '../../engine/types'
 import { useI18n } from '../../i18n/context'
@@ -47,6 +50,11 @@ export function EditorTaskPanel({ location, task, editor, schema, run, status, r
   const [solutionShown, setSolutionShown] = useState(false)
   const [draftSaved, setDraftSaved] = useState(false)
   const ready = status === 'ready' && !busy
+  const record = useCallback(
+    (name: 'task_check' | 'hint_open' | 'solution_open', extra: { detail?: string; n?: number }) =>
+      track({ name, task: task.id, ...taskInfo(task.id), ...extra }),
+    [task.id],
+  )
 
   // Save the draft shortly after the student stops typing.
   const draftTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -98,6 +106,10 @@ export function EditorTaskPanel({ location, task, editor, schema, run, status, r
     if (outcome.kind === 'error' || outcome.kind === 'timeout') {
       explain(outcome)
       fail()
+      record('task_check', {
+        detail:
+          outcome.kind === 'timeout' ? 'timeout' : `error:${explainError(outcome.message).kind}`,
+      })
     } else {
       const reference = await run(task.solution)
       if (reference.kind !== 'result') {
@@ -106,16 +118,18 @@ export function EditorTaskPanel({ location, task, editor, schema, run, status, r
         const got = outcome.kind === 'result' ? outcome.result : null
         const verdict = checkAnswer(got, reference.result, text, task.check)
         if (verdict.correct) {
+          record('task_check', { detail: 'pass' })
           show(null, got)
           setSolved(recordSolve(location, failedChecks === 0))
         } else {
+          record('task_check', { detail: `wrong:${verdict.reason}` })
           show({ kind: 'wrong', verdict }, got)
           fail()
         }
       }
     }
     setBusy(false)
-  }, [ready, run, task, failedChecks, location])
+  }, [ready, run, task, failedChecks, location, record])
 
   const hints = hintsOf(task)
   const solutionOffered =
@@ -170,7 +184,10 @@ export function EditorTaskPanel({ location, task, editor, schema, run, status, r
             <button
               type="button"
               className={styles.quietButton}
-              onClick={() => setHintsShown((n) => n + 1)}
+              onClick={() => {
+                record('hint_open', { n: hintsShown + 1 })
+                setHintsShown((n) => n + 1)
+              }}
             >
               {t('action.hint', { number: hintsShown + 1, total: hints.length })}
             </button>
@@ -179,7 +196,10 @@ export function EditorTaskPanel({ location, task, editor, schema, run, status, r
             <button
               type="button"
               className={styles.quietButton}
-              onClick={() => setSolutionShown(true)}
+              onClick={() => {
+                record('solution_open', {})
+                setSolutionShown(true)
+              }}
             >
               {t('action.solution')}
             </button>

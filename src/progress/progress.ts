@@ -14,6 +14,7 @@ const EMPTY: Progress = { solved: {}, drafts: {}, lessons: {} }
 let cachedRaw: string | null = null
 let cached: Progress = EMPTY
 const listeners = new Set<() => void>()
+const changeListeners = new Set<(before: Progress, after: Progress) => void>()
 
 function readRaw(): string | null {
   try {
@@ -44,7 +45,8 @@ export function getProgress(): Progress {
 }
 
 function update(change: (current: Progress) => Progress) {
-  const next = change(getProgress())
+  const before = getProgress()
+  const next = change(before)
   try {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(next))
   } catch {
@@ -53,6 +55,18 @@ function update(change: (current: Progress) => Progress) {
     cached = next
   }
   for (const listener of listeners) listener()
+  if (next !== before) for (const listener of changeListeners) listener(before, next)
+}
+
+/**
+ * Calls back with the progress before and after each change made in this tab. Analytics uses
+ * it to notice tasks solved and lessons finished, wherever in the app that happens.
+ */
+export function onProgressChange(listener: (before: Progress, after: Progress) => void) {
+  changeListeners.add(listener)
+  return () => {
+    changeListeners.delete(listener)
+  }
 }
 
 export function markSolved(taskId: string, firstTry: boolean) {

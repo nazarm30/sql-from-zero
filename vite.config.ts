@@ -30,6 +30,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.tsx'],
+    // The statistics service has its own tests, run from worker/.
+    exclude: ['**/node_modules/**', 'worker/**'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },
 })

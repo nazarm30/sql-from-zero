@@ -1,0 +1,24 @@
+{
+  "name": "sfz-api",
+  "private": true,
+  "type": "module",
+  "description": "SQL from Zero course statistics service (Cloudflare Workers + D1).",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test",
+    "db:migrate": "wrangler d1 migrations apply sfz-events --remote",
+    "deploy": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^26.6.12",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  }
+}
