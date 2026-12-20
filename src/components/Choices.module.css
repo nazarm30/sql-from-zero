@@ -41,9 +41,17 @@
 }
 
 .option[data-kind='number'] {
+  padding-inline: 10px;
   text-align: center;
   font-size: 20px;
   font-weight: 800;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .option[data-kind='number'] {
+    font-size: 17px;
+  }
 }
 
 .option[data-kind='code'] {

@@ -123,3 +123,32 @@ describe('lesson banner on a task', () => {
     )
   })
 })
+
+describe('the GROUP BY animation', () => {
+  it('steps from rows, to groups, to one row per group', async () => {
+    const { user } = renderAt('/levels/3/lessons/4')
+    expect(await screen.findByText('Watch GROUP BY status')).toBeInTheDocument()
+    expect(screen.getByText(/Nine orders, one row each/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '1Rows' })).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(screen.getByRole('button', { name: '2Groups' }))
+    expect(screen.getByText(/one pile per status/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '3One row each' }))
+    expect(screen.getByText(/Each pile shrinks into one row/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '3One row each' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    // The real result for all 240 orders still follows the animation.
+    expect(await screen.findByText(/4 rows × 2 columns/)).toBeInTheDocument()
+  })
+
+  it('speaks Ukrainian too', async () => {
+    const { user } = renderAt('/levels/3/lessons/4')
+    await screen.findByText('Watch GROUP BY status')
+    await user.click(screen.getByRole('button', { name: 'УКР' }))
+    expect(screen.getByText('Подивіться, як працює GROUP BY status')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Відтворити' })).toBeInTheDocument()
+  })
+})

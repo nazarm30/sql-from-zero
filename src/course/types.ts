@@ -144,6 +144,21 @@ export interface QuickCheck {
   wrong: Localized
 }
 
+/**
+ * An animation of GROUP BY on a few real rows: they slide into groups, then each group
+ * shrinks into one row with its count. The tests check the rows against the data.
+ */
+export interface GroupingDemo {
+  table: TableName
+  /** The column that names each row, like `order_id`. */
+  key: string
+  /** The column the rows are grouped by, like `status`. */
+  by: string
+  rows: ReadonlyArray<readonly [key: number | string, value: string]>
+  /** What the student sees at each stage: the rows, the groups, one row per group. */
+  captions: readonly [Localized, Localized, Localized]
+}
+
 export interface LessonStep {
   title: Localized
   /** Olena's explanation. `code` and **bold** are supported. */
@@ -154,6 +169,8 @@ export interface LessonStep {
     show: 'live' | Illustration
     /** Rows shown from a live result. Default 6. */
     rows?: number
+    /** Plays before the result, for ideas that are easier to see than to read. */
+    demo?: GroupingDemo
   }
   check?: QuickCheck
 }

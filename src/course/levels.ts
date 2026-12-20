@@ -2,10 +2,12 @@ import { level0Lessons } from './lessons/level0'
 import { level1Lessons } from './lessons/level1'
 import { level2Lessons } from './lessons/level2'
 import { level3Lessons } from './lessons/level3'
+import { level4Lessons } from './lessons/level4'
 import { level0 } from './tasks/level0'
 import { level1 } from './tasks/level1'
 import { level2 } from './tasks/level2'
 import { level3 } from './tasks/level3'
+import { level4 } from './tasks/level4'
 import type { Lesson, Level, TableName, Task } from './types'
 
 /** The nine levels in their recommended order. Tasks arrive level by level. */
@@ -65,10 +67,10 @@ export const LEVELS: Level[] = [
       en: 'Maya wants a report on her desk every Monday.',
       uk: 'Мая хоче щопонеділка бачити звіт у себе на столі.',
     },
-    concepts: ['HAVING', 'WHERE vs HAVING'],
+    concepts: ['HAVING', 'WHERE vs HAVING', 'Query order'],
     newTables: [],
-    lessons: [],
-    tasks: [],
+    lessons: level4Lessons,
+    tasks: level4,
   },
   {
     id: 5,

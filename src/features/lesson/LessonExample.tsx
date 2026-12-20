@@ -5,6 +5,7 @@ import { useEngine } from '../../engine/hooks'
 import type { RunOutcome } from '../../engine/types'
 import { useI18n } from '../../i18n/context'
 import { ResultTable } from '../task/ResultTable'
+import { GroupingDemo } from './GroupingDemo'
 import styles from './LessonExample.module.css'
 
 type Example = NonNullable<LessonStep['example']>
@@ -21,6 +22,7 @@ export function LessonExample({
   return (
     <figure className={styles.example} aria-label={t('lesson.example')}>
       <SqlCode sql={example.sql} className={styles.sql} />
+      {example.demo && <GroupingDemo demo={example.demo} />}
       {example.show === 'live' ? (
         <LiveResult sql={example.sql} tables={tables} rows={example.rows ?? 6} />
       ) : (

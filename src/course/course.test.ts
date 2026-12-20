@@ -140,6 +140,20 @@ describe('tasks', () => {
     const level = findTask(3, 1)!.level
     const outcome = await engine.run('SELECT status, COUNT(*) FROM orders;', tablesFor(level))
     expect(outcome.kind === 'result' && outcome.result.rows).toEqual([['Delivered', 240]])
+
+    // HAVING on a plain column checks one row per group. Level 4's Fix task says the
+    // numbers come out as if cancelled orders were included.
+    const having = await engine.run(
+      "SELECT promo_code, COUNT(*) FROM orders GROUP BY promo_code HAVING status <> 'Cancelled';",
+      tablesFor(level),
+    )
+    const all = await engine.run(
+      'SELECT promo_code, COUNT(*) FROM orders GROUP BY promo_code;',
+      tablesFor(level),
+    )
+    expect(having.kind === 'result' && having.result.rows).toEqual(
+      all.kind === 'result' && all.result.rows,
+    )
   })
 
   it('keep challenges at the end of a level', () => {
@@ -174,6 +188,27 @@ describe('lessons', () => {
       ...allTasks.map(({ task }) => task.id),
     ]
     expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('animate real rows: every demo row has the value it shows', async () => {
+    const demos = allLessons.flatMap(({ level, lesson }) =>
+      lesson.steps.flatMap((step) =>
+        step.example?.demo ? [{ level, demo: step.example.demo }] : [],
+      ),
+    )
+    expect(demos.length).toBeGreaterThan(0)
+    for (const { level, demo } of demos) {
+      const keys = demo.rows.map(([key]) => (typeof key === 'number' ? key : `'${key}'`))
+      const outcome = await engine.run(
+        `SELECT ${demo.key}, ${demo.by} FROM ${demo.table} WHERE ${demo.key} IN (${keys.join(', ')})`,
+        tablesFor(level),
+      )
+      if (outcome.kind !== 'result') throw new Error('demo query failed')
+      const actual = new Map(outcome.result.rows.map((row) => [String(row[0]), row[1]]))
+      expect(demo.rows.map(([key, value]) => [String(key), value])).toEqual(
+        demo.rows.map(([key]) => [String(key), actual.get(String(key))]),
+      )
+    }
   })
 
   it.each(allLessons.map(({ level, lesson }) => [lesson.id, level, lesson] as const))(

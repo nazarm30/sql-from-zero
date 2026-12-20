@@ -353,12 +353,42 @@ export const level3Lessons: Lesson[] = [
       {
         title: { en: 'One row per group', uk: 'Один рядок на групу' },
         text: {
-          en: '`COUNT(*)` on its own gives one number for the whole table. **GROUP BY** first sorts the rows into groups that share a value, then gives one row per group. Here that’s a count for each status.',
-          uk: '`COUNT(*)` сам по собі дає одне число на всю таблицю. **GROUP BY** спершу розкладає рядки на групи з однаковим значенням, а потім дає по рядку на групу. Тут це кількість для кожного статусу.',
+          en: '`COUNT(*)` on its own gives one number for the whole table. **GROUP BY** first sorts the rows into groups that share a value, then shrinks each group into one row. Watch it happen with nine of our orders, then see the result for all 240.',
+          uk: '`COUNT(*)` сам по собі дає одне число на всю таблицю. **GROUP BY** спершу розкладає рядки на групи з однаковим значенням, а потім стискає кожну групу в один рядок. Подивіться, як це відбувається з дев’ятьма нашими замовленнями, а потім — результат для всіх 240.',
         },
         example: {
           sql: 'SELECT status, COUNT(*) AS orders\nFROM orders\nGROUP BY status;',
           show: 'live',
+          demo: {
+            table: 'orders',
+            key: 'order_id',
+            by: 'status',
+            rows: [
+              [1001, 'Delivered'],
+              [1050, 'Cancelled'],
+              [1060, 'Returned'],
+              [1002, 'Delivered'],
+              [1234, 'Shipped'],
+              [1003, 'Delivered'],
+              [1086, 'Returned'],
+              [1235, 'Shipped'],
+              [1004, 'Delivered'],
+            ],
+            captions: [
+              {
+                en: 'Nine orders, one row each, in no particular order.',
+                uk: 'Дев’ять замовлень, по рядку на кожне, у довільному порядку.',
+              },
+              {
+                en: 'GROUP BY puts the orders with the same `status` together: one pile per status.',
+                uk: 'GROUP BY збирає замовлення з однаковим `status` разом: одна купка на кожен статус.',
+              },
+              {
+                en: 'Each pile shrinks into one row, and `COUNT(*)` says how many rows were in it.',
+                uk: 'Кожна купка стискається в один рядок, а `COUNT(*)` показує, скільки рядків у ній було.',
+              },
+            ],
+          },
         },
         check: {
           question: {

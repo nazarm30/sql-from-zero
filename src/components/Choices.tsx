@@ -4,8 +4,9 @@ import styles from './Choices.module.css'
 
 type LabelKind = 'number' | 'code' | 'text'
 
-const kindOf = (label: string | Localized): LabelKind =>
-  typeof label !== 'string' ? 'text' : /^[\d.]+$/.test(label) ? 'number' : 'code'
+/** Short values such as 30, 4.14, 04 or 2026-04: shown big, bold and centred. */
+const isValue = (label: string | Localized) =>
+  typeof label === 'string' && /^-?[\d.,:/-]+$/.test(label)
 
 interface Props {
   labels: Array<string | Localized>
@@ -22,9 +23,13 @@ interface Props {
  */
 export function Choices({ labels, details, picked, answer, onPick }: Props) {
   const { language } = useI18n()
-  const allNumbers = labels.every((label) => kindOf(label) === 'number')
+  // One style per question, so options can be compared at a glance: values when every
+  // option is a value, otherwise SQL in code font and sentences in text.
+  const allValues = labels.every(isValue)
+  const kindOf = (label: string | Localized): LabelKind =>
+    allValues ? 'number' : typeof label === 'string' ? 'code' : 'text'
   return (
-    <div className={styles.options} data-layout={allNumbers ? 'grid' : 'list'}>
+    <div className={styles.options} data-layout={allValues ? 'grid' : 'list'}>
       {labels.map((label, i) => (
         <button
           key={i}
