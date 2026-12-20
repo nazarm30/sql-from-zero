@@ -8,8 +8,8 @@ import styles from './SchemaDialog.module.css'
 interface Props {
   table: TableInfo
   onClose(): void
-  /** Puts a column name into the editor. */
-  onPickColumn(name: string): void
+  /** Puts a column name into the editor; absent when there is no editor. */
+  onPickColumn?: (name: string) => void
   /** Runs a query on this level's tables, for the preview. */
   runPreview(sql: string): Promise<RunOutcome>
 }
@@ -94,13 +94,17 @@ export function SchemaDialog({ table, onClose, onPickColumn, runPreview }: Props
               {table.columns.map((column) => (
                 <tr key={column.name}>
                   <th scope="row">
-                    <button
-                      type="button"
-                      className={styles.columnName}
-                      onClick={() => onPickColumn(column.name)}
-                    >
-                      {column.name}
-                    </button>
+                    {onPickColumn ? (
+                      <button
+                        type="button"
+                        className={styles.columnName}
+                        onClick={() => onPickColumn(column.name)}
+                      >
+                        {column.name}
+                      </button>
+                    ) : (
+                      <span className={styles.columnName}>{column.name}</span>
+                    )}
                   </th>
                   <td className={styles.type}>{t(`schema.type.${column.kind}`)}</td>
                   <td>
@@ -124,7 +128,7 @@ export function SchemaDialog({ table, onClose, onPickColumn, runPreview }: Props
         </div>
 
         <footer className={styles.footer}>
-          <span className={styles.tip}>{t('schema.tip')}</span>
+          <span className={styles.tip}>{onPickColumn && t('schema.tip')}</span>
           {preview?.kind !== 'result' && (
             <button
               type="button"

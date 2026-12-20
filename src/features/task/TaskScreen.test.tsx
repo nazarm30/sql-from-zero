@@ -56,7 +56,7 @@ describe('task screen', () => {
     expect(
       screen.getByRole('link', { name: 'Level 1 · First day: the catalogue' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/Task 1 of 5/)).toBeInTheDocument()
+    expect(screen.getByText(/Task 1 of 8/)).toBeInTheDocument()
     const message = screen.getByRole('region', { name: 'Message from Maya Chen' })
     expect(message).toHaveTextContent('Founder and CEO')
     expect(screen.getByRole('button', { name: 'products' })).toBeInTheDocument()
@@ -92,7 +92,7 @@ describe('task screen', () => {
       '/levels/1/tasks/2',
     )
     expect(getProgress().solved['l1-names-prices']).toMatchObject({ firstTry: false })
-    expect(screen.getByRole('link', { name: /Your progress: 1 of 5 tasks/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Your progress: 1 of 8 tasks/ })).toBeInTheDocument()
   })
 
   it('celebrates a first-try answer', async () => {
@@ -151,7 +151,7 @@ describe('task screen', () => {
   })
 
   it('insists on the keyword a task practises', async () => {
-    const { user, write } = await openTask('/levels/1/tasks/5')
+    const { user, write } = await openTask('/levels/1/tasks/6')
     await write('SELECT category FROM products GROUP BY category')
     await user.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(await screen.findByText('Right result, but…')).toBeInTheDocument()

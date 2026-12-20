@@ -52,9 +52,7 @@ export function ResultTable({ result, title, compact = false, limit = SHOWN_ROWS
                     return (
                       <td
                         key={c}
-                        data-numeric={
-                          (typeof value === 'number' && isNumericColumn(type)) || undefined
-                        }
+                        data-numeric={isNumericColumn(type) || undefined}
                         data-null={value === null || undefined}
                       >
                         {formatCell(value, type)}

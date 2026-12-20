@@ -17,7 +17,7 @@ describe('level map', () => {
     ).toBeInTheDocument()
     expect(cards()).toHaveLength(9)
     expect(card(1)).toHaveTextContent('Level 1First day: the catalogue')
-    expect(card(1)).toHaveTextContent('5 tasks')
+    expect(card(1)).toHaveTextContent('8 tasks')
     expect(card(1)).toHaveTextContent('Start')
     expect(within(card(2)).getByText('LIKE')).toBeInTheDocument()
     expect(card(0)).toHaveTextContent('Coming soon')
@@ -29,7 +29,7 @@ describe('level map', () => {
     renderAt('/levels')
     await screen.findByRole('heading', { level: 1 })
     expect(card(1)).toHaveTextContent('In progress')
-    expect(card(1)).toHaveTextContent('2 of 5 · Continue')
+    expect(card(1)).toHaveTextContent('2 of 8 · Continue')
     expect(card(1)).toHaveAttribute('aria-current', 'step')
   })
 
@@ -38,7 +38,7 @@ describe('level map', () => {
     renderAt('/levels')
     await screen.findByRole('heading', { level: 1 })
     expect(card(1)).toHaveTextContent('Done')
-    expect(card(1)).toHaveTextContent('5 of 5 · Review')
+    expect(card(1)).toHaveTextContent('8 of 8 · Review')
   })
 
   it('filters levels by progress', async () => {
@@ -72,8 +72,8 @@ describe('level map', () => {
     await screen.findByRole('heading', { level: 1 })
     await user.click(screen.getByRole('button', { name: 'УКР' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Рівні' })).toBeInTheDocument()
-    expect(card(1)).toHaveTextContent('5 завдань')
-    expect(screen.getByRole('link', { name: /Ваш прогрес: 0 з 5 завдань/ })).toBeInTheDocument()
+    expect(card(1)).toHaveTextContent('8 завдань')
+    expect(screen.getByRole('link', { name: /Ваш прогрес: 0 з 8 завдань/ })).toBeInTheDocument()
   })
 })
 
@@ -84,7 +84,7 @@ describe('level page', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'First day: the catalogue' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('2 of 5 done')).toBeInTheDocument()
+    expect(screen.getByText('2 of 8 done')).toBeInTheDocument()
 
     const items = within(screen.getByRole('region', { name: 'Lessons and tasks' })).getAllByRole(
       'link',
@@ -96,8 +96,11 @@ describe('level page', () => {
       '/levels/1/lessons/2',
       '/levels/1/tasks/3',
       '/levels/1/tasks/4',
-      '/levels/1/lessons/3',
       '/levels/1/tasks/5',
+      '/levels/1/lessons/3',
+      '/levels/1/tasks/6',
+      '/levels/1/tasks/7',
+      '/levels/1/tasks/8',
     ])
     expect(items[0]).toHaveTextContent('Lesson: Choosing columns with SELECT')
     expect(items[0]).toHaveTextContent('Olena Koval · 4 steps')
@@ -171,7 +174,7 @@ describe('progress around the site', () => {
   it('shows course progress in the header, leading to the map', async () => {
     solve(LEVEL1[0]!)
     renderAt('/')
-    const meter = await screen.findByRole('link', { name: /Your progress: 1 of 5 tasks/ })
+    const meter = await screen.findByRole('link', { name: /Your progress: 1 of 8 tasks/ })
     expect(meter).toHaveAttribute('href', '/levels')
   })
 
@@ -207,7 +210,7 @@ describe('progress around the site', () => {
     const links = within(nav).getAllByRole('link')
     expect(links).toHaveLength(9)
     expect(links[1]).toHaveAttribute('aria-current', 'true')
-    expect(links[1]).toHaveTextContent('1 of 5 done')
+    expect(links[1]).toHaveTextContent('1 of 8 done')
     expect(
       screen.getByRole('link', { name: 'Level 1 · First day: the catalogue' }),
     ).toHaveAttribute('href', '/levels/1')

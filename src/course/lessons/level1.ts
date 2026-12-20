@@ -243,7 +243,7 @@ export const level1Lessons: Lesson[] = [
   {
     id: 'l1-lesson-distinct',
     title: { en: 'Removing repeats with DISTINCT', uk: 'Прибираємо повтори за допомогою DISTINCT' },
-    beforeTask: 5,
+    beforeTask: 6,
     steps: [
       {
         title: { en: 'Values repeat', uk: 'Значення повторюються' },

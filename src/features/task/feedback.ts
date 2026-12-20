@@ -10,7 +10,6 @@ export type FeedbackState =
   | { kind: 'timeout' }
   | { kind: 'broken' }
   | { kind: 'wrong'; verdict: Exclude<Verdict, { correct: true }> }
-  | { kind: 'correct'; firstTry: boolean }
 
 export interface FeedbackText {
   tone: 'info' | 'wrong' | 'correct'
@@ -107,7 +106,7 @@ function describeVerdict(
 
 /** Turns what happened into words, in the current language. */
 export function describeFeedback(
-  state: Exclude<FeedbackState, { kind: 'correct' }>,
+  state: FeedbackState,
   i18n: Pick<I18nValue, 't' | 'tn'>,
 ): FeedbackText {
   const { t } = i18n

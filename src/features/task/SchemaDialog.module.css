@@ -124,7 +124,12 @@
   white-space: nowrap;
 }
 
-.columnName:hover {
+span.columnName {
+  display: inline-flex;
+  align-items: center;
+}
+
+button.columnName:hover {
   background: var(--color-tint);
   color: var(--color-fern);
 }

@@ -27,7 +27,7 @@ describe('level progress', () => {
     expect(levelProgress(level1, {}).status).toBe('not-started')
     expect(levelProgress(level1, solved(all[0]!))).toEqual({
       solved: 1,
-      total: 5,
+      total: 8,
       status: 'in-progress',
     })
     expect(levelProgress(level1, solved(...all)).status).toBe('done')
@@ -35,7 +35,7 @@ describe('level progress', () => {
 
   it('ignores saved ids of tasks that no longer exist', () => {
     expect(levelProgress(level1, solved('an-old-task', all[0]!)).solved).toBe(1)
-    expect(courseProgress(solved('an-old-task'))).toEqual({ solved: 0, total: 5 })
+    expect(courseProgress(solved('an-old-task'))).toEqual({ solved: 0, total: 8 })
   })
 })
 

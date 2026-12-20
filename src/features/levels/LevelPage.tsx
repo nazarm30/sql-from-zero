@@ -4,7 +4,7 @@ import { CheckIcon } from '../../components/CheckIcon'
 import { CHARACTERS } from '../../course/characters'
 import { LEVELS, lessonPath, taskPath } from '../../course/levels'
 import { LevelIcon } from '../../course/LevelIcon'
-import { pick, type Lesson, type Level, type Task } from '../../course/types'
+import { kindOf, pick, type Lesson, type Level, type Task } from '../../course/types'
 import { useI18n } from '../../i18n/context'
 import { NotFoundPage } from '../../pages/NotFoundPage'
 import { useProgress, type Progress } from '../../progress/progress'
@@ -160,6 +160,7 @@ function LevelView({ level }: { level: Level }) {
                 )
               }
               const done = Boolean(solved[item.task.id])
+              const kind = kindOf(item.task)
               return (
                 <li key={item.task.id}>
                   <Link
@@ -172,7 +173,14 @@ function LevelView({ level }: { level: Level }) {
                       {done ? <CheckIcon /> : item.number}
                     </span>
                     <span className={styles.taskText}>
-                      <span className={styles.taskTitle}>{pick(item.task.title, language)}</span>
+                      <span className={styles.taskTitle}>
+                        {pick(item.task.title, language)}
+                        {kind !== 'write' && (
+                          <span className={styles.kindChip} data-kind={kind}>
+                            {t(`kind.${kind}`)}
+                          </span>
+                        )}
+                      </span>
                       <span className={styles.taskFrom}>
                         {pick(CHARACTERS[item.task.from].name, language)}
                       </span>

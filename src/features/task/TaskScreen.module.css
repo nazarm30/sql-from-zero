@@ -34,11 +34,164 @@
 }
 
 .title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
   margin: 0;
   font-size: clamp(26px, 4vw, 32px);
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.01em;
+}
+
+/* Task kinds: Fix, Predict, Challenge */
+.kindBadge {
+  --kind: var(--color-amber);
+  --kind-bg: var(--color-amber-tint);
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--kind-bg);
+  color: var(--kind);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.kindBadge[data-kind='predict'],
+.kindNote[data-kind='predict'] {
+  --kind: var(--color-fig);
+  --kind-bg: var(--color-fig-tint);
+}
+
+.kindBadge[data-kind='challenge'],
+.kindNote[data-kind='challenge'] {
+  --kind: #ffffff;
+  --kind-bg: var(--color-fern);
+}
+
+.kindNote {
+  --kind: var(--color-amber);
+  margin: 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--kind);
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+
+.kindNote[data-kind='challenge'] {
+  --kind: var(--color-fern);
+}
+
+/* Predict: the query, the question and the choices */
+.predict {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.predictQuery {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--color-code-bg);
+}
+
+.predictQuestion {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.predictWhy {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.predictWhy[data-state='right'] {
+  background: var(--color-success-tint);
+  color: var(--color-fern-strong);
+}
+
+.predictWhy[data-state='wrong'] {
+  background: var(--color-fig-tint);
+  color: var(--color-fig-ink);
+}
+
+/* Level complete */
+.complete {
+  display: flex;
+  gap: 18px;
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  background: var(--color-fern);
+  color: #ffffff;
+}
+
+.completeIcon {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--color-fern-light);
+}
+
+.completeText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.completeTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.completeBody {
+  margin: 0;
+  color: var(--color-success-tint);
+}
+
+.completeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 8px;
+}
+
+.complete .nextLink {
+  background: #ffffff;
+  color: var(--color-fern);
+}
+
+.complete .nextLink:hover {
+  background: var(--color-success-tint);
+  color: var(--color-fern-strong);
+}
+
+.completeSecondary {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.completeSecondary:hover {
+  color: var(--color-success-tint);
+}
+
+@media (max-width: 560px) {
+  .complete {
+    flex-direction: column;
+  }
 }
 
 /* Olena's lesson for this task */

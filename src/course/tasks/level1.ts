@@ -1,6 +1,9 @@
 import type { Task } from '../types'
 
-/** Level 1 · First day: the catalogue. Maya asks; only the products table is available. */
+/**
+ * Level 1 · First day: the catalogue. Maya asks; only the products table is available.
+ * One task of each kind so far; the level grows to 16 tasks with the course content.
+ */
 export const level1: Task[] = [
   {
     id: 'l1-names-prices',
@@ -76,6 +79,32 @@ export const level1: Task[] = [
     check: { checkColumnNames: true },
   },
   {
+    id: 'l1-fix-comma',
+    kind: 'fix',
+    title: { en: 'One column short', uk: 'Бракує колонки' },
+    from: 'maya',
+    message: {
+      en: "I tried writing my own query for names and prices, but I only get one column, and it's called price! It's in the editor. Can you fix it?",
+      uk: 'Я спробувала сама написати запит для назв і цін, але бачу лише одну колонку, та ще й із назвою price! Він уже в редакторі. Можете його виправити?',
+    },
+    reply: {
+      en: "A comma! I'd never have spotted that.",
+      uk: 'Кома! Я б ніколи її не помітила.',
+    },
+    broken: 'SELECT name price\nFROM products;',
+    solution: 'SELECT name, price\nFROM products;',
+    hints: [
+      {
+        en: 'Run the query and look at the column name in the result. Where did `price` come from?',
+        uk: 'Виконайте запит і подивіться на назву колонки в результаті. Звідки там узялося `price`?',
+      },
+      {
+        en: 'Without a comma, SQL reads `price` as a new name for `name`, as if you wrote `name AS price`.',
+        uk: 'Без коми SQL сприймає `price` як нову назву для `name`, ніби ви написали `name AS price`.',
+      },
+    ],
+  },
+  {
     id: 'l1-margin',
     title: { en: 'What we earn on each product', uk: 'Скільки ми заробляємо на кожному товарі' },
     from: 'maya',
@@ -124,5 +153,63 @@ export const level1: Task[] = [
       },
     ],
     check: { requires: ['DISTINCT'] },
+  },
+  {
+    id: 'l1-predict-null',
+    kind: 'predict',
+    title: { en: 'Guess before you run', uk: 'Вгадайте, перш ніж виконати' },
+    from: 'maya',
+    message: {
+      en: 'Quick game before lunch! Without running anything: how many rows do you think this query returns?',
+      uk: 'Коротка гра перед обідом! Нічого не виконуючи, скажіть: скільки рядків, на вашу думку, поверне цей запит?',
+    },
+    reply: {
+      en: "Ha, you got it! I'd have said two.",
+      uk: 'Ха, вгадали! Я б сказала, що два.',
+    },
+    query: 'SELECT DISTINCT pet_safe\nFROM products;',
+    question: { en: 'How many rows will it return?', uk: 'Скільки рядків він поверне?' },
+    options: [
+      {
+        label: '2',
+        why: {
+          en: 'Plants have 0 or 1, but pots and the other products have no value at all, and DISTINCT counts that empty value, NULL, as one more.',
+          uk: 'У рослин 0 або 1, але в горщиків та інших товарів значення немає взагалі, і DISTINCT рахує це порожнє значення, NULL, як ще одне.',
+        },
+      },
+      {
+        label: '3',
+        why: {
+          en: 'Yes: 0, 1 and NULL. Pots, care products and accessories have no pet_safe value, and DISTINCT treats that empty value as one more.',
+          uk: 'Так: 0, 1 і NULL. У горщиків, засобів догляду й аксесуарів немає значення pet_safe, і DISTINCT вважає це порожнє значення ще одним.',
+        },
+      },
+      {
+        label: '30',
+        why: {
+          en: 'That would be without DISTINCT: one row per product. DISTINCT keeps each value once.',
+          uk: 'Так було б без DISTINCT: по рядку на кожен товар. DISTINCT залишає кожне значення один раз.',
+        },
+      },
+    ],
+    answer: 1,
+    verify: (result) => String(result.rows.length),
+  },
+  {
+    id: 'l1-challenge-spring',
+    kind: 'challenge',
+    title: { en: 'Spring sale prices', uk: 'Весняні ціни' },
+    from: 'maya',
+    message: {
+      en: "Spring is coming, and I'm planning a 20% sale. For every product, show its name, the sale price as `spring_price`, and what we'd still earn on it as `spring_margin`.",
+      uk: 'Наближається весна, і я планую розпродаж зі знижкою 20%. Для кожного товару покажіть назву, ціну зі знижкою як `spring_price` і скільки ми все одно заробимо на ньому як `spring_margin`.',
+    },
+    reply: {
+      en: "Good news: we still make money on everything. Let's do it!",
+      uk: 'Добра новина: ми все одно заробляємо на кожному товарі. Робимо!',
+    },
+    solution:
+      'SELECT name,\n       price * 0.8 AS spring_price,\n       price * 0.8 - cost AS spring_margin\nFROM products;',
+    check: { checkColumnNames: true },
   },
 ]

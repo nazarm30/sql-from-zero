@@ -237,6 +237,30 @@
   font-weight: 600;
 }
 
+.kindChip {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-amber-tint);
+  color: var(--color-amber);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+.kindChip[data-kind='predict'] {
+  background: var(--color-fig-tint);
+  color: var(--color-fig);
+}
+
+.kindChip[data-kind='challenge'] {
+  background: var(--color-fern);
+  color: #ffffff;
+}
+
 .taskFrom {
   font-size: 13px;
   color: var(--color-muted);

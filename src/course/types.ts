@@ -1,4 +1,5 @@
 import type { CheckOptions } from '../engine/checker'
+import type { ResultSet } from '../engine/types'
 import type { Language } from '../i18n/languages'
 
 /** Course text in every language. TypeScript makes sure no translation is forgotten. */
@@ -42,11 +43,7 @@ export interface TableInfo {
   columns: ColumnInfo[]
 }
 
-/**
- * One task. Data values are English in both languages, so a task has a single reference
- * solution; only the words around it are translated. Text may use `backticks` for code.
- */
-export interface Task {
+interface TaskBase {
   /** Stable id, used to save progress. Never change it once published. */
   id: string
   title: Localized
@@ -55,12 +52,69 @@ export interface Task {
   message: Localized
   /** What they say when the answer is right. */
   reply: Localized
+}
+
+/**
+ * The usual task: write a query that answers the message. Data values are English in both
+ * languages, so a task has a single reference solution; only the words around it are
+ * translated. Text may use `backticks` for code.
+ */
+export interface WriteTask extends TaskBase {
+  kind?: 'write'
   solution: string
   hints: Localized[]
   /** SQL already in the editor when the task opens. */
   starter?: string
   check?: CheckOptions
 }
+
+/** A broken query is already in the editor; the student makes it do what the message asks. */
+export interface FixTask extends TaskBase {
+  kind: 'fix'
+  /** The query the student starts from. The tests make sure it never passes the check. */
+  broken: string
+  solution: string
+  hints: Localized[]
+  check?: CheckOptions
+}
+
+/** A Write task with no hints; the solution opens after three failed checks. */
+export interface ChallengeTask extends TaskBase {
+  kind: 'challenge'
+  solution: string
+  check?: CheckOptions
+}
+
+/** No editor: the student reads a query and predicts something about its result. */
+export interface PredictTask extends TaskBase {
+  kind: 'predict'
+  /** The query to read. Its real result is shown once the student answers correctly. */
+  query: string
+  question: Localized
+  /** Every option explains itself, the right one included. */
+  options: Array<{ label: string | Localized; why: Localized }>
+  /** Index of the right option. */
+  answer: number
+  /**
+   * Works out the right option's label from the query's real result, e.g. the row count.
+   * The tests compare it with `answer`, so the data and the question can't drift apart.
+   */
+  verify?: (result: ResultSet) => string
+}
+
+export type Task = WriteTask | FixTask | ChallengeTask | PredictTask
+/** Tasks answered by writing SQL in the editor. */
+export type EditorTask = WriteTask | FixTask | ChallengeTask
+export type TaskKind = NonNullable<Task['kind']>
+
+export const kindOf = (task: Task): TaskKind => task.kind ?? 'write'
+
+/** What the editor holds when a task opens, and after Start over. */
+export const starterOf = (task: EditorTask): string =>
+  task.kind === 'fix' ? task.broken : task.kind === 'challenge' ? '' : (task.starter ?? '')
+
+export const hintsOf = (task: Task): Localized[] =>
+  task.kind === undefined || task.kind === 'write' || task.kind === 'fix' ? task.hints : []
 
 /** One cell of a row-by-row illustration: text, or a coloured Yes / No. */
 export type IllustrationCell = string | Localized | { mark: 'yes' | 'no' }

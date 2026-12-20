@@ -13,8 +13,8 @@ Every query runs in the browser, so there is nothing to install. English and Ukr
 | 3    | Engine: running queries, checking answers, task screen            | Done  |
 | 4    | Course structure: level map, progress, navigation                 | Done  |
 | 5    | Step-by-step lessons                                              | Done  |
-| 6    | Fix, Predict and Challenge tasks                                  | Next  |
-| 7    | Content: 9 levels, 140 tasks, both languages                      |       |
+| 6    | Fix, Predict and Challenge tasks                                  | Done  |
+| 7    | Content: 9 levels, 140 tasks, both languages                      | Next  |
 | 8    | Launch polish: phones, accessibility, analytics, domain           |       |
 
 ## Run it on your computer
@@ -90,6 +90,17 @@ from a character, a reference solution, hints and a reply for when it's solved. 
 stay in English in both languages, so each task has one solution; only the words around it
 are translated. The tests run every reference solution against the real database and check
 the table descriptions against it too, so content mistakes are caught before students see them.
+
+Tasks come in four kinds, set by `kind`:
+
+| Kind      | What the student does                                           | Checked by                                      |
+| --------- | --------------------------------------------------------------- | ----------------------------------------------- |
+| Write     | Writes a query that answers the message (the default)           | Comparing results with the reference solution   |
+| Fix       | Repairs the broken query already in the editor                  | The same; tests make sure `broken` fails        |
+| Predict   | Reads a query and picks an answer; every option explains itself | The chosen option; `verify` ties it to the data |
+| Challenge | Writes a query with no hints; the solution opens after 3 tries  | Comparing results; always at the end of a level |
+
+Solving the last task of a level shows a short "Level complete" card.
 
 A lesson is a few steps placed right before the tasks that practise it (`beforeTask`). Each step
 has Olena's explanation, and can have an SQL example and a quick check. An example either runs

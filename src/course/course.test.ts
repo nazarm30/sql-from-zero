@@ -3,7 +3,7 @@ import { checkAnswer, codeOnly } from '../engine/checker'
 import { createTestEngine } from '../test/engine'
 import { LEVELS, findTask, nextTask, tablesFor } from './levels'
 import { TABLES } from './tables'
-import type { TableName } from './types'
+import { hintsOf, type TableName } from './types'
 
 const engine = createTestEngine()
 const allTasks = LEVELS.flatMap((level) => level.tasks.map((task) => ({ level, task })))
@@ -33,7 +33,17 @@ describe('tasks', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it.each(allTasks.map(({ level, task }) => [task.id, level, task] as const))(
+  const editorTasks = allTasks.flatMap(({ level, task }) =>
+    task.kind === 'predict' ? [] : [[task.id, level, task] as const],
+  )
+  const predictTasks = allTasks.flatMap(({ level, task }) =>
+    task.kind === 'predict' ? [[task.id, level, task] as const] : [],
+  )
+  const fixTasks = allTasks.flatMap(({ level, task }) =>
+    task.kind === 'fix' ? [[task.id, level, task] as const] : [],
+  )
+
+  it.each(editorTasks)(
     '%s: the reference solution runs on its level’s tables and passes its own check',
     async (_id, level, task) => {
       const outcome = await engine.run(task.solution, tablesFor(level))
@@ -45,9 +55,46 @@ describe('tasks', () => {
       const sortsWhenItMust =
         !task.check?.orderMatters || /ORDER\s+BY/.test(codeOnly(task.solution))
       expect(sortsWhenItMust).toBe(true)
-      expect(task.hints.length).toBeGreaterThan(0)
+      // Write and Fix tasks need hints; a Challenge has none by design.
+      expect(hintsOf(task).length > 0).toBe(task.kind !== 'challenge')
     },
   )
+
+  it.each(fixTasks)('%s: the broken query really is broken', async (_id, level, task) => {
+    const tables = tablesFor(level)
+    const [broken, reference] = await Promise.all([
+      engine.run(task.broken, tables),
+      engine.run(task.solution, tables),
+    ])
+    if (reference.kind !== 'result') throw new Error('reference failed')
+    const verdict =
+      broken.kind === 'result'
+        ? checkAnswer(broken.result, reference.result, task.broken, task.check)
+        : { correct: false }
+    expect(verdict.correct).toBe(false)
+  })
+
+  it.each(predictTasks)(
+    '%s: the query runs, the answer matches its real result, and every option explains itself',
+    async (_id, level, task) => {
+      const outcome = await engine.run(task.query, tablesFor(level))
+      if (outcome.kind !== 'result') throw new Error(`query failed: ${task.query}`)
+      const right = task.options[task.answer]?.label
+      expect(task.verify ? task.verify(outcome.result) : right).toEqual(right)
+      expect(task.options.length).toBeGreaterThanOrEqual(3)
+      expect(task.options.length).toBeLessThanOrEqual(4)
+      expect(task.options[task.answer]).toBeDefined()
+      expect(task.options.every((option) => option.why.en && option.why.uk)).toBe(true)
+    },
+  )
+
+  it('keep challenges at the end of a level', () => {
+    for (const level of LEVELS) {
+      const kinds = level.tasks.map((task) => task.kind ?? 'write')
+      const first = kinds.indexOf('challenge')
+      expect(first === -1 || kinds.slice(first).every((kind) => kind === 'challenge')).toBe(true)
+    }
+  })
 })
 
 describe('table descriptions', () => {
