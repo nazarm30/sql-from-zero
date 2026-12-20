@@ -137,7 +137,7 @@ describe('task screen', () => {
     await user.click(screen.getByRole('button', { name: 'Hint 2 of 2' }))
     await user.click(screen.getByRole('button', { name: 'Show solution' }))
     expect(screen.getByText('One possible solution')).toBeInTheDocument()
-    expect(screen.getByText(/SELECT name, price/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Hints' })).toHaveTextContent('SELECT name, price')
   })
 
   it('checks column names when the task is about AS', async () => {

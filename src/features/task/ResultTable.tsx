@@ -11,15 +11,17 @@ interface Props {
   /** Words before the row and column counts, e.g. "Result". */
   title: string
   compact?: boolean
+  /** Rows drawn; the counts still describe the whole result. */
+  limit?: number
 }
 
-export function ResultTable({ result, title, compact = false }: Props) {
+export function ResultTable({ result, title, compact = false, limit = SHOWN_ROWS }: Props) {
   const { t, tn } = useI18n()
   const rowCount = tn('count.rows', result.rows.length)
   const rows = result.truncated ? t('result.moreThan', { rows: rowCount }) : rowCount
-  const shown = result.rows.slice(0, SHOWN_ROWS)
+  const shown = result.rows.slice(0, limit)
   const meta = [title, `${rows} × ${tn('count.columns', result.columns.length)}`]
-  if (result.rows.length > SHOWN_ROWS) meta.push(t('result.firstRows', { count: SHOWN_ROWS }))
+  if (result.rows.length > limit) meta.push(t('result.firstRows', { count: limit }))
 
   return (
     <section className={styles.panel} data-compact={compact || undefined} aria-label={title}>

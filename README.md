@@ -12,8 +12,8 @@ Every query runs in the browser, so there is nothing to install. English and Ukr
 | 2    | Dataset: generator script and the Fern & Fig database             | Done  |
 | 3    | Engine: running queries, checking answers, task screen            | Done  |
 | 4    | Course structure: level map, progress, navigation                 | Done  |
-| 5    | Step-by-step lessons                                              | Next  |
-| 6    | Fix, Predict and Challenge tasks                                  |       |
+| 5    | Step-by-step lessons                                              | Done  |
+| 6    | Fix, Predict and Challenge tasks                                  | Next  |
 | 7    | Content: 9 levels, 140 tasks, both languages                      |       |
 | 8    | Launch polish: phones, accessibility, analytics, domain           |       |
 
@@ -45,6 +45,7 @@ src/
   pages/          home and not-found pages
   features/task/  the task screen: SQL editor, results, feedback, table popup
   features/levels/ the level map, level pages, the levels sidebar and progress bars
+  features/lesson/ Olena's step-by-step lessons: examples, row-by-row tables, quick checks
   course/         course content: levels, tasks, characters, table descriptions
   engine/         runs SQL in the browser and checks answers
   progress/       solved tasks and drafts, saved in the visitor's browser
@@ -83,11 +84,18 @@ Levels without tasks yet show "Coming soon".
 
 ### Course content
 
-Levels live in `src/course/levels.ts` and tasks in `src/course/tasks/`. A task is a message
+Levels live in `src/course/levels.ts`, tasks in `src/course/tasks/` and lessons in
+`src/course/lessons/`. A task is a message
 from a character, a reference solution, hints and a reply for when it's solved. Data values
 stay in English in both languages, so each task has one solution; only the words around it
 are translated. The tests run every reference solution against the real database and check
 the table descriptions against it too, so content mistakes are caught before students see them.
+
+A lesson is a few steps placed right before the tasks that practise it (`beforeTask`). Each step
+has Olena's explanation, and can have an SQL example and a quick check. An example either runs
+on the real data (`show: 'live'`), so its result is always true, or comes with a small row-by-row
+table that explains it. Quick-check options can say why they are wrong. The tests run every
+example and check every quick check.
 
 ### Interface text
 

@@ -2,8 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useDocumentTitle } from '../../app/useDocumentTitle'
 import { RichText } from '../../components/RichText'
+import { SqlCode } from '../../components/SqlCode'
 import { CHARACTERS } from '../../course/characters'
-import { nextTask, tablesFor, taskPath, type TaskLocation } from '../../course/levels'
+import {
+  lessonForTask,
+  lessonPath,
+  nextTask,
+  tablesFor,
+  taskPath,
+  type TaskLocation,
+} from '../../course/levels'
 import { TABLES } from '../../course/tables'
 import { pick, type TableName } from '../../course/types'
 import { checkAnswer } from '../../engine/checker'
@@ -141,6 +149,7 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
   const solved = Boolean(progress.solved[task.id])
   const next = nextTask(location)
   const character = CHARACTERS[task.from]
+  const lesson = lessonForTask(location)
 
   return (
     <article className={styles.screen}>
@@ -159,6 +168,26 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
       </header>
 
       <StoryMessage from={task.from} message={task.message} />
+
+      {lesson && (
+        <div className={styles.lessonBanner}>
+          <span className={styles.lessonWho}>
+            <span className={styles.lessonAvatar} aria-hidden="true">
+              {CHARACTERS.olena.initials}
+            </span>
+            <span>
+              <strong>{t('lesson.banner')}</strong> {pick(lesson.lesson.title, language)}
+            </span>
+          </span>
+          <Link
+            to={lessonPath(lesson)}
+            state={{ returnTo: taskPath(location) }}
+            className={styles.lessonLink}
+          >
+            {t('lesson.open')}
+          </Link>
+        </div>
+      )}
 
       <div className={styles.tables}>
         <span className={styles.tablesLabel}>{t('task.tables')}</span>
@@ -266,7 +295,7 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
           {solutionShown && (
             <div className={styles.solution}>
               <strong>{t('solution.title')}</strong>
-              <pre className={styles.solutionCode}>{task.solution}</pre>
+              <SqlCode sql={task.solution} className={styles.solutionCode} />
               <p className={styles.solutionNote}>{t('solution.note')}</p>
             </div>
           )}

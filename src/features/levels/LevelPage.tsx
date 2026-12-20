@@ -2,13 +2,13 @@ import { Link, useParams } from 'react-router'
 import { useDocumentTitle } from '../../app/useDocumentTitle'
 import { CheckIcon } from '../../components/CheckIcon'
 import { CHARACTERS } from '../../course/characters'
-import { LEVELS, taskPath } from '../../course/levels'
+import { LEVELS, lessonPath, taskPath } from '../../course/levels'
 import { LevelIcon } from '../../course/LevelIcon'
-import { pick, type Level } from '../../course/types'
+import { pick, type Lesson, type Level, type Task } from '../../course/types'
 import { useI18n } from '../../i18n/context'
 import { NotFoundPage } from '../../pages/NotFoundPage'
-import { useProgress } from '../../progress/progress'
-import { levelProgress, nextInLevel } from '../../progress/stats'
+import { useProgress, type Progress } from '../../progress/progress'
+import { levelProgress, nextStepInLevel, type NextStep } from '../../progress/stats'
 import styles from './LevelPage.module.css'
 import { ProgressBar } from './ProgressBar'
 
@@ -20,26 +20,58 @@ export function LevelPage() {
   return <LevelView level={level} />
 }
 
+type Item =
+  { kind: 'lesson'; lesson: Lesson; number: number } | { kind: 'task'; task: Task; number: number }
+
+/** Lessons sit right before the tasks that practise them. */
+function itemsOf(level: Level): Item[] {
+  const items: Item[] = []
+  const lessonsBefore = (taskNumber: number) =>
+    level.lessons.forEach((lesson, i) => {
+      if (lesson.beforeTask === taskNumber) items.push({ kind: 'lesson', lesson, number: i + 1 })
+    })
+  level.tasks.forEach((task, i) => {
+    lessonsBefore(i + 1)
+    items.push({ kind: 'task', task, number: i + 1 })
+  })
+  level.lessons.forEach((lesson, i) => {
+    if (lesson.beforeTask > level.tasks.length)
+      items.push({ kind: 'lesson', lesson, number: i + 1 })
+  })
+  return items
+}
+
+const stepPath = (step: NextStep) =>
+  step.kind === 'lesson' ? lessonPath(step.location) : taskPath(step.location)
+
+function primaryAction(level: Level, progress: Progress, status: string) {
+  if (status === 'coming-soon') return null
+  if (status === 'done') {
+    const to =
+      level.lessons.length > 0 ? lessonPath({ level, number: 1 }) : taskPath({ level, number: 1 })
+    return { to, key: 'action.review' as const }
+  }
+  const next = nextStepInLevel(level, progress)
+  return {
+    to: next ? stepPath(next) : taskPath({ level, number: 1 }),
+    key: status === 'in-progress' ? ('action.continue' as const) : ('action.start' as const),
+  }
+}
+
 function LevelView({ level }: { level: Level }) {
-  const { language, t } = useI18n()
-  const { solved } = useProgress()
+  const { language, t, tn } = useI18n()
+  const progressData = useProgress()
+  const { solved, lessons } = progressData
   const title = pick(level.title, language)
   useDocumentTitle(`${title} · ${t('app.name')}`)
 
   const progress = levelProgress(level, solved)
-  const next = nextInLevel(level, solved)
+  const next = nextStepInLevel(level, progressData)
+  const action = primaryAction(level, progressData, progress.status)
+  const primary = action && { to: action.to, label: t(action.key) }
   const previousLevel = LEVELS.find((l) => l.id === level.id - 1)
   const nextLevel = LEVELS.find((l) => l.id === level.id + 1)
-
-  const primary =
-    progress.status === 'coming-soon'
-      ? null
-      : progress.status === 'done'
-        ? { to: taskPath({ level, number: 1 }), label: t('action.review') }
-        : {
-            to: next ? taskPath(next) : taskPath({ level, number: 1 }),
-            label: t(progress.status === 'in-progress' ? 'action.continue' : 'action.start'),
-          }
+  const isNext = (item: Item) => next?.kind === item.kind && next.location.number === item.number
 
   return (
     <div className={styles.page} data-status={progress.status}>
@@ -95,28 +127,58 @@ function LevelView({ level }: { level: Level }) {
           <p className={styles.comingSoon}>{t('level.comingSoon')}</p>
         ) : (
           <ol className={styles.tasks}>
-            {level.tasks.map((task, i) => {
-              const done = Boolean(solved[task.id])
-              const isNext = next?.task.id === task.id
+            {itemsOf(level).map((item) => {
+              const current = isNext(item)
+              if (item.kind === 'lesson') {
+                const read = Boolean(lessons[item.lesson.id])
+                return (
+                  <li key={item.lesson.id}>
+                    <Link
+                      to={lessonPath({ level, number: item.number })}
+                      className={styles.task}
+                      data-lesson
+                      data-done={read || undefined}
+                      data-next={current || undefined}
+                    >
+                      <span className={styles.lessonMark} aria-hidden="true">
+                        {read ? <CheckIcon /> : <BookIcon />}
+                      </span>
+                      <span className={styles.taskText}>
+                        <span className={styles.taskTitle}>
+                          <span className={styles.lessonLabel}>{t('lesson.row')}:</span>{' '}
+                          {pick(item.lesson.title, language)}
+                        </span>
+                        <span className={styles.taskFrom}>
+                          {pick(CHARACTERS.olena.name, language)} ·{' '}
+                          {tn('count.steps', item.lesson.steps.length)}
+                        </span>
+                      </span>
+                      {read && <span className="visually-hidden">, {t('lesson.read')}</span>}
+                      {current && <span className={styles.nextBadge}>{t('level.nextUp')}</span>}
+                    </Link>
+                  </li>
+                )
+              }
+              const done = Boolean(solved[item.task.id])
               return (
-                <li key={task.id}>
+                <li key={item.task.id}>
                   <Link
-                    to={taskPath({ level, number: i + 1 })}
+                    to={taskPath({ level, number: item.number })}
                     className={styles.task}
                     data-done={done || undefined}
-                    data-next={isNext || undefined}
+                    data-next={current || undefined}
                   >
                     <span className={styles.mark} aria-hidden="true">
-                      {done ? <CheckIcon /> : i + 1}
+                      {done ? <CheckIcon /> : item.number}
                     </span>
                     <span className={styles.taskText}>
-                      <span className={styles.taskTitle}>{pick(task.title, language)}</span>
+                      <span className={styles.taskTitle}>{pick(item.task.title, language)}</span>
                       <span className={styles.taskFrom}>
-                        {pick(CHARACTERS[task.from].name, language)}
+                        {pick(CHARACTERS[item.task.from].name, language)}
                       </span>
                     </span>
                     {done && <span className="visually-hidden">, {t('level.solved')}</span>}
-                    {isNext && <span className={styles.nextBadge}>{t('level.nextUp')}</span>}
+                    {current && <span className={styles.nextBadge}>{t('level.nextUp')}</span>}
                   </Link>
                 </li>
               )
@@ -142,5 +204,24 @@ function LevelView({ level }: { level: Level }) {
         )}
       </nav>
     </div>
+  )
+}
+
+function BookIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z" />
+      <path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z" />
+    </svg>
   )
 }

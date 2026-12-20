@@ -1,5 +1,6 @@
+import { level1Lessons } from './lessons/level1'
 import { level1 } from './tasks/level1'
-import type { Level, TableName, Task } from './types'
+import type { Lesson, Level, TableName, Task } from './types'
 
 /** The nine levels in their recommended order. Tasks arrive level by level. */
 export const LEVELS: Level[] = [
@@ -12,6 +13,7 @@ export const LEVELS: Level[] = [
     },
     concepts: [],
     newTables: ['products'],
+    lessons: [],
     tasks: [],
   },
   {
@@ -23,6 +25,7 @@ export const LEVELS: Level[] = [
     },
     concepts: ['SELECT', 'ORDER BY', 'LIMIT'],
     newTables: [],
+    lessons: level1Lessons,
     tasks: level1,
   },
   {
@@ -34,6 +37,7 @@ export const LEVELS: Level[] = [
     },
     concepts: ['WHERE', 'AND / OR', 'LIKE', 'NULL'],
     newTables: ['customers'],
+    lessons: [],
     tasks: [],
   },
   {
@@ -45,6 +49,7 @@ export const LEVELS: Level[] = [
     },
     concepts: ['COUNT', 'SUM', 'GROUP BY'],
     newTables: ['orders'],
+    lessons: [],
     tasks: [],
   },
   {
@@ -56,6 +61,7 @@ export const LEVELS: Level[] = [
     },
     concepts: ['HAVING', 'WHERE vs HAVING'],
     newTables: [],
+    lessons: [],
     tasks: [],
   },
   {
@@ -67,6 +73,7 @@ export const LEVELS: Level[] = [
     },
     concepts: ['CASE WHEN'],
     newTables: [],
+    lessons: [],
     tasks: [],
   },
   {
@@ -78,6 +85,7 @@ export const LEVELS: Level[] = [
     },
     concepts: ['INNER JOIN', 'LEFT JOIN'],
     newTables: ['order_items', 'gift_wraps'],
+    lessons: [],
     tasks: [],
   },
   {
@@ -89,6 +97,7 @@ export const LEVELS: Level[] = [
     },
     concepts: ['UNION', 'INTERSECT', 'EXCEPT'],
     newTables: ['market_sales', 'newsletter_subscribers'],
+    lessons: [],
     tasks: [],
   },
   {
@@ -101,6 +110,7 @@ export const LEVELS: Level[] = [
     concepts: [],
     final: true,
     newTables: [],
+    lessons: [],
     tasks: [],
   },
 ]
@@ -133,3 +143,28 @@ export function nextTask(current: TaskLocation): TaskLocation | null {
 
 export const taskPath = ({ level, number }: Pick<TaskLocation, 'level' | 'number'>) =>
   `/levels/${level.id}/tasks/${number}`
+
+export interface LessonLocation {
+  level: Level
+  lesson: Lesson
+  /** 1-based position among the level's lessons, as used in the URL. */
+  number: number
+}
+
+export function findLesson(levelId: number, number: number): LessonLocation | null {
+  const level = LEVELS.find((l) => l.id === levelId)
+  const lesson = level?.lessons[number - 1]
+  return level && lesson ? { level, lesson, number } : null
+}
+
+/** The lesson that teaches what a task practises: the last one placed before it. */
+export function lessonForTask({ level, number }: TaskLocation): LessonLocation | null {
+  let found: LessonLocation | null = null
+  level.lessons.forEach((lesson, i) => {
+    if (lesson.beforeTask <= number) found = { level, lesson, number: i + 1 }
+  })
+  return found
+}
+
+export const lessonPath = ({ level, number }: Pick<LessonLocation, 'level' | 'number'>) =>
+  `/levels/${level.id}/lessons/${number}`

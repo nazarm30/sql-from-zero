@@ -78,41 +78,72 @@ describe('level map', () => {
 })
 
 describe('level page', () => {
-  it('lists the tasks, marks solved ones and continues at the next one', async () => {
+  it('lists lessons and tasks in order, marks what is done and continues at the next step', async () => {
     solve(LEVEL1[0]!, LEVEL1[1]!)
     renderAt('/levels/1')
     expect(
       await screen.findByRole('heading', { level: 1, name: 'First day: the catalogue' }),
     ).toBeInTheDocument()
     expect(screen.getByText('2 of 5 done')).toBeInTheDocument()
+
+    const items = within(screen.getByRole('region', { name: 'Lessons and tasks' })).getAllByRole(
+      'link',
+    )
+    expect(items.map((item) => item.getAttribute('href'))).toEqual([
+      '/levels/1/lessons/1',
+      '/levels/1/tasks/1',
+      '/levels/1/tasks/2',
+      '/levels/1/lessons/2',
+      '/levels/1/tasks/3',
+      '/levels/1/tasks/4',
+      '/levels/1/lessons/3',
+      '/levels/1/tasks/5',
+    ])
+    expect(items[0]).toHaveTextContent('Lesson: Choosing columns with SELECT')
+    expect(items[0]).toHaveTextContent('Olena Koval · 4 steps')
+    expect(items[1]).toHaveTextContent('Names and prices')
+    expect(items[1]).toHaveTextContent('solved')
+    // The lesson before task 3 hasn't been read, so it comes next.
+    expect(items[3]).toHaveTextContent('Next up')
     expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute(
+      'href',
+      '/levels/1/lessons/2',
+    )
+  })
+
+  it('goes straight to the next task once its lesson has been read', async () => {
+    localStorage.setItem(
+      'sfz.progress',
+      JSON.stringify({
+        solved: {
+          'l1-names-prices': { at: '', firstTry: true },
+          'l1-stock': { at: '', firstTry: true },
+        },
+        drafts: {},
+        lessons: { 'l1-lesson-as': { at: '' } },
+      }),
+    )
+    renderAt('/levels/1')
+    expect(await screen.findByRole('link', { name: 'Continue' })).toHaveAttribute(
       'href',
       '/levels/1/tasks/3',
     )
-
-    const tasks = within(screen.getByRole('region', { name: 'Tasks' })).getAllByRole('link')
-    expect(tasks).toHaveLength(5)
-    expect(tasks[0]).toHaveTextContent('Names and prices')
-    expect(tasks[0]).toHaveTextContent('solved')
-    expect(tasks[2]).toHaveTextContent('Next up')
-    expect(tasks[2]).not.toHaveTextContent('solved')
-    expect(tasks[4]).toHaveAttribute('href', '/levels/1/tasks/5')
   })
 
-  it('offers Start, then Review once everything is solved', async () => {
+  it('starts a new level with its first lesson', async () => {
     renderAt('/levels/1')
     expect(await screen.findByRole('link', { name: 'Start' })).toHaveAttribute(
       'href',
-      '/levels/1/tasks/1',
+      '/levels/1/lessons/1',
     )
   })
 
-  it('offers a review of a finished level from the first task', async () => {
+  it('offers a review of a finished level from its first lesson', async () => {
     solve(...LEVEL1)
     renderAt('/levels/1')
     expect(await screen.findByRole('link', { name: 'Review' })).toHaveAttribute(
       'href',
-      '/levels/1/tasks/1',
+      '/levels/1/lessons/1',
     )
   })
 
@@ -148,7 +179,7 @@ describe('progress around the site', () => {
     renderAt('/')
     expect(await screen.findByRole('link', { name: 'Start the course' })).toHaveAttribute(
       'href',
-      '/levels/1/tasks/1',
+      '/levels/1/lessons/1',
     )
     expect(screen.getByRole('link', { name: 'See all levels' })).toHaveAttribute('href', '/levels')
   })
@@ -156,10 +187,11 @@ describe('progress around the site', () => {
   it('lets a returning student continue where they left off', async () => {
     solve(LEVEL1[0]!, LEVEL1[1]!)
     renderAt('/')
-    expect(await screen.findByRole('link', { name: 'Continue: Level 1 · Task 3' })).toHaveAttribute(
-      'href',
-      '/levels/1/tasks/3',
-    )
+    expect(
+      await screen.findByRole('link', {
+        name: 'Continue: Level 1 · Lesson: Renaming and calculating',
+      }),
+    ).toHaveAttribute('href', '/levels/1/lessons/2')
   })
 
   it('tells a student when they have solved everything so far', async () => {

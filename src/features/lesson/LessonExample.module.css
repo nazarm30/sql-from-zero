@@ -1,0 +1,79 @@
+.example {
+  margin: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.sql {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.status {
+  margin: 0;
+  padding: 14px 18px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* The result table already has its own frame; inside the example it sits flush. */
+.result > section {
+  border: 0;
+  border-radius: 0;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.table th {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 18px;
+  text-align: left;
+}
+
+.table th[data-code] {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-line-soft);
+  text-align: center;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table td[data-mark='yes'] {
+  color: var(--color-fern);
+}
+
+.table td[data-mark='no'] {
+  color: var(--color-fig);
+}
+
+.table tr[data-highlight] td {
+  background: var(--color-success-tint);
+  font-weight: 700;
+}

@@ -1,17 +1,29 @@
 import { Link } from 'react-router'
 import { useDocumentTitle } from '../app/useDocumentTitle'
-import { taskPath } from '../course/levels'
+import { lessonPath, taskPath } from '../course/levels'
+import { pick } from '../course/types'
 import { useI18n } from '../i18n/context'
 import { useProgress } from '../progress/progress'
-import { courseProgress, firstTask, nextUp } from '../progress/stats'
+import { courseProgress, nextStep } from '../progress/stats'
 import styles from './HomePage.module.css'
 
 export function HomePage() {
-  const { t } = useI18n()
+  const { language, t } = useI18n()
   useDocumentTitle(t('app.name'))
-  const { solved } = useProgress()
-  const started = courseProgress(solved).solved > 0
-  const next = started ? nextUp(solved) : firstTask()
+  const progress = useProgress()
+  const started =
+    courseProgress(progress.solved).solved > 0 || Object.keys(progress.lessons).length > 0
+  const next = nextStep(progress)
+  const nextPath =
+    next && (next.kind === 'lesson' ? lessonPath(next.location) : taskPath(next.location))
+  const where =
+    next &&
+    (next.kind === 'lesson'
+      ? t('home.whereLesson', {
+          level: next.location.level.id,
+          title: pick(next.location.lesson.title, language),
+        })
+      : t('home.where', { level: next.location.level.id, number: next.location.number }))
 
   return (
     <div className={styles.page}>
@@ -50,13 +62,9 @@ export function HomePage() {
           <p className={styles.statusBody}>{t('home.status.body')}</p>
           {started && !next && <p className={styles.statusBody}>{t('home.allDone')}</p>}
           <div className={styles.actions}>
-            {next && (
-              <Link className={styles.start} to={taskPath(next)}>
-                {started
-                  ? t('home.continue', {
-                      where: t('home.where', { level: next.level.id, number: next.number }),
-                    })
-                  : t('home.start')}
+            {nextPath && where && (
+              <Link className={styles.start} to={nextPath}>
+                {started ? t('home.continue', { where }) : t('home.start')}
               </Link>
             )}
             <Link className={styles.secondary} to="/levels">

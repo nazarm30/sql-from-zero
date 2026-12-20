@@ -4,10 +4,12 @@ import { useSyncExternalStore } from 'react'
 export interface Progress {
   solved: Record<string, { at: string; firstTry: boolean }>
   drafts: Record<string, string>
+  /** Lessons read to the last step. */
+  lessons: Record<string, { at: string }>
 }
 
 export const PROGRESS_KEY = 'sfz.progress'
-const EMPTY: Progress = { solved: {}, drafts: {} }
+const EMPTY: Progress = { solved: {}, drafts: {}, lessons: {} }
 
 let cachedRaw: string | null = null
 let cached: Progress = EMPTY
@@ -25,7 +27,7 @@ function parse(raw: string | null): Progress {
   if (!raw) return EMPTY
   try {
     const value = JSON.parse(raw) as Partial<Progress>
-    return { solved: value.solved ?? {}, drafts: value.drafts ?? {} }
+    return { solved: value.solved ?? {}, drafts: value.drafts ?? {}, lessons: value.lessons ?? {} }
   } catch {
     return EMPTY
   }
@@ -58,6 +60,14 @@ export function markSolved(taskId: string, firstTry: boolean) {
     p.solved[taskId]
       ? p
       : { ...p, solved: { ...p.solved, [taskId]: { at: new Date().toISOString(), firstTry } } },
+  )
+}
+
+export function markLessonRead(lessonId: string) {
+  update((p) =>
+    p.lessons[lessonId]
+      ? p
+      : { ...p, lessons: { ...p.lessons, [lessonId]: { at: new Date().toISOString() } } },
   )
 }
 

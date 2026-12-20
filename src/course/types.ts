@@ -62,6 +62,53 @@ export interface Task {
   check?: CheckOptions
 }
 
+/** One cell of a row-by-row illustration: text, or a coloured Yes / No. */
+export type IllustrationCell = string | Localized | { mark: 'yes' | 'no' }
+
+/** A small hand-made table that walks through an idea one row at a time. */
+export interface Illustration {
+  columns: Array<{ label: string | Localized; code?: boolean }>
+  rows: Array<{ cells: IllustrationCell[]; highlight?: boolean }>
+}
+
+export interface QuickCheck {
+  question: Localized
+  options: Array<{
+    label: string | Localized
+    /** Why this option is wrong, shown when it is picked. */
+    why?: Localized
+  }>
+  /** Index of the right option. */
+  answer: number
+  right: Localized
+  /** Shown for a wrong option that has no `why` of its own. */
+  wrong: Localized
+}
+
+export interface LessonStep {
+  title: Localized
+  /** Olena's explanation. `code` and **bold** are supported. */
+  text: Localized
+  example?: {
+    sql: string
+    /** 'live' runs the SQL on the real data; an illustration explains it row by row. */
+    show: 'live' | Illustration
+    /** Rows shown from a live result. Default 6. */
+    rows?: number
+  }
+  check?: QuickCheck
+}
+
+/** Olena's step-by-step lesson, placed just before the tasks that practise it. */
+export interface Lesson {
+  /** Stable id, used to save progress. Never change it once published. */
+  id: string
+  title: Localized
+  /** The lesson comes right before this task (1-based) in the level. */
+  beforeTask: number
+  steps: LessonStep[]
+}
+
 export interface Level {
   id: number
   title: Localized
@@ -73,5 +120,6 @@ export interface Level {
   newTables: TableName[]
   /** The final project: no hints, shown in its own style on the map. */
   final?: boolean
+  lessons: Lesson[]
   tasks: Task[]
 }

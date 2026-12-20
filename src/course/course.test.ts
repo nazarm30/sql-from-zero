@@ -63,3 +63,49 @@ describe('table descriptions', () => {
     },
   )
 })
+
+const allLessons = LEVELS.flatMap((level) => level.lessons.map((lesson) => ({ level, lesson })))
+
+describe('lessons', () => {
+  it('have unique ids, different from task ids', () => {
+    const ids = [
+      ...allLessons.map(({ lesson }) => lesson.id),
+      ...allTasks.map(({ task }) => task.id),
+    ]
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it.each(allLessons.map(({ level, lesson }) => [lesson.id, level, lesson] as const))(
+    '%s: is placed before a real task, and every example and quick check works',
+    async (_id, level, lesson) => {
+      expect(lesson.beforeTask).toBeGreaterThanOrEqual(1)
+      expect(lesson.beforeTask).toBeLessThanOrEqual(level.tasks.length + 1)
+      expect(lesson.steps.length).toBeGreaterThan(0)
+      const problems: string[] = []
+      for (const [i, step] of lesson.steps.entries()) {
+        const where = `step ${i + 1}`
+        if (step.example) {
+          const outcome = await engine.run(step.example.sql, tablesFor(level))
+          if (outcome.kind !== 'result' || outcome.result.rows.length === 0) {
+            problems.push(`${where}: example returns no rows`)
+          }
+          const show = step.example.show
+          if (
+            show !== 'live' &&
+            show.rows.some((row) => row.cells.length !== show.columns.length)
+          ) {
+            problems.push(`${where}: illustration rows and columns don't line up`)
+          }
+        }
+        const check = step.check
+        if (check) {
+          if (check.options.length < 2) problems.push(`${where}: a check needs two options`)
+          const right = check.options[check.answer]
+          if (!right) problems.push(`${where}: the answer is not one of the options`)
+          if (right?.why) problems.push(`${where}: the right option explains why it is wrong`)
+        }
+      }
+      expect(problems).toEqual([])
+    },
+  )
+})

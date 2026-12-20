@@ -1,0 +1,30 @@
+.code {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.keyword {
+  color: var(--color-fig);
+  font-weight: 600;
+}
+
+.builtin {
+  color: var(--color-fern);
+  font-weight: 600;
+}
+
+.number {
+  color: var(--color-code-number);
+}
+
+.string {
+  color: var(--color-code-string);
+}
+
+.comment {
+  color: var(--color-muted);
+}

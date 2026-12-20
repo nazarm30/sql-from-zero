@@ -204,6 +204,27 @@
   color: var(--color-fig);
 }
 
+.lessonMark {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--color-olena-tint);
+  color: var(--color-olena);
+}
+
+.task[data-done] .lessonMark {
+  background: var(--color-leaf);
+  color: #ffffff;
+}
+
+.lessonLabel {
+  color: var(--color-olena);
+  font-weight: 700;
+}
+
 .taskText {
   flex: 1;
   min-width: 0;
