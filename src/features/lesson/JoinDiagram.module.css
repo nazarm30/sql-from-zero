@@ -34,7 +34,6 @@
 .leftLabel,
 .rightLabel {
   font-family: var(--font-mono);
-  font-size: 14px;
   font-weight: 700;
 }
 

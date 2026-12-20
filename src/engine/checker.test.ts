@@ -148,6 +148,11 @@ describe('explainError', () => {
     ['incomplete input', { kind: 'incomplete' }],
     ['misuse of aggregate: COUNT()', { kind: 'aggregate-misuse' }],
     ['unrecognized token: "\'Plants"', { kind: 'unrecognized-token', token: "'Plants" }],
+    [
+      'SELECTs to the left and right of UNION ALL do not have the same number of result columns',
+      { kind: 'set-columns' },
+    ],
+    ['ORDER BY clause should come after UNION not before', { kind: 'set-order-by' }],
     ['something else entirely', { kind: 'other' }],
   ])('%s', (message, explanation) => {
     expect(explainError(message)).toEqual(explanation)

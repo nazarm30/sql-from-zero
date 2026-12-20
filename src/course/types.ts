@@ -159,9 +159,12 @@ export interface GroupingDemo {
   captions: readonly [Localized, Localized, Localized]
 }
 
-/** A Venn-style picture of which rows a join keeps; CROSS shows every pairing. */
+/**
+ * A Venn-style picture of which rows a join or a set operation keeps; CROSS shows every
+ * pairing. For set operations the circles stand for the two queries' results.
+ */
 export interface JoinDiagram {
-  join: 'inner' | 'left' | 'right' | 'full' | 'cross'
+  join: 'inner' | 'left' | 'right' | 'full' | 'cross' | 'union' | 'intersect' | 'except'
   left: TableName
   right: TableName
 }

@@ -61,8 +61,17 @@ describe('tasks', () => {
   )
 
   /** Adds random() as the last sort key, so tied rows come out in a new order each run. */
-  const shuffleTies = (sql: string) =>
-    sql.replace(/(ORDER\s+BY\s+[\s\S]*?)(\s+LIMIT\s+\d+)?\s*;?\s*$/i, '$1, random()$2;')
+  const shuffleTies = (sql: string) => {
+    const tail = /\s+ORDER\s+BY\s+([\s\S]*?)(\s+LIMIT\s+\d+)?\s*;?\s*$/i
+    // A UNION can only be sorted by its result columns, so sort it from the outside.
+    if (/\b(UNION|INTERSECT|EXCEPT)\b/i.test(codeOnly(sql))) {
+      const match = sql.match(tail)
+      if (!match) return sql
+      const base = sql.slice(0, match.index)
+      return `SELECT * FROM (${base}) ORDER BY ${match[1]}, random()${match[2] ?? ''};`
+    }
+    return sql.replace(/(ORDER\s+BY\s+[\s\S]*?)(\s+LIMIT\s+\d+)?\s*;?\s*$/i, '$1, random()$2;')
+  }
 
   it.each(editorTasks)(
     '%s: the answer doesn’t depend on how tied rows happen to fall',

@@ -178,4 +178,13 @@ describe('join diagrams', () => {
       }),
     ).toBeInTheDocument()
   })
+
+  it('picture set operations too: EXCEPT shades only the first query’s own part', async () => {
+    renderAt('/levels/7/lessons/3?step=2')
+    expect(
+      await screen.findByRole('img', {
+        name: 'EXCEPT keeps the rows of products that are not in market_sales.',
+      }),
+    ).toBeInTheDocument()
+  })
 })

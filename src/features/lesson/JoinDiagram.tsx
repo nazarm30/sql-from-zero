@@ -7,6 +7,12 @@ const R = 62
 const LEFT = { x: 142, y: 98 }
 const RIGHT = { x: 218, y: 98 }
 
+/** Long table names get a smaller font and more room, so the two labels never touch. */
+const labelLayout = (left: string, right: string) => {
+  const long = Math.max(left.length, right.length) > 14
+  return { fontSize: long ? 11 : 14, spread: long ? 44 : 34 }
+}
+
 /**
  * Which rows a join keeps, as two overlapping circles: the shaded part is the result.
  * CROSS JOIN has no matching, so it is drawn as every row of one table linked to every
@@ -45,31 +51,59 @@ function Venn({
   left: string
   right: string
 }) {
-  const keepLeft = join === 'left' || join === 'full'
-  const keepRight = join === 'right' || join === 'full'
+  const keepLeft = join === 'left' || join === 'full' || join === 'union' || join === 'except'
+  const keepRight = join === 'right' || join === 'full' || join === 'union'
+  // Every join keeps the matching rows; EXCEPT is the one picture that leaves them out.
+  const keepOverlap = join !== 'except'
+  const layout = labelLayout(left, right)
   return (
     <>
       <defs>
         <clipPath id={`${id}-left`}>
           <circle cx={LEFT.x} cy={LEFT.y} r={R} />
         </clipPath>
+        <mask id={`${id}-minus-right`}>
+          <rect width="360" height="176" fill="white" />
+          <circle cx={RIGHT.x} cy={RIGHT.y} r={R} fill="black" />
+        </mask>
       </defs>
-      {keepLeft && <circle className={styles.kept} cx={LEFT.x} cy={LEFT.y} r={R} />}
+      {keepLeft && (
+        <circle
+          className={styles.kept}
+          cx={LEFT.x}
+          cy={LEFT.y}
+          r={R}
+          mask={keepOverlap ? undefined : `url(#${id}-minus-right)`}
+        />
+      )}
       {keepRight && <circle className={styles.kept} cx={RIGHT.x} cy={RIGHT.y} r={R} />}
-      {/* The overlap, the rows that match, is always kept. */}
-      <circle
-        className={styles.kept}
-        cx={RIGHT.x}
-        cy={RIGHT.y}
-        r={R}
-        clipPath={`url(#${id}-left)`}
-      />
+      {keepOverlap && (
+        <circle
+          className={styles.kept}
+          cx={RIGHT.x}
+          cy={RIGHT.y}
+          r={R}
+          clipPath={`url(#${id}-left)`}
+        />
+      )}
       <circle className={styles.leftRing} cx={LEFT.x} cy={LEFT.y} r={R} />
       <circle className={styles.rightRing} cx={RIGHT.x} cy={RIGHT.y} r={R} />
-      <text className={styles.leftLabel} x={LEFT.x - 34} y={20} textAnchor="middle">
+      <text
+        className={styles.leftLabel}
+        x={LEFT.x - layout.spread}
+        y={20}
+        textAnchor="middle"
+        fontSize={layout.fontSize}
+      >
         {left}
       </text>
-      <text className={styles.rightLabel} x={RIGHT.x + 34} y={20} textAnchor="middle">
+      <text
+        className={styles.rightLabel}
+        x={RIGHT.x + layout.spread}
+        y={20}
+        textAnchor="middle"
+        fontSize={layout.fontSize}
+      >
         {right}
       </text>
     </>
@@ -78,6 +112,7 @@ function Venn({
 
 function Cross({ left, right }: { left: string; right: string }) {
   const rows = [52, 98, 144]
+  const { fontSize } = labelLayout(left, right)
   return (
     <>
       {rows.flatMap((ly) =>
@@ -107,10 +142,10 @@ function Cross({ left, right }: { left: string; right: string }) {
           rx={7}
         />
       ))}
-      <text className={styles.leftLabel} x={88} y={20} textAnchor="middle">
+      <text className={styles.leftLabel} x={88} y={20} textAnchor="middle" fontSize={fontSize}>
         {left}
       </text>
-      <text className={styles.rightLabel} x={272} y={20} textAnchor="middle">
+      <text className={styles.rightLabel} x={272} y={20} textAnchor="middle" fontSize={fontSize}>
         {right}
       </text>
     </>

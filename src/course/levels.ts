@@ -5,6 +5,7 @@ import { level3Lessons } from './lessons/level3'
 import { level4Lessons } from './lessons/level4'
 import { level5Lessons } from './lessons/level5'
 import { level6Lessons } from './lessons/level6'
+import { level7Lessons } from './lessons/level7'
 import { level0 } from './tasks/level0'
 import { level1 } from './tasks/level1'
 import { level2 } from './tasks/level2'
@@ -12,6 +13,7 @@ import { level3 } from './tasks/level3'
 import { level4 } from './tasks/level4'
 import { level5 } from './tasks/level5'
 import { level6 } from './tasks/level6'
+import { level7 } from './tasks/level7'
 import type { Lesson, Level, TableName, Task } from './types'
 
 /** The nine levels in their recommended order. Tasks arrive level by level. */
@@ -107,10 +109,10 @@ export const LEVELS: Level[] = [
       en: 'Market stall sales meet online orders.',
       uk: 'Продажі на ринку зустрічаються з онлайн-замовленнями.',
     },
-    concepts: ['UNION', 'INTERSECT', 'EXCEPT'],
+    concepts: ['UNION', 'UNION ALL', 'INTERSECT', 'EXCEPT'],
     newTables: ['market_sales', 'newsletter_subscribers'],
-    lessons: [],
-    tasks: [],
+    lessons: level7Lessons,
+    tasks: level7,
   },
   {
     id: 8,

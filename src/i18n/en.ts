@@ -98,6 +98,9 @@ export const en = {
   'diagram.right': 'RIGHT JOIN keeps every row of {right}, and adds {left} where there’s a match.',
   'diagram.full': 'FULL JOIN keeps every row of both tables, matched up where possible.',
   'diagram.cross': 'CROSS JOIN pairs every row of {left} with every row of {right}.',
+  'diagram.union': 'UNION keeps every row found in {left} or {right}, each one once.',
+  'diagram.intersect': 'INTERSECT keeps only the rows found in both {left} and {right}.',
+  'diagram.except': 'EXCEPT keeps the rows of {left} that are not in {right}.',
   'diagram.legend': 'Shaded: what the result keeps',
   'lesson.yes': 'Yes',
   'lesson.no': 'No',
@@ -210,6 +213,10 @@ export const en = {
     'The query ends too early. Maybe something is missing after the last word, or a bracket or quote is not closed?',
   'error.aggregate':
     "An aggregate like COUNT or SUM is in the wrong place. WHERE can't use them; that's what HAVING is for.",
+  'error.setColumns':
+    'The queries joined by UNION, INTERSECT or EXCEPT must return the same number of columns. Count the columns in each SELECT.',
+  'error.setOrderBy':
+    'ORDER BY sorts the whole combined result, so it goes once, at the very end, after the last SELECT.',
   'error.token':
     "There's something SQL doesn't understand near `{token}`. Text goes in single quotes, like `'Plants'`.",
   'error.other': 'SQLite could not run this query.',

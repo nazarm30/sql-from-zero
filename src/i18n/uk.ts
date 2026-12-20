@@ -117,6 +117,9 @@ export const uk: Dictionary = {
   'diagram.right': 'RIGHT JOIN залишає кожен рядок {right} і додає {left}, де є відповідність.',
   'diagram.full': 'FULL JOIN залишає кожен рядок обох таблиць і поєднує їх, де можливо.',
   'diagram.cross': 'CROSS JOIN поєднує кожен рядок {left} з кожним рядком {right}.',
+  'diagram.union': 'UNION залишає кожен рядок, що є в {left} або {right}, по одному разу.',
+  'diagram.intersect': 'INTERSECT залишає лише рядки, що є і в {left}, і в {right}.',
+  'diagram.except': 'EXCEPT залишає рядки {left}, яких немає в {right}.',
   'diagram.legend': 'Зафарбовано те, що залишається в результаті',
   'lesson.yes': 'Так',
   'lesson.no': 'Ні',
@@ -235,6 +238,10 @@ export const uk: Dictionary = {
     'Запит обривається занадто рано. Можливо, після останнього слова чогось бракує або не закрито дужку чи лапку?',
   'error.aggregate':
     'Агрегатну функцію на кшталт COUNT чи SUM використано не там. У WHERE їх писати не можна — для цього є HAVING.',
+  'error.setColumns':
+    'Запити, поєднані через UNION, INTERSECT чи EXCEPT, мають повертати однакову кількість колонок. Порахуйте колонки в кожному SELECT.',
+  'error.setOrderBy':
+    'ORDER BY сортує весь поєднаний результат, тож він стоїть один раз, у самому кінці, після останнього SELECT.',
   'error.token':
     "SQL не розуміє, що написано біля `{token}`. Текст беріть в одинарні лапки, наприклад `'Plants'`.",
   'error.other': 'SQLite не зміг виконати цей запит.',

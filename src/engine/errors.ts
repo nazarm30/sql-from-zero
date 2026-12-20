@@ -8,6 +8,8 @@ export type ErrorExplanation =
   | { kind: 'incomplete' }
   | { kind: 'aggregate-misuse' }
   | { kind: 'unrecognized-token'; token: string }
+  | { kind: 'set-columns' }
+  | { kind: 'set-order-by' }
   | { kind: 'other' }
 
 const RULES: Array<[RegExp, (match: RegExpMatchArray) => ErrorExplanation]> = [
@@ -18,6 +20,8 @@ const RULES: Array<[RegExp, (match: RegExpMatchArray) => ErrorExplanation]> = [
   [/near "([^"]*)": syntax error/, (m) => ({ kind: 'syntax', near: m[1] ?? '' })],
   [/incomplete input/, () => ({ kind: 'incomplete' })],
   [/misuse of aggregate/, () => ({ kind: 'aggregate-misuse' })],
+  [/do not have the same number of result columns/, () => ({ kind: 'set-columns' })],
+  [/ORDER BY clause should come after/, () => ({ kind: 'set-order-by' })],
   [/unrecognized token: "?(.*?)"?$/, (m) => ({ kind: 'unrecognized-token', token: m[1] ?? '' })],
 ]
 

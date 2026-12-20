@@ -14,7 +14,7 @@ Every query runs in the browser, so there is nothing to install. English and Ukr
 | 4    | Course structure: level map, progress, navigation                 | Done                                               |
 | 5    | Step-by-step lessons                                              | Done                                               |
 | 6    | Fix, Predict and Challenge tasks                                  | Done                                               |
-| 7    | Content: 9 levels, 140 tasks, both languages                      | In progress: Levels 0–6 written (117 of 140 tasks) |
+| 7    | Content: 9 levels, 140 tasks, both languages                      | In progress: Levels 0–7 written (130 of 140 tasks) |
 | 8    | Launch polish: phones, accessibility, analytics, domain           |                                                    |
 
 ## Run it on your computer
