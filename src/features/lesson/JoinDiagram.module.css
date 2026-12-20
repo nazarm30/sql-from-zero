@@ -1,0 +1,81 @@
+.diagram {
+  margin: 0;
+  padding: 14px 18px 16px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-code-bg);
+  text-align: center;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.kept {
+  fill: color-mix(in srgb, var(--color-leaf) 34%, transparent);
+}
+
+.leftRing,
+.rightRing {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.leftRing {
+  stroke: var(--color-fig);
+}
+
+.rightRing {
+  stroke: var(--color-fern);
+}
+
+.leftLabel,
+.rightLabel {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.leftLabel {
+  fill: var(--color-fig);
+}
+
+.rightLabel {
+  fill: var(--color-fern);
+}
+
+.link {
+  stroke: var(--color-leaf);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+.leftRow,
+.rightRow {
+  stroke-width: 2;
+}
+
+.leftRow {
+  fill: color-mix(in srgb, var(--color-fig) 12%, var(--color-bg));
+  stroke: var(--color-fig);
+}
+
+.rightRow {
+  fill: color-mix(in srgb, var(--color-fern) 12%, var(--color-bg));
+  stroke: var(--color-fern);
+}
+
+.caption {
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--color-ink-soft);
+}
+
+.legend {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--color-muted);
+}

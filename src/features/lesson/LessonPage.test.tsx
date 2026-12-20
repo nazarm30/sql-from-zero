@@ -152,3 +152,30 @@ describe('the GROUP BY animation', () => {
     expect(screen.getByRole('button', { name: 'Відтворити' })).toBeInTheDocument()
   })
 })
+
+describe('join diagrams', () => {
+  it('show which rows a join keeps, with a caption that names the tables', async () => {
+    renderAt('/levels/6/lessons/5')
+    expect(
+      await screen.findByRole('img', {
+        name: 'LEFT JOIN keeps every row of customers, and adds orders where there’s a match.',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Shaded: what the result keeps')).toBeInTheDocument()
+  })
+
+  it('draw CROSS JOIN as every pairing, in Ukrainian too', async () => {
+    const { user } = renderAt('/levels/6/lessons/7?step=3')
+    expect(
+      await screen.findByRole('img', {
+        name: 'CROSS JOIN pairs every row of products with every row of gift_wraps.',
+      }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'УКР' }))
+    expect(
+      screen.getByRole('img', {
+        name: 'CROSS JOIN поєднує кожен рядок products з кожним рядком gift_wraps.',
+      }),
+    ).toBeInTheDocument()
+  })
+})

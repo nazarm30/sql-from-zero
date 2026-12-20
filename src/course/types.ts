@@ -159,6 +159,13 @@ export interface GroupingDemo {
   captions: readonly [Localized, Localized, Localized]
 }
 
+/** A Venn-style picture of which rows a join keeps; CROSS shows every pairing. */
+export interface JoinDiagram {
+  join: 'inner' | 'left' | 'right' | 'full' | 'cross'
+  left: TableName
+  right: TableName
+}
+
 export interface LessonStep {
   title: Localized
   /** Olena's explanation. `code` and **bold** are supported. */
@@ -171,6 +178,8 @@ export interface LessonStep {
     rows?: number
     /** Plays before the result, for ideas that are easier to see than to read. */
     demo?: GroupingDemo
+    /** Drawn before the result: which rows of the two tables the join keeps. */
+    diagram?: JoinDiagram
   }
   check?: QuickCheck
 }

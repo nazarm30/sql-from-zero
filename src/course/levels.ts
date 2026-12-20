@@ -4,12 +4,14 @@ import { level2Lessons } from './lessons/level2'
 import { level3Lessons } from './lessons/level3'
 import { level4Lessons } from './lessons/level4'
 import { level5Lessons } from './lessons/level5'
+import { level6Lessons } from './lessons/level6'
 import { level0 } from './tasks/level0'
 import { level1 } from './tasks/level1'
 import { level2 } from './tasks/level2'
 import { level3 } from './tasks/level3'
 import { level4 } from './tasks/level4'
 import { level5 } from './tasks/level5'
+import { level6 } from './tasks/level6'
 import type { Lesson, Level, TableName, Task } from './types'
 
 /** The nine levels in their recommended order. Tasks arrive level by level. */
@@ -93,10 +95,10 @@ export const LEVELS: Level[] = [
       en: 'Order lines arrive, and now the tables need to talk.',
       uk: 'З’являються рядки замовлень, і тепер таблиці треба пов’язати між собою.',
     },
-    concepts: ['INNER JOIN', 'LEFT JOIN'],
+    concepts: ['Keys', 'INNER JOIN', 'LEFT JOIN', 'RIGHT / FULL', 'CROSS JOIN'],
     newTables: ['order_items', 'gift_wraps'],
-    lessons: [],
-    tasks: [],
+    lessons: level6Lessons,
+    tasks: level6,
   },
   {
     id: 7,
