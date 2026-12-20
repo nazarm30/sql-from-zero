@@ -15,7 +15,7 @@ Every query runs in the browser, so there is nothing to install. English and Ukr
 | 5    | Step-by-step lessons                                              | Done  |
 | 6    | Fix, Predict and Challenge tasks                                  | Done  |
 | 7    | Content: 9 levels, 140 tasks, both languages                      | Done  |
-| 8    | Launch polish: phones, accessibility, analytics, domain           |       |
+| 8    | Launch polish: phones, accessibility, analytics, domain           | Next  |
 
 ## Run it on your computer
 
