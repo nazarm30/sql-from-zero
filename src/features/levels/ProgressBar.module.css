@@ -1,0 +1,23 @@
+.track {
+  display: block;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-track);
+  overflow: hidden;
+}
+
+.track[data-tone='fig'] {
+  background: var(--color-fig-track);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-leaf);
+}
+
+.track[data-tone='fig'] .fill {
+  background: var(--color-fig);
+}

@@ -1,0 +1,23 @@
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.layout > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar {
+  flex: 0 0 248px;
+  position: sticky;
+  top: 24px;
+}
+
+/* On narrower screens the task gets the whole width; the level link above the title leads back. */
+@media (max-width: 960px) {
+  .sidebar {
+    display: none;
+  }
+}

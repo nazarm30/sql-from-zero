@@ -65,7 +65,13 @@ export interface Task {
 export interface Level {
   id: number
   title: Localized
+  /** One line of story, shown on the level map. */
+  summary: Localized
+  /** The SQL the level teaches, shown as chips. */
+  concepts: string[]
   /** Tables that arrive in this level; earlier levels' tables stay available. */
   newTables: TableName[]
+  /** The final project: no hints, shown in its own style on the map. */
+  final?: boolean
   tasks: Task[]
 }

@@ -11,8 +11,8 @@ Every query runs in the browser, so there is nothing to install. English and Ukr
 | 1    | Foundation: project, design tokens, languages, checks, publishing | Done  |
 | 2    | Dataset: generator script and the Fern & Fig database             | Done  |
 | 3    | Engine: running queries, checking answers, task screen            | Done  |
-| 4    | Course structure: level map, progress, navigation                 | Next  |
-| 5    | Step-by-step lessons                                              |       |
+| 4    | Course structure: level map, progress, navigation                 | Done  |
+| 5    | Step-by-step lessons                                              | Next  |
 | 6    | Fix, Predict and Challenge tasks                                  |       |
 | 7    | Content: 9 levels, 140 tasks, both languages                      |       |
 | 8    | Launch polish: phones, accessibility, analytics, domain           |       |
@@ -44,6 +44,7 @@ src/
   components/     shared pieces: header, footer, language switch
   pages/          home and not-found pages
   features/task/  the task screen: SQL editor, results, feedback, table popup
+  features/levels/ the level map, level pages, the levels sidebar and progress bars
   course/         course content: levels, tasks, characters, table descriptions
   engine/         runs SQL in the browser and checks answers
   progress/       solved tasks and drafts, saved in the visitor's browser
@@ -67,6 +68,18 @@ data/             the Fern & Fig practice database and the script that builds it
    DISTINCT. Every outcome has a plain-language explanation in both languages.
 
 The editor (CodeMirror) and the SQL engine load only on task pages, so the home page stays light.
+
+### Pages
+
+| Address             | Page                                                           |
+| ------------------- | -------------------------------------------------------------- |
+| `/`                 | Home: Start the course, or Continue where you left off         |
+| `/levels`           | Level map: all nine levels, with progress and filters          |
+| `/levels/1`         | A level: what it teaches, its tasks, Start / Continue / Review |
+| `/levels/1/tasks/3` | A task, with the levels beside it                              |
+
+Progress counts the tasks that exist today, so it never promises more than the site has.
+Levels without tasks yet show "Coming soon".
 
 ### Course content
 

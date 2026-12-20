@@ -1,4 +1,6 @@
 import type { RouteObject } from 'react-router'
+import { LevelPage } from '../features/levels/LevelPage'
+import { LevelsPage } from '../features/levels/LevelsPage'
 import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { Layout } from './Layout'
@@ -10,6 +12,8 @@ export const routes: RouteObject[] = [
     hydrateFallbackElement: <Layout />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'levels', element: <LevelsPage /> },
+      { path: 'levels/:level', element: <LevelPage /> },
       {
         path: 'levels/:level/tasks/:number',
         // Loaded only when needed, so the editor and SQL engine never slow down the home page.

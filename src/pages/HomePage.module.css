@@ -80,11 +80,25 @@
   color: var(--color-fig-ink);
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 14px;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  font-weight: 700;
+}
+
 .start {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-target);
-  margin-top: 14px;
   padding: 0 22px;
   border-radius: var(--radius-pill);
   background: var(--color-fern);

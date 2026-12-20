@@ -53,7 +53,10 @@ describe('task screen', () => {
   it('shows the task, the message from Maya and the tables of the level', async () => {
     await openTask()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Names and prices')
-    expect(screen.getByText(/Level 1 · First day: the catalogue · Task 1 of 5/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Level 1 · First day: the catalogue' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Task 1 of 5/)).toBeInTheDocument()
     const message = screen.getByRole('region', { name: 'Message from Maya Chen' })
     expect(message).toHaveTextContent('Founder and CEO')
     expect(screen.getByRole('button', { name: 'products' })).toBeInTheDocument()
@@ -89,6 +92,7 @@ describe('task screen', () => {
       '/levels/1/tasks/2',
     )
     expect(getProgress().solved['l1-names-prices']).toMatchObject({ firstTry: false })
+    expect(screen.getByRole('link', { name: /Your progress: 1 of 5 tasks/ })).toBeInTheDocument()
   })
 
   it('celebrates a first-try answer', async () => {

@@ -1,0 +1,183 @@
+import { screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { LEVEL1, renderAt, solve } from '../../test/render'
+
+const cards = () => within(screen.getByRole('list')).getAllByRole('listitem')
+const card = (level: number) =>
+  within(screen.getByRole('list'))
+    .getAllByRole('link')
+    .find((link) => link.getAttribute('href') === `/levels/${level}`)!
+
+describe('level map', () => {
+  it('shows all nine levels, open, with what each teaches', async () => {
+    renderAt('/levels')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Levels' })).toBeInTheDocument()
+    expect(
+      screen.getByText('Every level is open. Numbers show the order we suggest.'),
+    ).toBeInTheDocument()
+    expect(cards()).toHaveLength(9)
+    expect(card(1)).toHaveTextContent('Level 1First day: the catalogue')
+    expect(card(1)).toHaveTextContent('5 tasks')
+    expect(card(1)).toHaveTextContent('Start')
+    expect(within(card(2)).getByText('LIKE')).toBeInTheDocument()
+    expect(card(0)).toHaveTextContent('Coming soon')
+    expect(card(8)).toHaveTextContent('Final project')
+  })
+
+  it('marks the level in progress as the current step', async () => {
+    solve(LEVEL1[0]!, LEVEL1[1]!)
+    renderAt('/levels')
+    await screen.findByRole('heading', { level: 1 })
+    expect(card(1)).toHaveTextContent('In progress')
+    expect(card(1)).toHaveTextContent('2 of 5 · Continue')
+    expect(card(1)).toHaveAttribute('aria-current', 'step')
+  })
+
+  it('marks a finished level as done, ready for review', async () => {
+    solve(...LEVEL1)
+    renderAt('/levels')
+    await screen.findByRole('heading', { level: 1 })
+    expect(card(1)).toHaveTextContent('Done')
+    expect(card(1)).toHaveTextContent('5 of 5 · Review')
+  })
+
+  it('filters levels by progress', async () => {
+    solve(LEVEL1[0]!)
+    const { user } = renderAt('/levels')
+    await screen.findByRole('heading', { level: 1 })
+
+    await user.click(screen.getByRole('button', { name: 'In progress' }))
+    expect(screen.getByRole('button', { name: 'In progress' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(cards()).toHaveLength(1)
+
+    await user.click(screen.getByRole('button', { name: 'Not started' }))
+    expect(cards()).toHaveLength(8)
+
+    await user.click(screen.getByRole('button', { name: 'All 9' }))
+    expect(cards()).toHaveLength(9)
+  })
+
+  it('says so when a filter has nothing to show', async () => {
+    const { user } = renderAt('/levels')
+    await screen.findByRole('heading', { level: 1 })
+    await user.click(screen.getByRole('button', { name: 'In progress' }))
+    expect(screen.getByText('No levels to show here yet.')).toBeInTheDocument()
+  })
+
+  it('works in Ukrainian, with the right plural forms', async () => {
+    const { user } = renderAt('/levels')
+    await screen.findByRole('heading', { level: 1 })
+    await user.click(screen.getByRole('button', { name: 'УКР' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Рівні' })).toBeInTheDocument()
+    expect(card(1)).toHaveTextContent('5 завдань')
+    expect(screen.getByRole('link', { name: /Ваш прогрес: 0 з 5 завдань/ })).toBeInTheDocument()
+  })
+})
+
+describe('level page', () => {
+  it('lists the tasks, marks solved ones and continues at the next one', async () => {
+    solve(LEVEL1[0]!, LEVEL1[1]!)
+    renderAt('/levels/1')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'First day: the catalogue' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('2 of 5 done')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute(
+      'href',
+      '/levels/1/tasks/3',
+    )
+
+    const tasks = within(screen.getByRole('region', { name: 'Tasks' })).getAllByRole('link')
+    expect(tasks).toHaveLength(5)
+    expect(tasks[0]).toHaveTextContent('Names and prices')
+    expect(tasks[0]).toHaveTextContent('solved')
+    expect(tasks[2]).toHaveTextContent('Next up')
+    expect(tasks[2]).not.toHaveTextContent('solved')
+    expect(tasks[4]).toHaveAttribute('href', '/levels/1/tasks/5')
+  })
+
+  it('offers Start, then Review once everything is solved', async () => {
+    renderAt('/levels/1')
+    expect(await screen.findByRole('link', { name: 'Start' })).toHaveAttribute(
+      'href',
+      '/levels/1/tasks/1',
+    )
+  })
+
+  it('offers a review of a finished level from the first task', async () => {
+    solve(...LEVEL1)
+    renderAt('/levels/1')
+    expect(await screen.findByRole('link', { name: 'Review' })).toHaveAttribute(
+      'href',
+      '/levels/1/tasks/1',
+    )
+  })
+
+  it('says when a level’s tasks are still being written', async () => {
+    renderAt('/levels/2')
+    expect(await screen.findByText(/Tasks for this level are being written/)).toBeInTheDocument()
+    expect(screen.getByText('New tables: customers')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Start' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Previous level/ })).toHaveAttribute(
+      'href',
+      '/levels/1',
+    )
+    expect(screen.getByRole('link', { name: /Next level/ })).toHaveAttribute('href', '/levels/3')
+  })
+
+  it.each(['/levels/9', '/levels/abc'])('shows the not-found page for %s', async (path) => {
+    renderAt(path)
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+      'This page has wandered off',
+    )
+  })
+})
+
+describe('progress around the site', () => {
+  it('shows course progress in the header, leading to the map', async () => {
+    solve(LEVEL1[0]!)
+    renderAt('/')
+    const meter = await screen.findByRole('link', { name: /Your progress: 1 of 5 tasks/ })
+    expect(meter).toHaveAttribute('href', '/levels')
+  })
+
+  it('invites a newcomer to start the course', async () => {
+    renderAt('/')
+    expect(await screen.findByRole('link', { name: 'Start the course' })).toHaveAttribute(
+      'href',
+      '/levels/1/tasks/1',
+    )
+    expect(screen.getByRole('link', { name: 'See all levels' })).toHaveAttribute('href', '/levels')
+  })
+
+  it('lets a returning student continue where they left off', async () => {
+    solve(LEVEL1[0]!, LEVEL1[1]!)
+    renderAt('/')
+    expect(await screen.findByRole('link', { name: 'Continue: Level 1 · Task 3' })).toHaveAttribute(
+      'href',
+      '/levels/1/tasks/3',
+    )
+  })
+
+  it('tells a student when they have solved everything so far', async () => {
+    solve(...LEVEL1)
+    renderAt('/')
+    expect(await screen.findByText(/You’ve solved every task so far/)).toBeInTheDocument()
+  })
+
+  it('shows the levels beside a task, with the current one marked', async () => {
+    solve(LEVEL1[0]!)
+    renderAt('/levels/1/tasks/2')
+    const nav = await screen.findByRole('navigation', { name: 'Levels' })
+    const links = within(nav).getAllByRole('link')
+    expect(links).toHaveLength(9)
+    expect(links[1]).toHaveAttribute('aria-current', 'true')
+    expect(links[1]).toHaveTextContent('1 of 5 done')
+    expect(
+      screen.getByRole('link', { name: 'Level 1 · First day: the catalogue' }),
+    ).toHaveAttribute('href', '/levels/1')
+  })
+})

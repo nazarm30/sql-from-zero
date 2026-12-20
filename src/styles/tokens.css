@@ -24,6 +24,13 @@
   --color-fig-tint: #f6eef2;
   --color-fig-ink: #5e4a55;
 
+  /* Progress: bar tracks, rings for levels not started, the final level's card */
+  --color-track: #e4ede7;
+  --color-fig-track: #ebdce3;
+  --color-ring: #c9d6cd;
+  --color-fern-light: #2e6e4d;
+  --color-fern-pale: #cfe3d6;
+
   /* Amber: "not quite yet" feedback, friendlier than red */
   --color-amber: #8a5300;
   --color-amber-tint: #fbf1de;

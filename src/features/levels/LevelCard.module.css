@@ -1,0 +1,177 @@
+/* Not started is the default look; other states override the custom properties. */
+.card {
+  --card-bg: var(--color-bg);
+  --card-border: 1px solid var(--color-line);
+  --icon-bg: var(--color-code-bg);
+  --icon-ink: var(--color-muted);
+  --chip-bg: var(--color-tint);
+  --badge-ink: var(--color-muted);
+  --badge-bg: transparent;
+  --badge-border: 1px solid var(--color-line);
+  --soft-ink: var(--color-ink-soft);
+  --muted-ink: var(--color-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+  padding: 20px;
+  border: var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: transform 120ms ease;
+}
+
+.card:hover {
+  color: var(--color-ink);
+  transform: translateY(-2px);
+}
+
+.card[data-status='done'] {
+  --card-bg: var(--color-tint);
+  --card-border: 1px solid var(--color-tint);
+  --icon-bg: var(--color-bg);
+  --icon-ink: var(--color-fern);
+  --chip-bg: var(--color-bg);
+  --badge-ink: var(--color-fern);
+  --badge-bg: var(--color-bg);
+  --badge-border: 1px solid var(--color-bg);
+}
+
+.card[data-status='in-progress'] {
+  --card-border: 2px solid var(--color-fig);
+  --icon-bg: var(--color-fig-tint);
+  --icon-ink: var(--color-fig);
+  --chip-bg: var(--color-fig-tint);
+  --badge-ink: var(--color-fig);
+  --badge-bg: var(--color-fig-tint);
+  --badge-border: 1px solid var(--color-fig-tint);
+  padding: 19px;
+}
+
+.card[data-status='coming-soon'] {
+  --card-border: 1px dashed var(--color-line);
+}
+
+.card[data-final] {
+  --card-bg: var(--color-fern);
+  --card-border: 1px solid var(--color-fern);
+  --icon-bg: var(--color-fern-light);
+  --icon-ink: #ffffff;
+  --chip-bg: var(--color-fern-light);
+  --badge-ink: var(--color-fern);
+  --badge-bg: var(--color-success-tint);
+  --badge-border: 1px solid var(--color-success-tint);
+  --soft-ink: var(--color-success-tint);
+  --muted-ink: var(--color-fern-pale);
+  color: #ffffff;
+  padding: 20px;
+}
+
+.card[data-final]:hover {
+  color: #ffffff;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--icon-bg);
+  color: var(--icon-ink);
+}
+
+.badge {
+  padding: 3px 10px;
+  border: var(--badge-border);
+  border-radius: var(--radius-pill);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.number {
+  display: block;
+  font-size: 13px;
+  color: var(--muted-ink);
+}
+
+.title {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.summary {
+  font-size: 14px;
+  color: var(--soft-ink);
+}
+
+.concepts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.concept {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--chip-bg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted-ink);
+}
+
+.footer[data-strong] {
+  color: var(--color-fig);
+  font-weight: 700;
+}
+
+.card[data-final] .footer[data-strong] {
+  color: #ffffff;
+}
+
+.start {
+  margin-top: auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-fern);
+}
+
+.card[data-final] .start {
+  color: #ffffff;
+}
+
+.card[data-status='coming-soon']:not([data-final]) .start {
+  color: var(--color-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

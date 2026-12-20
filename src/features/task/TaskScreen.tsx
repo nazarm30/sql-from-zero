@@ -146,12 +146,13 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
     <article className={styles.screen}>
       <header>
         <p className={styles.position}>
-          {t('task.position', {
-            level: level.id,
-            levelTitle: pick(level.title, language),
-            number,
-            total: level.tasks.length,
-          })}
+          <span>
+            <Link to={`/levels/${level.id}`} className={styles.levelLink}>
+              {t('task.levelLink', { level: level.id, levelTitle: pick(level.title, language) })}
+            </Link>
+            {' · '}
+            {t('task.number', { number, total: level.tasks.length })}
+          </span>
           {solved && <span className={styles.solvedBadge}>{t('task.solved')}</span>}
         </p>
         <h1 className={styles.title}>{title}</h1>

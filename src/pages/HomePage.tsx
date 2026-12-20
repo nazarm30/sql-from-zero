@@ -1,13 +1,17 @@
 import { Link } from 'react-router'
 import { useDocumentTitle } from '../app/useDocumentTitle'
-import { LEVELS, taskPath } from '../course/levels'
+import { taskPath } from '../course/levels'
 import { useI18n } from '../i18n/context'
+import { useProgress } from '../progress/progress'
+import { courseProgress, firstTask, nextUp } from '../progress/stats'
 import styles from './HomePage.module.css'
 
 export function HomePage() {
   const { t } = useI18n()
   useDocumentTitle(t('app.name'))
-  const firstLevel = LEVELS.find((level) => level.tasks.length > 0)
+  const { solved } = useProgress()
+  const started = courseProgress(solved).solved > 0
+  const next = started ? nextUp(solved) : firstTask()
 
   return (
     <div className={styles.page}>
@@ -44,11 +48,21 @@ export function HomePage() {
             {t('home.status.title')}
           </h2>
           <p className={styles.statusBody}>{t('home.status.body')}</p>
-          {firstLevel && (
-            <Link className={styles.start} to={taskPath({ level: firstLevel, number: 1 })}>
-              {t('home.start')}
+          {started && !next && <p className={styles.statusBody}>{t('home.allDone')}</p>}
+          <div className={styles.actions}>
+            {next && (
+              <Link className={styles.start} to={taskPath(next)}>
+                {started
+                  ? t('home.continue', {
+                      where: t('home.where', { level: next.level.id, number: next.number }),
+                    })
+                  : t('home.start')}
+              </Link>
+            )}
+            <Link className={styles.secondary} to="/levels">
+              {t('home.allLevels')}
             </Link>
-          )}
+          </div>
         </div>
       </section>
     </div>

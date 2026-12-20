@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+import { LEVELS } from '../course/levels'
+import type { Progress } from './progress'
+import { courseProgress, firstTask, levelProgress, nextInLevel, nextUp } from './stats'
+
+const solved = (...ids: string[]): Progress['solved'] =>
+  Object.fromEntries(ids.map((id) => [id, { at: '2026-12-20T10:00:00.000Z', firstTry: true }]))
+
+const level0 = LEVELS[0]!
+const level1 = LEVELS[1]!
+const all = level1.tasks.map((t) => t.id)
+
+describe('level progress', () => {
+  it('knows a level without tasks is coming soon', () => {
+    expect(levelProgress(level0, {})).toEqual({ solved: 0, total: 0, status: 'coming-soon' })
+  })
+
+  it('moves from not started, to in progress, to done', () => {
+    expect(levelProgress(level1, {}).status).toBe('not-started')
+    expect(levelProgress(level1, solved(all[0]!))).toEqual({
+      solved: 1,
+      total: 5,
+      status: 'in-progress',
+    })
+    expect(levelProgress(level1, solved(...all)).status).toBe('done')
+  })
+
+  it('ignores saved ids of tasks that no longer exist', () => {
+    expect(levelProgress(level1, solved('an-old-task', all[0]!)).solved).toBe(1)
+    expect(courseProgress(solved('an-old-task'))).toEqual({ solved: 0, total: 5 })
+  })
+})
+
+describe('what comes next', () => {
+  it('starts at the first task of the first level that has any', () => {
+    expect(firstTask()).toMatchObject({ level: { id: 1 }, number: 1 })
+    expect(nextUp({})).toMatchObject({ level: { id: 1 }, number: 1 })
+  })
+
+  it('continues at the first unsolved task, even after skipping ahead', () => {
+    expect(nextUp(solved(all[0]!, all[1]!))).toMatchObject({ number: 3 })
+    expect(nextUp(solved(all[0]!, all[3]!))).toMatchObject({ number: 2 })
+    expect(nextInLevel(level1, solved(...all))).toBeNull()
+  })
+
+  it('has nothing left when every task is solved', () => {
+    expect(nextUp(solved(...all))).toBeNull()
+  })
+})

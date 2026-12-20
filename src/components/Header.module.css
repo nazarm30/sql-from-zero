@@ -40,3 +40,10 @@
   font-size: 13px;
   color: var(--color-muted);
 }
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}

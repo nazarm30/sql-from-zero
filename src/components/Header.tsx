@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useI18n } from '../i18n/context'
 import { LanguageSwitch } from './LanguageSwitch'
 import { Logo } from './Logo'
+import { ProgressMeter } from './ProgressMeter'
 import styles from './Header.module.css'
 
 export function Header() {
@@ -17,7 +18,10 @@ export function Header() {
             <span className={styles.tagline}>{t('app.tagline')}</span>
           </span>
         </Link>
-        <LanguageSwitch />
+        <div className={styles.tools}>
+          <ProgressMeter />
+          <LanguageSwitch />
+        </div>
       </div>
     </header>
   )

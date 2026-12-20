@@ -1,0 +1,32 @@
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap-target);
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.meter:hover {
+  color: var(--color-ink);
+}
+
+.text {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.bar {
+  flex: none;
+  width: 160px;
+  height: 8px;
+  border-radius: 4px;
+}
+
+@media (max-width: 560px) {
+  .bar {
+    width: 72px;
+  }
+}
