@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { LEVELS, lessonPath, taskPath } from '../../course/levels'
 import { translatePlural } from '../../i18n/languages'
 import { PROGRESS_KEY } from '../../progress/progress'
-import { allTaskIds, lessonAt, levelWithoutTasks, taskIds, totalTasks } from '../../test/course'
+import { allTaskIds, lessonAt, taskIds, totalTasks } from '../../test/course'
 import { renderAt, solve } from '../../test/render'
 
 const level1 = LEVELS[1]!
@@ -43,12 +43,6 @@ describe('level map', () => {
     expect(card(1)).toHaveTextContent('Start')
     expect(within(card(2)).getByText('LIKE')).toBeInTheDocument()
     expect(card(8)).toHaveTextContent('Final project')
-  })
-
-  it.runIf(levelWithoutTasks())('says Coming soon for a level without tasks', async () => {
-    renderAt('/levels')
-    await screen.findByRole('heading', { level: 1 })
-    expect(card(levelWithoutTasks()!.id)).toHaveTextContent('Coming soon')
   })
 
   it('marks the level in progress as the current step', async () => {
@@ -167,13 +161,6 @@ describe('level page', () => {
     )
   })
 
-  it.runIf(levelWithoutTasks())('says when a level’s tasks are still being written', async () => {
-    const level = levelWithoutTasks()!
-    renderAt(`/levels/${level.id}`)
-    expect(await screen.findByText(/Tasks for this level are being written/)).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Start' })).not.toBeInTheDocument()
-  })
-
   it('lists new tables and leads to the levels around it', async () => {
     renderAt('/levels/2')
     expect(await screen.findByText('New tables: customers')).toBeInTheDocument()
@@ -224,7 +211,7 @@ describe('progress around the site', () => {
   it('tells a student when they have solved everything so far', async () => {
     solve(...allTaskIds())
     renderAt('/')
-    expect(await screen.findByText(/You’ve solved every task so far/)).toBeInTheDocument()
+    expect(await screen.findByText(/You’ve solved every task in the course/)).toBeInTheDocument()
   })
 
   it('shows the levels beside a task, with the current one marked', async () => {

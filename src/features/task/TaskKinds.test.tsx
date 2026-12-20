@@ -224,3 +224,14 @@ describe('after a correct answer', () => {
     expect(links).toHaveLength(2)
   })
 })
+
+describe('the end of the course', () => {
+  it('celebrates the whole season after Maya’s decision', async () => {
+    const final = taskIds(8)
+    solve(...final.slice(0, -1))
+    const { user } = renderAt(taskAt(final.at(-1)!).path)
+    await user.click(await screen.findByRole('button', { name: 'A second market stall' }))
+    expect(await screen.findByRole('heading', { name: 'Level 8 complete!' })).toBeInTheDocument()
+    expect(screen.getByText(/That was the whole season. Congratulations!/)).toBeInTheDocument()
+  })
+})

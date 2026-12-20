@@ -6,6 +6,7 @@ import { level4Lessons } from './lessons/level4'
 import { level5Lessons } from './lessons/level5'
 import { level6Lessons } from './lessons/level6'
 import { level7Lessons } from './lessons/level7'
+import { level8Lessons } from './lessons/level8'
 import { level0 } from './tasks/level0'
 import { level1 } from './tasks/level1'
 import { level2 } from './tasks/level2'
@@ -14,6 +15,7 @@ import { level4 } from './tasks/level4'
 import { level5 } from './tasks/level5'
 import { level6 } from './tasks/level6'
 import { level7 } from './tasks/level7'
+import { level8 } from './tasks/level8'
 import type { Lesson, Level, TableName, Task } from './types'
 
 /** The nine levels in their recommended order. Tasks arrive level by level. */
@@ -121,11 +123,11 @@ export const LEVELS: Level[] = [
       en: 'Maya decides next season’s budget. Your answers decide where it goes.',
       uk: 'Мая визначає бюджет на наступний сезон. Від ваших відповідей залежить, куди він піде.',
     },
-    concepts: [],
+    concepts: ['Everything together'],
     final: true,
     newTables: [],
-    lessons: [],
-    tasks: [],
+    lessons: level8Lessons,
+    tasks: level8,
   },
 ]
 

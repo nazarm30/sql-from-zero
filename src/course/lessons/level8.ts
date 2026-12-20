@@ -1,0 +1,166 @@
+import type { Lesson } from '../types'
+
+/** Olena's lesson for Level 8 · Season review. */
+export const level8Lessons: Lesson[] = [
+  {
+    id: 'l8-lesson-big-questions',
+    title: { en: 'Answering a big question', uk: 'Як відповісти на велике питання' },
+    beforeTask: 1,
+    steps: [
+      {
+        title: {
+          en: 'Think in the order the database works',
+          uk: 'Думайте в тому порядку, у якому працює база даних',
+        },
+        text: {
+          en: 'Big questions feel hard because everything arrives at once. Break them up in the order the database works: where the data is, which rows count, what to group by, which groups to keep, what to show, and in what order.',
+          uk: 'Великі питання здаються складними, бо все навалюється одразу. Розкладіть їх у тому порядку, у якому працює база даних: де дані, які рядки рахуються, за чим групувати, які групи залишити, що показати і в якому порядку.',
+        },
+        example: {
+          sql: "SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.status <> 'Cancelled'\nGROUP BY p.category\nORDER BY revenue DESC;",
+          show: {
+            columns: [
+              { label: { en: 'Ask yourself', uk: 'Запитайте себе' } },
+              { label: { en: 'Part', uk: 'Частина' }, codeCells: true },
+            ],
+            rows: [
+              { cells: [{ en: 'Where is the data?', uk: 'Де дані?' }, 'FROM, JOIN'] },
+              { cells: [{ en: 'Which rows count?', uk: 'Які рядки рахуються?' }, 'WHERE'] },
+              { cells: [{ en: 'One row per what?', uk: 'По рядку на що?' }, 'GROUP BY'] },
+              { cells: [{ en: 'Which groups stay?', uk: 'Які групи залишаються?' }, 'HAVING'] },
+              {
+                cells: [{ en: 'What do I show?', uk: 'Що я показую?' }, 'SELECT'],
+                highlight: true,
+              },
+              {
+                cells: [
+                  { en: 'In what order, and how many?', uk: 'У якому порядку і скільки?' },
+                  'ORDER BY, LIMIT',
+                ],
+              },
+            ],
+          },
+        },
+        check: {
+          question: {
+            en: 'Maya asks for revenue per city, not counting cancelled orders. Which part handles “not counting cancelled orders”?',
+            uk: 'Мая просить виторг за містами без скасованих замовлень. Яка частина відповідає за «без скасованих замовлень»?',
+          },
+          options: [
+            { label: 'WHERE' },
+            {
+              label: 'GROUP BY',
+              why: {
+                en: 'GROUP BY makes one row per city. Leaving rows out is WHERE’s job.',
+                uk: 'GROUP BY робить по рядку на місто. Відкидати рядки — робота WHERE.',
+              },
+            },
+            {
+              label: 'HAVING',
+              why: {
+                en: 'HAVING filters whole groups. A cancelled order is a single row, so WHERE.',
+                uk: 'HAVING фільтрує цілі групи. Скасоване замовлення — це окремий рядок, тож WHERE.',
+              },
+            },
+          ],
+          answer: 0,
+          right: {
+            en: 'Right: which rows count is always WHERE.',
+            uk: 'Правильно: які рядки рахуються — це завжди WHERE.',
+          },
+          wrong: {
+            en: 'Not quite. Deciding which rows count is WHERE.',
+            uk: 'Не зовсім. Вирішувати, які рядки рахуються, — це WHERE.',
+          },
+        },
+      },
+      {
+        title: { en: 'Check before you send', uk: 'Перевірте, перш ніж надіслати' },
+        text: {
+          en: 'Before you hand Maya a number, check it against the traps you’ve met this season. They catch even experienced analysts.',
+          uk: 'Перш ніж передати Маї число, перевірте його на пастки, які ви зустріли цього сезону. Вони ловлять навіть досвідчених аналітиків.',
+        },
+        example: {
+          sql: "SELECT c.source,\n       ROUND(SUM(oi.quantity * oi.unit_price) / COUNT(DISTINCT c.customer_id), 2)\n         AS revenue_per_customer\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status <> 'Cancelled'\nGROUP BY c.source;",
+          show: {
+            columns: [
+              { label: { en: 'Check', uk: 'Перевірка' } },
+              { label: { en: 'Watch out for', uk: 'На що зважати' } },
+            ],
+            rows: [
+              {
+                cells: [
+                  { en: 'Cancelled orders', uk: 'Скасовані замовлення' },
+                  {
+                    en: "they never count: WHERE status <> 'Cancelled'",
+                    uk: "вони не рахуються: WHERE status <> 'Cancelled'",
+                  },
+                ],
+              },
+              {
+                cells: [
+                  { en: 'Multiplied rows', uk: 'Розмножені рядки' },
+                  {
+                    en: 'after a join, count with COUNT(DISTINCT …)',
+                    uk: 'після з’єднання рахуйте через COUNT(DISTINCT …)',
+                  },
+                ],
+                highlight: true,
+              },
+              {
+                cells: [
+                  { en: 'Whole-number division', uk: 'Ділення цілих чисел' },
+                  {
+                    en: 'multiply by 1.0 or 100.0 before dividing',
+                    uk: 'множте на 1.0 або 100.0 до ділення',
+                  },
+                ],
+              },
+              {
+                cells: [
+                  { en: 'NULLs', uk: 'NULL' },
+                  {
+                    en: 'empty groups and IS NULL, not = NULL',
+                    uk: 'порожні групи та IS NULL, а не = NULL',
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        check: {
+          question: {
+            en: 'After joining customers, orders and order_items, how do you count customers?',
+            uk: 'Як порахувати клієнтів після з’єднання customers, orders і order_items?',
+          },
+          options: [
+            { label: 'COUNT(DISTINCT c.customer_id)' },
+            {
+              label: 'COUNT(*)',
+              why: {
+                en: 'That counts the joined rows, one per order line, so busy customers count many times.',
+                uk: 'Так порахуються з’єднані рядки, по одному на рядок замовлення, тож активні клієнти порахуються багато разів.',
+              },
+            },
+          ],
+          answer: 0,
+          right: {
+            en: 'Yes: each customer once, however many lines they have.',
+            uk: 'Так: кожен клієнт один раз, хоч би скільки в нього рядків.',
+          },
+          wrong: {
+            en: 'Not quite. The join repeats customers, so count them with DISTINCT.',
+            uk: 'Не зовсім. З’єднання повторює клієнтів, тож рахуйте їх із DISTINCT.',
+          },
+        },
+      },
+      {
+        title: { en: 'No hints this time', uk: 'Цього разу без підказок' },
+        text: {
+          en: 'The Season review is all Challenges: no hints, and the solution opens after 3 tries. Every task uses skills you already have. The last question is Maya’s decision, and your numbers make it. Good luck!',
+          uk: 'Підсумки сезону — це лише виклики: без підказок, а розв’язок відкривається після 3 спроб. Кожне завдання використовує навички, які у вас уже є. Останнє питання — рішення Маї, і ухвалять його ваші цифри. Успіхів!',
+        },
+      },
+    ],
+  },
+]

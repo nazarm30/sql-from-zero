@@ -28,7 +28,7 @@ export const en = {
   'home.continue': 'Continue: {where}',
   'home.where': 'Level {level} · Task {number}',
   'home.allLevels': 'See all levels',
-  'home.allDone': 'You’ve solved every task so far. New ones are on the way.',
+  'home.allDone': 'You’ve solved every task in the course. Congratulations, analyst!',
 
   'notFound.title': 'This page has wandered off',
   'notFound.body': "We couldn't find what you were looking for.",
@@ -132,7 +132,8 @@ export const en = {
   'task.tablesHint': 'Click a table to see its columns',
   'task.solved': 'Solved',
   'task.skip': 'Skip task',
-  'task.lastOne': "That's the last task written so far. More levels are on the way.",
+  'task.lastOne':
+    "That's the last task of the course. Any tasks you skipped are waiting on the level pages.",
 
   'editor.title': 'Your query',
   'editor.label': 'SQL editor',

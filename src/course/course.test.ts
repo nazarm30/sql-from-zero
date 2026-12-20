@@ -168,9 +168,23 @@ describe('tasks', () => {
   it('keep challenges at the end of a level', () => {
     for (const level of LEVELS) {
       const kinds = level.tasks.map((task) => task.kind ?? 'write')
+      // The final level may close with one decision, a Predict task, after its challenges.
+      if (level.final && kinds.at(-1) === 'predict') kinds.pop()
       const first = kinds.indexOf('challenge')
       expect(first === -1 || kinds.slice(first).every((kind) => kind === 'challenge')).toBe(true)
     }
+  })
+
+  it('end with a season review made of challenges and Maya’s decision', () => {
+    const final = LEVELS.filter((level) => level.final)
+    expect(final).toHaveLength(1)
+    const kinds = final[0]!.tasks.map((task) => task.kind ?? 'write')
+    expect(kinds.slice(0, -1).every((kind) => kind === 'challenge')).toBe(true)
+    expect(kinds.at(-1)).toBe('predict')
+  })
+
+  it('add up to the 140 tasks of the course', () => {
+    expect(allTasks).toHaveLength(140)
   })
 })
 
