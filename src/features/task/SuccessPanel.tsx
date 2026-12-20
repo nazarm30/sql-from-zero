@@ -1,12 +1,14 @@
 import { Link } from 'react-router'
 import { CheckIcon } from '../../components/CheckIcon'
 import { CHARACTERS } from '../../course/characters'
-import { LEVELS, nextTask, taskPath, type TaskLocation } from '../../course/levels'
+import { LEVELS, type TaskLocation } from '../../course/levels'
 import { LevelIcon } from '../../course/LevelIcon'
 import { pick } from '../../course/types'
 import { useI18n } from '../../i18n/context'
 import { useProgress } from '../../progress/progress'
 import type { SolveResult } from './solve'
+import { useNextLabel, useStepAfter } from './stepAfter'
+import { StepAfterLink } from './StepAfterLink'
 import styles from './TaskScreen.module.css'
 
 /** "Correct", the character's reply, and where to go next, or the level-complete card. */
@@ -19,7 +21,8 @@ export function SuccessPanel({
 }) {
   const { language, t } = useI18n()
   const { task } = location
-  const next = nextTask(location)
+  const next = useStepAfter(location)
+  const nextLabel = useNextLabel(next)
   const name = pick(CHARACTERS[task.from].name, language).split(' ')[0] ?? ''
 
   return (
@@ -36,9 +39,9 @@ export function SuccessPanel({
         </div>
         {!result.levelCompleted &&
           (next ? (
-            <Link className={styles.nextLink} to={taskPath(next)}>
-              {t('action.next')}
-            </Link>
+            <StepAfterLink step={next} className={styles.nextLink}>
+              {nextLabel}
+            </StepAfterLink>
           ) : (
             <span className={styles.lastOne}>
               {t('task.lastOne')} <Link to="/">{t('action.home')}</Link>

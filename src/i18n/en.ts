@@ -131,6 +131,7 @@ export const en = {
   'action.solution': 'Show solution',
   'action.reset': 'Start over',
   'action.next': 'Next task',
+  'action.nextLesson': 'Next lesson',
   'action.home': 'Back to the start',
 
   'engine.loading': 'Starting the SQL engine…',

@@ -5,7 +5,6 @@ import { CHARACTERS } from '../../course/characters'
 import {
   lessonForTask,
   lessonPath,
-  nextTask,
   tablesFor,
   taskPath,
   type TaskLocation,
@@ -20,6 +19,8 @@ import { PredictTaskPanel } from './PredictTaskPanel'
 import { SchemaDialog, TableIcon } from './SchemaDialog'
 import type { SqlEditorHandle } from './SqlEditor'
 import { ATTEMPTS_BEFORE_SOLUTION } from './solve'
+import { useNextLabel, useStepAfter } from './stepAfter'
+import { StepAfterLink } from './StepAfterLink'
 import { StoryMessage } from './StoryMessage'
 import styles from './TaskScreen.module.css'
 
@@ -46,7 +47,8 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
 
   const solved = Boolean(progress.solved[task.id])
   const lesson = lessonForTask(location)
-  const next = nextTask(location)
+  const after = useStepAfter(location)
+  const nextLabel = useNextLabel(after)
   const note =
     kind === 'fix'
       ? t('kind.fix.note')
@@ -68,12 +70,12 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
             {t('task.number', { number, total: level.tasks.length })}
           </span>
           {solved && <span className={styles.solvedBadge}>{t('task.solved')}</span>}
-          {next && (
+          {after && (
             // Skipping doesn't count as solving: the task stays next up on the level page.
-            <Link to={taskPath(next)} className={styles.skipLink}>
-              {t(solved ? 'action.next' : 'task.skip')}
+            <StepAfterLink step={after} className={styles.skipLink}>
+              {solved ? nextLabel : t('task.skip')}
               <span aria-hidden="true">→</span>
-            </Link>
+            </StepAfterLink>
           )}
         </p>
         <h1 className={styles.title}>

@@ -1,10 +1,9 @@
 import { Link } from 'react-router'
 import { useDocumentTitle } from '../app/useDocumentTitle'
-import { lessonPath, taskPath } from '../course/levels'
 import { pick } from '../course/types'
 import { useI18n } from '../i18n/context'
 import { useProgress } from '../progress/progress'
-import { courseProgress, nextStep } from '../progress/stats'
+import { courseProgress, nextStep, stepPath } from '../progress/stats'
 import styles from './HomePage.module.css'
 
 export function HomePage() {
@@ -14,8 +13,7 @@ export function HomePage() {
   const started =
     courseProgress(progress.solved).solved > 0 || Object.keys(progress.lessons).length > 0
   const next = nextStep(progress)
-  const nextPath =
-    next && (next.kind === 'lesson' ? lessonPath(next.location) : taskPath(next.location))
+  const nextPath = next && stepPath(next)
   const where =
     next &&
     (next.kind === 'lesson'

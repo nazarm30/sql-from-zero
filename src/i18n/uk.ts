@@ -155,6 +155,7 @@ export const uk: Dictionary = {
   'action.solution': 'Показати розв’язок',
   'action.reset': 'Почати спочатку',
   'action.next': 'Наступне завдання',
+  'action.nextLesson': 'Наступний урок',
   'action.home': 'Повернутися на початок',
 
   'engine.loading': 'Запускаємо SQL-рушій…',

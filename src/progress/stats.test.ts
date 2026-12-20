@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LEVELS } from '../course/levels'
-import { allTaskIds, fakeLevel, totalTasks } from '../test/course'
+import { allTaskIds, fakeLevel, lessonAt, taskAt, taskIds, totalTasks } from '../test/course'
 import type { Progress } from './progress'
 import {
   courseProgress,
@@ -10,6 +10,8 @@ import {
   nextStep,
   nextStepInLevel,
   nextUp,
+  stepAfterTask,
+  stepPath,
 } from './stats'
 
 const solved = (...ids: string[]): Progress['solved'] =>
@@ -101,5 +103,25 @@ describe('what comes next in the course', () => {
   it('has nothing left when every task is solved', () => {
     expect(nextUp(solved(...allTaskIds()))).toBeNull()
     expect(nextStep(progress(allTaskIds()))).toBeNull()
+  })
+})
+
+describe('the step after a task (Next task and Skip task)', () => {
+  const after = (id: string, lessons: string[] = []) => {
+    const step = stepAfterTask(taskAt(id), progress([], lessons).lessons)
+    return step && stepPath(step)
+  }
+
+  it('is the next task when no lesson comes before it', () => {
+    expect(after('l1-names-prices')).toBe(taskAt('l1-stock').path)
+  })
+
+  it('is the lesson before the next task, until that lesson has been read', () => {
+    expect(after('l1-light')).toBe(lessonAt('l1-lesson-as').path)
+    expect(after('l1-light', ['l1-lesson-as'])).toBe(taskAt('l1-aliases').path)
+  })
+
+  it('crosses into the next level, starting with its opening lesson', () => {
+    expect(after(taskIds(0).at(-1)!)).toBe(lessonAt('l1-lesson-select').path)
   })
 })

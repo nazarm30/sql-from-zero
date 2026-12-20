@@ -1,4 +1,11 @@
-import { LEVELS, type LessonLocation, type TaskLocation } from '../course/levels'
+import {
+  LEVELS,
+  lessonPath,
+  nextTask,
+  taskPath,
+  type LessonLocation,
+  type TaskLocation,
+} from '../course/levels'
 import type { Level } from '../course/types'
 import type { Progress } from './progress'
 
@@ -66,14 +73,34 @@ export type NextStep =
  */
 export function nextStepInLevel(level: Level, progress: Progress): NextStep | null {
   const task = nextInLevel(level, progress.solved)
-  if (!task) return null
+  return task && withLessonBefore(task, progress.lessons)
+}
+
+/**
+ * Where Next task and Skip task lead: the following task, or the lesson placed right
+ * before it if that lesson hasn't been read, so students don't have to open it themselves.
+ */
+export function stepAfterTask(
+  current: TaskLocation,
+  lessons: Progress['lessons'],
+): NextStep | null {
+  const task = nextTask(current)
+  return task && withLessonBefore(task, lessons)
+}
+
+function withLessonBefore(task: TaskLocation, lessons: Progress['lessons']): NextStep {
+  const { level } = task
   const index = level.lessons.findIndex((lesson) => lesson.beforeTask === task.number)
   const lesson = level.lessons[index]
-  if (lesson && !progress.lessons[lesson.id]) {
+  if (lesson && !lessons[lesson.id]) {
     return { kind: 'lesson', location: { level, lesson, number: index + 1 } }
   }
   return { kind: 'task', location: task }
 }
+
+/** The page a step lives on. */
+export const stepPath = (step: NextStep) =>
+  step.kind === 'lesson' ? lessonPath(step.location) : taskPath(step.location)
 
 /** Where to continue in the whole course, in the recommended order. */
 export function nextStep(progress: Progress): NextStep | null {

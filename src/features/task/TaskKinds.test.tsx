@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { getProgress } from '../../progress/progress'
-import { taskAt, taskIds } from '../../test/course'
+import { lessonAt, taskAt, taskIds } from '../../test/course'
 import { renderAt, solve } from '../../test/render'
 
 const LEVEL1 = taskIds(1)
@@ -168,11 +168,31 @@ describe('skipping a task', () => {
     expect(getProgress().solved[first.task.id]).toBeUndefined()
   })
 
-  it('leads from a level’s last task to the first task of the next level', async () => {
+  it('leads from a level’s last task to the next level, starting with its lesson', async () => {
     renderAt(taskAt(taskIds(0).at(-1)!).path)
     expect(await screen.findByRole('link', { name: 'Skip task' })).toHaveAttribute(
       'href',
-      taskAt(LEVEL1[0]!).path,
+      lessonAt('l1-lesson-select').path,
+    )
+  })
+
+  it('opens the lesson before the next task, and closing it leads on to that task', async () => {
+    const { user, router } = renderAt(taskAt('l1-light').path)
+    await user.click(await screen.findByRole('link', { name: 'Skip task' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(lessonAt('l1-lesson-as').path))
+    await user.click(await screen.findByRole('link', { name: 'Close lesson' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(taskAt('l1-aliases').path))
+  })
+
+  it('goes straight to the next task once that lesson has been read', async () => {
+    localStorage.setItem(
+      'sfz.progress',
+      JSON.stringify({ solved: {}, drafts: {}, lessons: { 'l1-lesson-as': { at: '' } } }),
+    )
+    renderAt(taskAt('l1-light').path)
+    expect(await screen.findByRole('link', { name: 'Skip task' })).toHaveAttribute(
+      'href',
+      taskAt('l1-aliases').path,
     )
   })
 
@@ -190,5 +210,17 @@ describe('Predict options', () => {
     renderAt(taskAt('l1-predict-limit').path)
     const bonsai = await screen.findByRole('button', { name: /Bonsai Starter Kit/ })
     expect(bonsai).toHaveTextContent('Bonsai Starter Kit$89')
+  })
+})
+
+describe('after a correct answer', () => {
+  it('offers the next lesson when one comes before the next task', async () => {
+    const { user } = renderAt(predict)
+    await user.click(await screen.findByRole('button', { name: '3' }))
+    const links = await screen.findAllByRole('link', { name: 'Next lesson' })
+    for (const link of links) {
+      expect(link).toHaveAttribute('href', lessonAt('l1-lesson-order').path)
+    }
+    expect(links).toHaveLength(2)
   })
 })

@@ -8,7 +8,7 @@ import { kindOf, pick, type Lesson, type Level, type Task } from '../../course/t
 import { useI18n } from '../../i18n/context'
 import { NotFoundPage } from '../../pages/NotFoundPage'
 import { useProgress, type Progress } from '../../progress/progress'
-import { levelProgress, nextStepInLevel, type NextStep } from '../../progress/stats'
+import { levelProgress, nextStepInLevel, stepPath } from '../../progress/stats'
 import styles from './LevelPage.module.css'
 import { ProgressBar } from './ProgressBar'
 
@@ -40,9 +40,6 @@ function itemsOf(level: Level): Item[] {
   })
   return items
 }
-
-const stepPath = (step: NextStep) =>
-  step.kind === 'lesson' ? lessonPath(step.location) : taskPath(step.location)
 
 function primaryAction(level: Level, progress: Progress, status: string) {
   if (status === 'coming-soon') return null
