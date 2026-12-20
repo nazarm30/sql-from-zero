@@ -1,31 +1,12 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useImperativeHandle, useState } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { routes } from '../../app/routes'
 import { EngineProvider } from '../../engine/EngineProvider'
 import { I18nProvider } from '../../i18n/I18nProvider'
 import { getProgress } from '../../progress/progress'
 import { createTestEngine } from '../../test/engine'
-import type { SqlEditorProps } from './SqlEditor'
-
-// CodeMirror needs a real browser layout; a plain textarea with the same props stands in.
-vi.mock('./SqlEditor', () => ({
-  SqlEditor: function FakeEditor({ initialValue, label, onChange, ref }: SqlEditorProps) {
-    const [value, setValue] = useState(initialValue)
-    const set = (next: string) => {
-      setValue(next)
-      onChange(next)
-    }
-    useImperativeHandle(ref, () => ({
-      insert: (text: string) => set(`${value}${text}`),
-      setValue: set,
-      focus: () => {},
-    }))
-    return <textarea aria-label={label} value={value} onChange={(e) => set(e.target.value)} />
-  },
-}))
 
 const engine = createTestEngine()
 

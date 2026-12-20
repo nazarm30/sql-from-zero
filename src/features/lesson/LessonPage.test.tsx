@@ -76,9 +76,10 @@ describe('lesson screen', () => {
   it('closes back to the task that opened it', async () => {
     const { user } = renderAt('/levels/1/tasks/3')
     await user.click(await screen.findByRole('link', { name: 'Open lesson' }))
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
-      'AS gives a column a new name',
-    )
+    // Wait for the lesson's own heading: the task's heading is still there for a moment.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'AS gives a column a new name' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Close lesson' })).toHaveAttribute(
       'href',
       '/levels/1/tasks/3',

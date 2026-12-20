@@ -29,7 +29,7 @@ export default defineConfig({
   plugins: [react(), spaFallback()],
   test: {
     environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
+    setupFiles: ['./src/test/setup.tsx'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },
 })
