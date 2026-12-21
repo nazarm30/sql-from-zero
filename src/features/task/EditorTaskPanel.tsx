@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
 import { taskInfo } from '../../analytics/milestones'
 import { track } from '../../analytics/track'
 import { RichText } from '../../components/RichText'
@@ -40,6 +40,7 @@ export function EditorTaskPanel({ location, task, editor, schema, run, status, r
   const starter = starterOf(task)
   const initialSql = useMemo(() => getProgress().drafts[task.id] ?? starter, [task.id, starter])
 
+  const keysId = useId()
   const sql = useRef(initialSql)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<ResultSet | null>(null)
@@ -155,17 +156,25 @@ export function EditorTaskPanel({ location, task, editor, schema, run, status, r
           initialValue={initialSql}
           schema={schema}
           label={t('editor.label')}
+          describedBy={keysId}
           placeholder={t('editor.placeholder')}
           onChange={onChange}
           onRun={() => void onRun()}
           onCheck={() => void onCheck()}
         />
+        {/* Tab indents inside the editor, so keyboard users need the way out. */}
+        <p id={keysId} className={styles.keysHint}>
+          {t('editor.keys', { key: isMac() ? '⌘' : 'Ctrl' })}
+        </p>
         <div className={styles.actions}>
           <button
             type="button"
             className={styles.runButton}
             onClick={() => void onRun()}
-            disabled={!ready}
+            // While a query runs the buttons only look disabled: a truly disabled button
+            // drops keyboard focus to the top of the page.
+            disabled={status !== 'ready'}
+            aria-disabled={busy || undefined}
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M7 4l13 8-13 8z" />
@@ -176,7 +185,8 @@ export function EditorTaskPanel({ location, task, editor, schema, run, status, r
             type="button"
             className={styles.checkButton}
             onClick={() => void onCheck()}
-            disabled={!ready}
+            disabled={status !== 'ready'}
+            aria-disabled={busy || undefined}
           >
             {t('action.check')}
           </button>

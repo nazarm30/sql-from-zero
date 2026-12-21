@@ -182,6 +182,8 @@ export const uk: Dictionary = {
   'editor.title': 'Ваш запит',
   'editor.label': 'Редактор SQL',
   'editor.shortcut': '{key} + Enter — виконати',
+  'editor.keys':
+    'Tab додає відступ. Щоб вийти з редактора, натисніть Esc, а потім Tab. {key} + Enter виконує запит, {key} + Shift + Enter перевіряє його.',
   'editor.placeholder': 'Напишіть свій SQL тут…',
   'editor.draftSaved': 'Чернетку збережено',
 

@@ -112,6 +112,8 @@ function LevelView({ level }: { level: Level }) {
           </span>
           <Link to={primary.to} className={styles.primary}>
             {primary.label}
+            {/* Read out as "Start: Connecting the dots", not just "Start". */}
+            <span className="visually-hidden">: {title}</span>
           </Link>
         </div>
       )}

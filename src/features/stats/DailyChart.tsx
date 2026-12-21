@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { formatNumber, niceScale, type DailyMetric, type DailyRow } from './statsData'
 import styles from './StatsPage.module.css'
 
@@ -59,18 +59,7 @@ export function DailyChart({
     setActive(Math.min(rows.length - 1, Math.max(0, Math.round(ratio * (rows.length - 1)))))
   }
 
-  function onKey(event: KeyboardEvent<SVGRectElement>) {
-    const moves: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 }
-    if (event.key === 'Home') setActive(0)
-    else if (event.key === 'End') setActive(rows.length - 1)
-    else if (moves[event.key]) {
-      setActive((i) =>
-        Math.min(rows.length - 1, Math.max(0, (i ?? rows.length - 1) + moves[event.key]!)),
-      )
-    } else return
-    event.preventDefault()
-  }
-
+  const focusIndex = active ?? Math.max(0, rows.length - 1)
   const current = active === null ? null : rows[active]
   const total = values.reduce((sum, v) => sum + v, 0)
 
@@ -146,15 +135,28 @@ export function DailyChart({
           y={PAD.top}
           width={plotW}
           height={plotH}
-          tabIndex={0}
-          aria-label={`${label} per day. Use the arrow keys to read each day.`}
+          aria-hidden="true"
           onPointerMove={nearest}
           onPointerLeave={() => setActive(null)}
-          onFocus={() => setActive((i) => i ?? rows.length - 1)}
-          onBlur={() => setActive(null)}
-          onKeyDown={onKey}
         />
       </svg>
+      {/* Keyboard and screen readers step through the days with a real range input. */}
+      <input
+        type="range"
+        className="visually-hidden"
+        min={0}
+        max={Math.max(0, rows.length - 1)}
+        value={focusIndex}
+        aria-label={`${label} per day`}
+        aria-valuetext={
+          rows[focusIndex]
+            ? `${dayLabel(rows[focusIndex].day)}: ${formatNumber(values[focusIndex] ?? 0)}`
+            : ''
+        }
+        onChange={(event) => setActive(Number(event.target.value))}
+        onFocus={() => setActive(focusIndex)}
+        onBlur={() => setActive(null)}
+      />
       {current && active !== null && (
         <output
           className={styles.tooltip}

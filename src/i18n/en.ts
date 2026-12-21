@@ -159,6 +159,8 @@ export const en = {
   'editor.title': 'Your query',
   'editor.label': 'SQL editor',
   'editor.shortcut': '{key} + Enter to run',
+  'editor.keys':
+    'Tab indents. To leave the editor, press Esc, then Tab. {key} + Enter runs the query; {key} + Shift + Enter checks it.',
   'editor.placeholder': 'Write your SQL here…',
   'editor.draftSaved': 'Draft saved',
 

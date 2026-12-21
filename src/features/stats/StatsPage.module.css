@@ -323,9 +323,10 @@
   cursor: crosshair;
 }
 
-.hit:focus-visible {
+.chart:has(input:focus-visible) {
   outline: 2px solid var(--color-fern);
   outline-offset: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .tooltip {
@@ -401,9 +402,13 @@
 
 /* Tables */
 .tableWrap {
-  overflow-x: auto;
+  overflow: auto;
   max-height: 520px;
-  overflow-y: auto;
+}
+
+.tableWrap:focus-visible {
+  outline: 2px solid var(--color-fern);
+  outline-offset: 2px;
 }
 
 .table {

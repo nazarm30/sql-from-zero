@@ -65,7 +65,9 @@ export function PrivacyPage() {
           {section.id === 'ga' && (
             <>
               <p>
-                <a href={GOOGLE_PRIVACY_URL}>{pick(GOOGLE_PRIVACY_LINK, language)}</a>
+                <a href={GOOGLE_PRIVACY_URL} className="tap-link">
+                  {pick(GOOGLE_PRIVACY_LINK, language)}
+                </a>
               </p>
               <div className={styles.control}>
                 <span>

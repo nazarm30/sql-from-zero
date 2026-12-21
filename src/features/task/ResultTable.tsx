@@ -1,3 +1,5 @@
+import { useId } from 'react'
+import { ScrollBox } from '../../components/ScrollBox'
 import { formatCell, isNumericColumn } from '../../engine/format'
 import type { ResultSet } from '../../engine/types'
 import { useI18n } from '../../i18n/context'
@@ -22,14 +24,17 @@ export function ResultTable({ result, title, compact = false, limit = SHOWN_ROWS
   const shown = result.rows.slice(0, limit)
   const meta = [title, `${rows} × ${tn('count.columns', result.columns.length)}`]
   if (result.rows.length > limit) meta.push(t('result.firstRows', { count: limit }))
+  const metaId = useId()
 
   return (
     <section className={styles.panel} data-compact={compact || undefined} aria-label={title}>
-      <p className={styles.meta}>{meta.join(' · ')}</p>
+      <p className={styles.meta} id={metaId}>
+        {meta.join(' · ')}
+      </p>
       {shown.length === 0 ? (
         <p className={styles.empty}>{t('result.empty')}</p>
       ) : (
-        <div className={styles.scroll}>
+        <ScrollBox className={styles.scroll} labelledBy={metaId}>
           <table className={styles.table}>
             <thead>
               <tr>
@@ -49,13 +54,17 @@ export function ResultTable({ result, title, compact = false, limit = SHOWN_ROWS
                 <tr key={r}>
                   {row.map((value, c) => {
                     const type = result.columnTypes[c] ?? 'mixed'
+                    const text = formatCell(value, type)
                     return (
                       <td
                         key={c}
                         data-numeric={isNumericColumn(type) || undefined}
                         data-null={value === null || undefined}
+                        // Short values (dates, ids, names) stay on one line; the table scrolls
+                        // sideways instead. Only long text wraps.
+                        data-long={(typeof text === 'string' && text.length > 32) || undefined}
                       >
-                        {formatCell(value, type)}
+                        {text}
                       </td>
                     )
                   })}
@@ -63,7 +72,7 @@ export function ResultTable({ result, title, compact = false, limit = SHOWN_ROWS
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
       )}
     </section>
   )

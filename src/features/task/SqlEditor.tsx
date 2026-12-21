@@ -32,6 +32,8 @@ export interface SqlEditorProps {
   /** Tables and their columns, for autocomplete. */
   schema: Record<string, readonly string[]>
   label: string
+  /** Id of the text that explains the editor's keys to screen readers. */
+  describedBy?: string
   placeholder: string
   onChange(value: string): void
   onRun(): void
@@ -102,6 +104,7 @@ export function SqlEditor({
   initialValue,
   schema,
   label,
+  describedBy,
   placeholder: placeholderText,
   onChange,
   onRun,
@@ -126,6 +129,23 @@ export function SqlEditor({
       state: EditorState.create({
         doc: initialValue,
         extensions: [
+          // Listed first so these keys win over the suggestions list's own keys.
+          Prec.highest(
+            keymap.of([
+              { key: 'Mod-Enter', run },
+              { key: 'Shift-Mod-Enter', run: check },
+              // Esc closes any suggestions and lets the next Tab leave the editor,
+              // instead of indenting (Tab indents otherwise).
+              {
+                key: 'Escape',
+                run: (editorView) => {
+                  closeCompletion(editorView)
+                  editorView.setTabFocusMode(2000)
+                  return true
+                },
+              },
+            ]),
+          ),
           history(),
           drawSelection(),
           indentOnInput(),
@@ -138,12 +158,6 @@ export function SqlEditor({
           syntaxHighlighting(highlight),
           theme,
           EditorView.lineWrapping,
-          Prec.highest(
-            keymap.of([
-              { key: 'Mod-Enter', run },
-              { key: 'Shift-Mod-Enter', run: check },
-            ]),
-          ),
           keymap.of([
             ...closeBracketsKeymap,
             ...completionKeymap,
@@ -151,7 +165,9 @@ export function SqlEditor({
             ...historyKeymap,
             indentWithTab,
           ]),
-          words.current.label.of(EditorView.contentAttributes.of({ 'aria-label': label })),
+          words.current.label.of(
+            EditorView.contentAttributes.of(contentAttributes(label, describedBy)),
+          ),
           words.current.placeholder.of(placeholder(placeholderText)),
           // Don't leave suggestions hanging when the student moves on, e.g. to Check.
           EditorView.domEventHandlers({
@@ -174,11 +190,13 @@ export function SqlEditor({
   useEffect(() => {
     view.current?.dispatch({
       effects: [
-        words.current.label.reconfigure(EditorView.contentAttributes.of({ 'aria-label': label })),
+        words.current.label.reconfigure(
+          EditorView.contentAttributes.of(contentAttributes(label, describedBy)),
+        ),
         words.current.placeholder.reconfigure(placeholder(placeholderText)),
       ],
     })
-  }, [label, placeholderText])
+  }, [label, describedBy, placeholderText])
 
   useImperativeHandle(
     ref,
@@ -212,4 +230,10 @@ export function SqlEditor({
   )
 
   return <div ref={host} className={styles.editor} />
+}
+
+function contentAttributes(label: string, describedBy?: string): Record<string, string> {
+  return describedBy
+    ? { 'aria-label': label, 'aria-describedby': describedBy }
+    : { 'aria-label': label }
 }

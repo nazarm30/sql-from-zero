@@ -19,3 +19,10 @@
   flex-wrap: wrap;
   gap: 4px 16px;
 }
+
+/* Links stand alone here, so each gets a target at least 24px tall. */
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}

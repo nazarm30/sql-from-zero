@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { Summary } from '../../analytics/schema'
 import { setOwnerKey, useAnalyticsSettings } from '../../analytics/settings'
 import { useDocumentTitle } from '../../app/useDocumentTitle'
+import { ScrollBox } from '../../components/ScrollBox'
 import { BarList } from './BarList'
 import { DailyChart } from './DailyChart'
 import {
@@ -29,6 +30,7 @@ type Load =
 /** /stats: the owner's private dashboard. English only; unlocked with the STATS_KEY secret. */
 export function StatsPage() {
   useDocumentTitle('Course statistics · SQL from Zero')
+  useNoIndex()
   const { ownerKey } = useAnalyticsSettings()
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [keyError, setKeyError] = useState(false)
@@ -360,7 +362,7 @@ function Dashboard({ summary }: { summary: Summary }) {
             </select>
           </label>
         </div>
-        <div className={styles.tableWrap}>
+        <ScrollBox className={styles.tableWrap} label="Tasks table">
           <table className={styles.table}>
             <thead>
               <tr>
@@ -415,7 +417,7 @@ function Dashboard({ summary }: { summary: Summary }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
         <div className={styles.cardFooter}>
           <span className={styles.cardNote}>
             Hardest first ranks tasks with at least 5 checks by their share of correct answers.
@@ -471,7 +473,7 @@ function Dashboard({ summary }: { summary: Summary }) {
           <h2 id="lessons-title" className={styles.cardTitle}>
             Lessons
           </h2>
-          <div className={styles.tableWrap}>
+          <ScrollBox className={styles.tableWrap} label="Lessons table">
             <table className={styles.table}>
               <thead>
                 <tr>
@@ -499,7 +501,7 @@ function Dashboard({ summary }: { summary: Summary }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollBox>
         </section>
         <section className={styles.card} aria-labelledby="failures-title">
           <h2 id="failures-title" className={styles.cardTitle}>
@@ -523,4 +525,15 @@ function Dashboard({ summary }: { summary: Summary }) {
       </p>
     </>
   )
+}
+
+/** Asks search engines not to list this page, for as long as it's open. */
+function useNoIndex() {
+  useEffect(() => {
+    const meta = document.createElement('meta')
+    meta.name = 'robots'
+    meta.content = 'noindex'
+    document.head.appendChild(meta)
+    return () => meta.remove()
+  }, [])
 }

@@ -64,6 +64,17 @@ samp {
   outline-offset: 2px;
 }
 
+/* Headings get focus after navigation for screen readers; no ring needed for that. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* A link that stands on its own line: at least 24px tall, so it's easy to tap. */
+.tap-link {
+  display: inline-block;
+  padding-block: 3px;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

@@ -15,7 +15,7 @@ Every query runs in the browser, so there is nothing to install. English and Ukr
 | 5    | Step-by-step lessons                                              | Done  |
 | 6    | Fix, Predict and Challenge tasks                                  | Done  |
 | 7    | Content: 9 levels, 140 tasks, both languages                      | Done  |
-| 8    | Launch polish: phones, accessibility, analytics, domain           | Now   |
+| 8    | Launch polish: phones, accessibility, analytics, domain           | Done  |
 
 ## Run it on your computer
 
@@ -174,8 +174,35 @@ One-time setup on GitHub: **Settings › Pages › Build and deployment › Sour
 The statistics service deploys from `.github/workflows/worker.yml` whenever `worker/` changes on
 `main`: it applies database migrations, deploys the Worker and sets its dashboard key. It needs
 the repository secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, D1: Edit),
-`CLOUDFLARE_ACCOUNT_ID` and `STATS_KEY`. When the site moves to a custom domain, add it to
-`ALLOWED_ORIGINS` in `worker/wrangler.jsonc` and to `ANALYTICS.hosts`.
+`CLOUDFLARE_ACCOUNT_ID` and `STATS_KEY`.
 
-GitHub Pages answers unknown addresses with `404.html`; the build makes that a copy of the app,
-so links such as `/levels/2` open correctly.
+### Pages, previews and search
+
+`site-files.ts` (a Vite plugin) adds what depends on the site's address, which the deploy
+workflow passes in as `SITE_URL`:
+
+- a folder with its own `index.html` for every level, lesson and task, titled after it, so each
+  page answers with 200 and a useful title (GitHub Pages answers other addresses with
+  `404.html`, a copy of the app, so they still open, but with a 404 status);
+- task and lesson pages start loading their code at once (`modulepreload`);
+- link-preview tags (`og:*`), `manifest.webmanifest`, `robots.txt` and `sitemap.xml`.
+
+The icons and `public/og-image.png` are drawn by `scripts/social_images.py`.
+
+### Moving to a custom domain
+
+1. Buy the domain, then add its DNS records as GitHub describes in
+   [Managing a custom domain for your GitHub Pages site](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
+2. In **Settings › Pages**, enter the domain and turn on **Enforce HTTPS**.
+3. Add the new origin (e.g. `https://example.com`) to `ALLOWED_ORIGINS` in
+   `worker/wrangler.jsonc`, so the statistics service accepts events from it.
+4. Push. The next deploy builds for the new address: links, previews, sitemap and which host
+   analytics counts all follow `SITE_URL`. In Google Analytics, update the web stream's URL.
+
+## Accessibility
+
+Checked with axe-core on every page type and state in both languages, and with Lighthouse
+(100 for accessibility). Keyboard users can do everything: a skip link, focus moved to the
+new page's heading after navigation, and in the editor Tab indents while Esc then Tab moves
+on (the editor says so to screen readers, and on screen while it has focus). Tables that
+scroll can be scrolled from the keyboard. Animations respect reduced motion.

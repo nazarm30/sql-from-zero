@@ -10,7 +10,9 @@ export function NotFoundPage() {
     <div>
       <h1>{t('notFound.title')}</h1>
       <p>{t('notFound.body')}</p>
-      <Link to="/">{t('notFound.back')}</Link>
+      <Link to="/" className="tap-link">
+        {t('notFound.back')}
+      </Link>
     </div>
   )
 }

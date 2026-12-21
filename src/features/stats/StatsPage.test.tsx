@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Summary } from '../../analytics/schema'
 import { getSettings } from '../../analytics/settings'
@@ -133,6 +133,14 @@ describe('stats page', () => {
     expect(
       screen.getByRole('img', { name: 'Tasks solved per day: 230 in total' }),
     ).toBeInTheDocument()
+    // Keyboard users step through the days with a range input.
+    const days = screen.getByRole('slider', { name: 'Tasks solved per day' })
+    days.focus()
+    expect(days).toHaveAttribute('aria-valuetext', '20 Dec: 180')
+    fireEvent.change(days, { target: { value: '1' } })
+    expect(days).toHaveAttribute('aria-valuetext', '19 Dec: 0')
+    expect(screen.getByRole('status')).toHaveTextContent('019 Dec')
+
     await user.click(screen.getByText('Show as table'))
     expect(screen.getByRole('cell', { name: '2026-12-19' }).closest('tr')).toHaveTextContent(
       '2026-12-190000',

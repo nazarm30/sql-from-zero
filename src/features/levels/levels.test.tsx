@@ -132,13 +132,13 @@ describe('level page', () => {
     // The lesson right before the next task hasn't been read, so it comes next.
     const lessonItem = items.find((item) => item.getAttribute('href') === renaming.path)
     expect(lessonItem).toHaveTextContent('Next up')
-    expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', renaming.path)
+    expect(screen.getByRole('link', { name: /^Continue: / })).toHaveAttribute('href', renaming.path)
   })
 
   it('goes straight to the next task once its lesson has been read', async () => {
     saveProgress(beforeRenaming, [renaming.lesson.id])
     renderAt('/levels/1')
-    expect(await screen.findByRole('link', { name: 'Continue' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /^Continue: / })).toHaveAttribute(
       'href',
       taskPath({ level: level1, number: renaming.lesson.beforeTask }),
     )
@@ -146,7 +146,7 @@ describe('level page', () => {
 
   it('starts a new level with its first lesson', async () => {
     renderAt('/levels/1')
-    expect(await screen.findByRole('link', { name: 'Start' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /^Start: / })).toHaveAttribute(
       'href',
       '/levels/1/lessons/1',
     )
@@ -155,7 +155,7 @@ describe('level page', () => {
   it('offers a review of a finished level from its first lesson', async () => {
     solve(...LEVEL1)
     renderAt('/levels/1')
-    expect(await screen.findByRole('link', { name: 'Review' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /^Review: / })).toHaveAttribute(
       'href',
       '/levels/1/lessons/1',
     )

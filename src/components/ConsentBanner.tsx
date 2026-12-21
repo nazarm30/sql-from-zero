@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { setConsent, useAnalyticsSettings } from '../analytics/settings'
 import { onLiveSite } from '../analytics/track'
@@ -12,11 +13,31 @@ export function ConsentBanner() {
   const { t } = useI18n()
   const { consent } = useAnalyticsSettings()
   const { pathname } = useLocation()
-  if (consent !== null || !onLiveSite() || pathname === '/stats') return null
+  const ref = useRef<HTMLElement>(null)
+  const visible = consent === null && onLiveSite() && !/^\/stats\/?$/.test(pathname)
+
+  // While the banner shows, the page gets extra room at the bottom, so nothing (like the
+  // Check answer button on a phone) is stuck behind it.
+  useLayoutEffect(() => {
+    const banner = ref.current
+    if (!visible || !banner) return
+    const make = () => {
+      document.body.style.paddingBottom = `${banner.offsetHeight + 24}px`
+    }
+    make()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(make)
+    observer?.observe(banner)
+    return () => {
+      observer?.disconnect()
+      document.body.style.paddingBottom = ''
+    }
+  }, [visible])
+
+  if (!visible) return null
 
   const [before, after] = t('consent.body').split('{privacy}')
   return (
-    <section className={styles.banner} aria-label={t('consent.label')}>
+    <section ref={ref} className={styles.banner} aria-label={t('consent.label')}>
       <div className={styles.text}>
         <strong className={styles.title}>{t('consent.title')}</strong>
         <p className={styles.body}>
