@@ -7,6 +7,7 @@ import { CHARACTERS } from '../../course/characters'
 import {
   lessonForTask,
   lessonPath,
+  previousTask,
   tablesFor,
   taskPath,
   type TaskLocation,
@@ -20,7 +21,6 @@ import { EditorTaskPanel } from './EditorTaskPanel'
 import { PredictTaskPanel } from './PredictTaskPanel'
 import { SchemaDialog, TableIcon } from './SchemaDialog'
 import type { SqlEditorHandle } from './SqlEditor'
-import { ATTEMPTS_BEFORE_SOLUTION } from './solve'
 import { useNextLabel, useStepAfter } from './stepAfter'
 import { StepAfterLink } from './StepAfterLink'
 import { StoryMessage } from './StoryMessage'
@@ -55,13 +55,14 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
   const lesson = lessonForTask(location)
   const after = useStepAfter(location)
   const nextLabel = useNextLabel(after)
+  const before = previousTask(location)
   const note =
     kind === 'fix'
       ? t('kind.fix.note')
-      : kind === 'predict'
-        ? t('kind.predict.note')
-        : kind === 'challenge'
-          ? t('kind.challenge.note', { count: ATTEMPTS_BEFORE_SOLUTION.challenge })
+      : task.kind === 'predict'
+        ? t(task.queryHidden ? 'kind.predict.noteNoQuery' : 'kind.predict.note')
+        : kind === 'challenge' && !task.tip
+          ? t('kind.challenge.note')
           : null
 
   return (
@@ -76,21 +77,33 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
             {t('task.number', { number, total: level.tasks.length })}
           </span>
           {solved && <span className={styles.solvedBadge}>{t('task.solved')}</span>}
-          {after && (
-            // Skipping doesn't count as solving: the task stays next up on the level page.
-            <StepAfterLink
-              step={after}
-              className={styles.skipLink}
-              onClick={
-                solved
-                  ? undefined
-                  : () => track({ name: 'task_skip', task: task.id, ...taskInfo(task.id) })
-              }
-            >
-              {solved ? nextLabel : t('task.skip')}
-              <span aria-hidden="true">→</span>
-            </StepAfterLink>
-          )}
+          <span className={styles.moves}>
+            {before && (
+              <Link
+                to={taskPath(before)}
+                className={styles.moveLink}
+                aria-label={t('task.previousLabel')}
+              >
+                <span aria-hidden="true">←</span>
+                {t('task.previous')}
+              </Link>
+            )}
+            {after && (
+              // Skipping doesn't count as solving: the task stays next up on the level page.
+              <StepAfterLink
+                step={after}
+                className={styles.moveLink}
+                onClick={
+                  solved
+                    ? undefined
+                    : () => track({ name: 'task_skip', task: task.id, ...taskInfo(task.id) })
+                }
+              >
+                {solved ? nextLabel : t('task.skip')}
+                <span aria-hidden="true">→</span>
+              </StepAfterLink>
+            )}
+          </span>
         </p>
         <h1 className={styles.title}>
           {kind !== 'write' && (
@@ -102,7 +115,7 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
         </h1>
       </header>
 
-      <StoryMessage from={task.from} message={task.message} />
+      <StoryMessage from={task.from} message={task.message} tip={task.tip} />
 
       {note && (
         <p className={styles.kindNote} data-kind={kind}>

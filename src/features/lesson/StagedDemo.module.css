@@ -1,0 +1,121 @@
+.demo {
+  --demo-tone-0: var(--color-fig);
+  --demo-tone-1: var(--color-fern);
+  --demo-tone-2: var(--color-amber);
+  --demo-tone-3: var(--color-leo);
+  padding: 14px 18px 16px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-code-bg);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-ink-soft);
+  margin-right: auto;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.stages {
+  display: inline-flex;
+  margin: 0;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+}
+
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stage:hover {
+  color: var(--color-ink);
+}
+
+.stage[aria-pressed='true'] {
+  background: var(--color-success-tint);
+  color: var(--color-fern-strong);
+}
+
+.stageNumber {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-fern);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.play:hover:not(:disabled) {
+  background: var(--color-fern-strong);
+}
+
+.play:disabled {
+  opacity: 0.45;
+}
+
+/* The picture the rows move in */
+.frame {
+  position: relative;
+  margin: 16px 0 12px;
+  transition: height 600ms ease;
+}
+
+.caption {
+  margin: 0;
+  font-size: 15px;
+  color: var(--color-ink-soft);
+}
+
+.captionStage {
+  font-weight: 800;
+  color: var(--color-fig);
+}
+
+@media (max-width: 560px) {
+  .stage {
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+  }
+}

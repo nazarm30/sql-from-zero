@@ -8,12 +8,22 @@ export const level6Lessons: Lesson[] = [
     beforeTask: 1,
     steps: [
       {
-        title: { en: 'Two new tables', uk: 'Дві нові таблиці' },
-        text: {
-          en: 'Order lines have arrived. An order can hold several products, so each product in an order gets its own row in `order_items`: which order, which product, how many, and the price actually paid, `unit_price`. There’s also a tiny `gift_wraps` table, for later.',
-          uk: 'Надійшли рядки замовлень. Замовлення може містити кілька товарів, тож кожен товар у замовленні має окремий рядок у `order_items`: яке замовлення, який товар, скільки штук і ціна, яку справді заплатили, — `unit_price`. Є ще крихітна таблиця `gift_wraps`, на потім.',
+        title: {
+          en: 'What’s inside each order: two new tables',
+          uk: 'Що всередині кожного замовлення: дві нові таблиці',
         },
-        example: { sql: 'SELECT *\nFROM order_items\nWHERE order_id = 1001;', show: 'live' },
+        text: {
+          en: 'Until now we knew who ordered and when, but not **what** they bought. That’s in the new `order_items` table. An order can hold several products, so each product in an order gets its own row, called an **order line**: which order, which product, how many, and the price actually paid, `unit_price`. There’s also a tiny `gift_wraps` table, for later.',
+          uk: 'Досі ми знали, хто й коли замовляв, але не знали, **що** саме купили. Це в новій таблиці `order_items`. Замовлення може містити кілька товарів, тож кожен товар у ньому має власний рядок — **рядок замовлення**: яке замовлення, який товар, скільки штук і ціна, яку справді заплатили, `unit_price`. Є ще крихітна таблиця `gift_wraps`, на потім.',
+        },
+        example: {
+          lead: {
+            en: 'Our very first order, number 1001:',
+            uk: 'Наше найперше замовлення, номер 1001:',
+          },
+          sql: 'SELECT *\nFROM order_items\nWHERE order_id = 1001;',
+          show: 'live',
+        },
         check: {
           question: {
             en: 'Order 1001 has two rows in `order_items`. What does that mean?',
@@ -48,10 +58,14 @@ export const level6Lessons: Lesson[] = [
       {
         title: { en: 'Keys point to rows', uk: 'Ключі вказують на рядки' },
         text: {
-          en: 'Every table has a **key**, a column that names each row uniquely: `customer_id` in customers, `order_id` in orders, `product_id` in products. Other tables point to those rows by storing the key: `orders.customer_id` says who placed an order, and `order_items.product_id` says which product a line is for.',
-          uk: 'У кожній таблиці є **ключ** — колонка, що однозначно називає кожен рядок: `customer_id` у customers, `order_id` в orders, `product_id` у products. Інші таблиці вказують на ці рядки, зберігаючи ключ: `orders.customer_id` каже, хто зробив замовлення, а `order_items.product_id` — для якого товару рядок.',
+          en: 'Why doesn’t the orders table simply hold the customer’s name? Because the name would be repeated in every order, and changing it would mean changing them all. Instead, each fact is stored once, and tables point to each other with **keys**. A key is a column that names each row uniquely: `customer_id` in customers, `order_id` in orders. `orders.customer_id` says who placed an order; to learn their name, look that number up in customers.',
+          uk: 'Чому б не зберігати ім’я клієнта просто в таблиці orders? Бо тоді воно повторювалося б у кожному замовленні, і щоб його змінити, довелося б міняти їх усі. Тому кожен факт зберігають один раз, а таблиці вказують одна на одну через **ключі**. Ключ — це колонка, що однозначно називає кожен рядок: `customer_id` у customers, `order_id` в orders. `orders.customer_id` каже, хто зробив замовлення; щоб дізнатися ім’я, знайдіть цей номер у customers.',
         },
         example: {
+          lead: {
+            en: 'How our four main tables point to each other:',
+            uk: 'Як наші чотири головні таблиці вказують одна на одну:',
+          },
           sql: 'SELECT order_id, customer_id\nFROM orders;',
           show: {
             columns: [
@@ -123,15 +137,84 @@ export const level6Lessons: Lesson[] = [
     beforeTask: 2,
     steps: [
       {
-        title: { en: 'JOIN … ON', uk: 'JOIN … ON' },
+        title: {
+          en: 'Data from two tables in one result: JOIN … ON',
+          uk: 'Дані з двох таблиць в одному результаті: JOIN … ON',
+        },
         text: {
-          en: '**JOIN** puts two tables side by side. ON says how their rows match: here an order matches the customer with the same `customer_id`. Write the table name before a column, like `orders.customer_id`, so SQL knows which table you mean.',
-          uk: '**JOIN** ставить дві таблиці поруч. ON каже, як збігаються їхні рядки: тут замовлення відповідає клієнту з тим самим `customer_id`. Пишіть назву таблиці перед колонкою, як `orders.customer_id`, щоб SQL знав, яку таблицю ви маєте на увазі.',
+          en: 'The order is in one table and the customer’s name in another. **JOIN** puts the two tables side by side, and **ON** says which rows belong together: here, an order goes with the customer who has the same `customer_id`.\n\nBoth tables may have a column with the same name, so write the table’s name before it, with a dot: `orders.customer_id` and `customers.customer_id`.',
+          uk: 'Замовлення — в одній таблиці, а ім’я клієнта — в іншій. **JOIN** ставить дві таблиці поруч, а **ON** каже, які рядки належать одне одному: тут замовлення поєднується з клієнтом, у якого той самий `customer_id`.\n\nВ обох таблицях може бути колонка з однаковою назвою, тож пишіть перед нею назву таблиці через крапку: `orders.customer_id` і `customers.customer_id`.',
+        },
+        syntax: {
+          form: {
+            en: 'SELECT columns\nFROM table_a\nJOIN table_b ON table_b.key = table_a.key;',
+            uk: 'SELECT колонки\nFROM таблиця_а\nJOIN таблиця_б ON таблиця_б.ключ = таблиця_а.ключ;',
+          },
+          parts: [
+            {
+              name: { en: 'FROM table_a', uk: 'FROM таблиця_а' },
+              about: { en: 'The first table.', uk: 'Перша таблиця.' },
+            },
+            {
+              name: { en: 'JOIN table_b', uk: 'JOIN таблиця_б' },
+              about: { en: 'The table to put beside it.', uk: 'Таблиця, яку ставимо поруч.' },
+            },
+            {
+              name: 'ON … = …',
+              about: {
+                en: 'The column in each table that must hold the same value. Without ON, SQLite pairs every row with every row.',
+                uk: 'Колонки двох таблиць, у яких має бути однакове значення. Без ON SQLite поєднає кожен рядок із кожним.',
+              },
+            },
+          ],
         },
         example: {
+          lead: {
+            en: 'Press **Play** to watch four orders find their customers. The result for all orders is below.',
+            uk: 'Натисніть **Відтворити**, щоб побачити, як чотири замовлення знаходять своїх клієнтів. Нижче — результат для всіх замовлень.',
+          },
           sql: 'SELECT orders.order_id, orders.order_date, customers.first_name\nFROM orders\nJOIN customers ON customers.customer_id = orders.customer_id;',
           show: 'live',
           rows: 5,
+          demo: {
+            kind: 'join',
+            join: 'inner',
+            on: 'customer_id',
+            left: {
+              table: 'orders',
+              columns: ['order_id', 'customer_id'],
+              rows: [
+                [1001, 1],
+                [1002, 2],
+                [1047, 1],
+                [1048, 3],
+              ],
+            },
+            right: {
+              table: 'customers',
+              columns: ['customer_id', 'first_name'],
+              rows: [
+                [1, 'Emma'],
+                [2, 'Lucas'],
+                [3, 'Oscar'],
+                [8, 'Hannah'],
+              ],
+            },
+            captions: [
+              {
+                en: 'Four orders on the left, four customers on the right. An order knows only the customer’s number, not the name.',
+                uk: 'Ліворуч чотири замовлення, праворуч чотири клієнти. Замовлення знає лише номер клієнта, а не ім’я.',
+              },
+              {
+                en: 'ON compares `customer_id` in both tables. Each order finds the customer with the same number: orders 1001 and 1047 both find customer 1, Emma. Nobody finds Hannah.',
+                uk: 'ON порівнює `customer_id` в обох таблицях. Кожне замовлення знаходить клієнта з тим самим номером: замовлення 1001 і 1047 — обидва клієнтку 1, Emma. Hannah не знаходить ніхто.',
+              },
+              {
+                en: 'Matching rows are joined into one, side by side. Emma appears twice, once for each of these orders. Hannah has no order, so JOIN leaves her out.',
+                uk: 'Рядки, що збіглися, з’єднуються в один. Emma з’являється двічі, по разу на кожне з цих замовлень. У Hannah замовлень немає, тож JOIN її не залишає.',
+              },
+            ],
+          },
         },
         check: {
           question: { en: 'What does ON do in a JOIN?', uk: 'Що робить ON у JOIN?' },
@@ -171,10 +254,14 @@ export const level6Lessons: Lesson[] = [
       {
         title: { en: 'Only matches stay', uk: 'Залишаються лише пари' },
         text: {
-          en: 'Plain JOIN is short for **INNER JOIN**: it keeps only rows that found a partner. Customers who never ordered have no matching order, so they don’t appear at all. And a customer with 6 orders appears 6 times, once next to each order.',
-          uk: 'Звичайний JOIN — це скорочення від **INNER JOIN**: він залишає лише рядки, що знайшли пару. Клієнти, які ніколи не замовляли, не мають відповідного замовлення, тож їх у результаті немає. А клієнт із 6 замовленнями з’являється 6 разів, по разу біля кожного замовлення.',
+          en: 'Plain JOIN is short for **INNER JOIN**. It keeps only the rows that found a partner. Customers who never ordered have no matching order, so they don’t appear at all.\n\nIt also works the other way: a row with several partners is repeated for each of them. A customer with 6 orders appears 6 times, once next to each order.',
+          uk: 'Звичайний JOIN — це скорочення від **INNER JOIN**. Він залишає лише рядки, що знайшли пару. Клієнти, які ніколи не замовляли, не мають відповідного замовлення, тож їх у результаті немає.\n\nБуває й навпаки: рядок із кількома парами повторюється для кожної з них. Клієнт із 6 замовленнями з’являється 6 разів, по разу біля кожного.',
         },
         example: {
+          lead: {
+            en: 'Emma Wilson, customer 1, next to each of her orders:',
+            uk: 'Emma Wilson, клієнтка 1, біля кожного свого замовлення:',
+          },
           sql: 'SELECT customers.first_name, orders.order_id\nFROM customers\nJOIN orders ON orders.customer_id = customers.customer_id\nWHERE customers.customer_id = 1;',
           show: 'live',
           diagram: { join: 'inner', left: 'customers', right: 'orders' },
@@ -199,10 +286,14 @@ export const level6Lessons: Lesson[] = [
       {
         title: { en: 'Then everything you know', uk: 'А далі все, що ви вже знаєте' },
         text: {
-          en: 'After the join, the result works like one wide table: WHERE, GROUP BY, ORDER BY and the rest all work as before. Here are the orders counted by the customer’s country.',
-          uk: 'Після з’єднання результат працює як одна широка таблиця: WHERE, GROUP BY, ORDER BY та інше працюють, як і раніше. Ось замовлення, пораховані за країною клієнта.',
+          en: 'After the join, forget that there were two tables: the result works like one wide table with the columns of both. WHERE, GROUP BY, ORDER BY and everything else work as before, and you write them after the ON line.',
+          uk: 'Після з’єднання можна забути, що таблиць було дві: результат працює як одна широка таблиця з колонками обох. WHERE, GROUP BY, ORDER BY та все інше працюють, як і раніше, а пишуть їх після рядка з ON.',
         },
         example: {
+          lead: {
+            en: 'The number of orders from each country. The orders come from one table, the country from the other:',
+            uk: 'Кількість замовлень із кожної країни. Замовлення — з однієї таблиці, країна — з іншої:',
+          },
           sql: 'SELECT customers.country, COUNT(*) AS orders\nFROM orders\nJOIN customers ON customers.customer_id = orders.customer_id\nGROUP BY customers.country;',
           show: 'live',
         },
@@ -243,12 +334,35 @@ export const level6Lessons: Lesson[] = [
     beforeTask: 6,
     steps: [
       {
-        title: { en: 'Aliases', uk: 'Псевдоніми' },
+        title: {
+          en: 'Less typing in JOINs: short names for tables',
+          uk: 'Менше писанини в JOIN: короткі назви таблиць',
+        },
         text: {
-          en: 'Writing `customers.` and `orders.` gets long. Give each table a short name right after it in FROM and JOIN, like `c` and `o`, and use that name everywhere in the query.',
-          uk: 'Писати `customers.` і `orders.` довго. Дайте кожній таблиці коротку назву одразу після неї у FROM і JOIN, як-от `c` і `o`, і використовуйте її в усьому запиті.',
+          en: 'Writing `customers.` and `orders.` before every column gets long. Give each table a short name, called an **alias**, right after its real name in FROM and JOIN. From then on, use the short name everywhere in the query, even in SELECT, although it stands above.',
+          uk: 'Писати `customers.` і `orders.` перед кожною колонкою довго. Дайте кожній таблиці коротку назву, **псевдонім**, одразу після її справжньої назви у FROM і JOIN. Далі використовуйте коротку назву всюди в запиті, навіть у SELECT, хоч він і стоїть вище.',
+        },
+        syntax: {
+          form: {
+            en: 'FROM table_a a\nJOIN table_b b ON b.key = a.key',
+            uk: 'FROM таблиця_а а\nJOIN таблиця_б б ON б.ключ = а.ключ',
+          },
+          parts: [
+            {
+              name: { en: 'a, b', uk: 'а, б' },
+              about: {
+                en: 'Short names of your choice. The table’s first letter is the usual one: `o` for orders, `c` for customers.',
+                uk: 'Короткі назви на ваш вибір. Зазвичай беруть першу літеру таблиці: `o` для orders, `c` для customers.',
+              },
+              optional: true,
+            },
+          ],
         },
         example: {
+          lead: {
+            en: 'The same kind of join, but shorter to write and to read:',
+            uk: 'Таке саме з’єднання, але його швидше писати й читати:',
+          },
           sql: 'SELECT o.order_id, c.first_name, c.city\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id;',
           show: 'live',
           rows: 4,
@@ -284,10 +398,14 @@ export const level6Lessons: Lesson[] = [
       {
         title: { en: 'When the prefix is a must', uk: 'Коли префікс обов’язковий' },
         text: {
-          en: 'Both tables have a `customer_id` column. Write just `customer_id`, and SQLite can’t tell which one you mean, so it stops with “ambiguous column name”. Columns found in only one table work without a prefix, but a prefix always helps the reader.',
-          uk: 'Обидві таблиці мають колонку `customer_id`. Напишіть просто `customer_id`, і SQLite не зрозуміє, яку з них ви маєте на увазі, тож зупиниться з помилкою «ambiguous column name». Колонки, що є лише в одній таблиці, працюють і без префікса, але префікс завжди допомагає читачеві.',
+          en: 'Orders and customers both have a `customer_id` column. Write just `customer_id`, and SQLite can’t tell which one you mean, so it stops with the error “ambiguous column name”. Put the table’s short name in front, and it’s clear. A column found in only one table works without it, but the prefix always helps the reader.',
+          uk: 'І в orders, і в customers є колонка `customer_id`. Напишіть просто `customer_id`, і SQLite не зрозуміє, яку з них ви маєте на увазі, тож зупиниться з помилкою «ambiguous column name». Поставте попереду коротку назву таблиці — і все стане ясно. Колонка, що є лише в одній таблиці, працює і без неї, але префікс завжди допомагає читачеві.',
         },
         example: {
+          lead: {
+            en: 'Our three most frequent buyers. Notice `c.` before `customer_id` in both SELECT and GROUP BY:',
+            uk: 'Троє наших найчастіших покупців. Зверніть увагу на `c.` перед `customer_id` і в SELECT, і в GROUP BY:',
+          },
           sql: 'SELECT c.customer_id, c.first_name, COUNT(*) AS orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.first_name\nORDER BY orders DESC\nLIMIT 3;',
           show: 'live',
         },
@@ -333,12 +451,19 @@ export const level6Lessons: Lesson[] = [
     beforeTask: 10,
     steps: [
       {
-        title: { en: 'Revenue lives in order lines', uk: 'Виторг — у рядках замовлень' },
+        title: {
+          en: 'Where the money is: revenue comes from order lines',
+          uk: 'Де шукати гроші: виторг складається з рядків замовлень',
+        },
         text: {
-          en: 'The money is in `order_items`: each line earned `quantity * unit_price`. Use `unit_price`, the price actually paid, not today’s `products.price`. Discounts and price changes make them differ: in order 1002, the Monstera cost $28.80 with a promo code.',
-          uk: 'Гроші — в `order_items`: кожен рядок приніс `quantity * unit_price`. Використовуйте `unit_price` — ціну, яку справді заплатили, а не сьогоднішню `products.price`. Через знижки й зміни цін вони відрізняються: у замовленні 1002 Monstera коштувала $28.80 із промокодом.',
+          en: '**Revenue** is all the money that sales bring in. Each order line earned `quantity * unit_price`: how many, times the price of one. Always use `unit_price`, the price actually paid, and not today’s `products.price`. Discounts and price changes make them differ.',
+          uk: '**Виторг** — це всі гроші, які приносять продажі. Кожен рядок замовлення приніс `quantity * unit_price`: кількість, помножена на ціну однієї штуки. Завжди беріть `unit_price`, тобто ціну, яку справді заплатили, а не сьогоднішню `products.price`. Через знижки й зміни цін вони відрізняються.',
         },
         example: {
+          lead: {
+            en: 'The Monstera costs $34 today, but in order 1002 the customer paid $28.80 with a promo code:',
+            uk: 'Сьогодні Monstera коштує $34, але в замовленні 1002 клієнт заплатив $28.80 із промокодом:',
+          },
           sql: 'SELECT item_id, quantity, unit_price, quantity * unit_price AS line_total\nFROM order_items\nWHERE order_id = 1002;',
           show: 'live',
         },
@@ -371,10 +496,14 @@ export const level6Lessons: Lesson[] = [
       {
         title: { en: 'Chain three tables', uk: 'Ланцюжок із трьох таблиць' },
         text: {
-          en: 'Add one JOIN per table. To get from customers to their order lines, go through orders: customers → orders → order_items. Each ON links one pair. Here’s revenue for each country.',
-          uk: 'Додавайте по одному JOIN на таблицю. Щоб дістатися від клієнтів до рядків їхніх замовлень, ідіть через orders: customers → orders → order_items. Кожен ON з’єднує одну пару. Ось виторг для кожної країни.',
+          en: 'To get revenue per country, you need the country from customers and the money from order_items. These two tables share no key, but orders connects them: customers → orders → order_items. Add one JOIN for each new table, and let each ON link one pair.',
+          uk: 'Щоб отримати виторг за країнами, потрібні країна з customers і гроші з order_items. У цих двох таблиць немає спільного ключа, але їх пов’язує orders: customers → orders → order_items. Додавайте по одному JOIN на кожну нову таблицю, і нехай кожен ON з’єднує одну пару.',
         },
         example: {
+          lead: {
+            en: 'Read it line by line: customers, then their orders, then the lines of those orders:',
+            uk: 'Читайте рядок за рядком: клієнти, потім їхні замовлення, потім рядки цих замовлень:',
+          },
           sql: 'SELECT c.country, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nGROUP BY c.country;',
           show: 'live',
         },
@@ -420,14 +549,87 @@ export const level6Lessons: Lesson[] = [
     beforeTask: 16,
     steps: [
       {
-        title: { en: 'LEFT JOIN keeps every left row', uk: 'LEFT JOIN залишає кожен лівий рядок' },
+        title: {
+          en: 'When some rows have no match: LEFT JOIN keeps them anyway',
+          uk: 'Коли для рядка немає пари: LEFT JOIN усе одно його залишає',
+        },
         text: {
-          en: '**LEFT JOIN** keeps every row of the first table, the one on the left. When a row has no partner, the columns from the other table are NULL. Here Hannah, customer 8, never ordered, so she appears once with a NULL order.',
-          uk: '**LEFT JOIN** залишає кожен рядок першої, лівої таблиці. Коли рядок не має пари, колонки з іншої таблиці дорівнюють NULL. Тут Hannah, клієнтка 8, ніколи не замовляла, тож вона з’являється один раз із замовленням NULL.',
+          en: 'Plain JOIN silently drops customers who never ordered. Sometimes they are exactly the people we’re looking for. **LEFT JOIN** keeps every row of the first table, the one “on the left” of the word JOIN. If a row has no partner, it still appears once, with NULL in the other table’s columns.',
+          uk: 'Звичайний JOIN мовчки відкидає клієнтів, які ніколи не замовляли. А іноді саме їх ми й шукаємо. **LEFT JOIN** залишає кожен рядок першої таблиці, тієї, що «ліворуч» від слова JOIN. Якщо рядок не має пари, він усе одно з’являється один раз, а в колонках іншої таблиці стоїть NULL.',
+        },
+        syntax: {
+          form: {
+            en: 'FROM table_a\nLEFT JOIN table_b ON table_b.key = table_a.key',
+            uk: 'FROM таблиця_а\nLEFT JOIN таблиця_б ON таблиця_б.ключ = таблиця_а.ключ',
+          },
+          parts: [
+            {
+              name: { en: 'FROM table_a', uk: 'FROM таблиця_а' },
+              about: {
+                en: 'The left table. All of its rows stay.',
+                uk: 'Ліва таблиця. Усі її рядки залишаються.',
+              },
+            },
+            {
+              name: { en: 'LEFT JOIN table_b', uk: 'LEFT JOIN таблиця_б' },
+              about: {
+                en: 'The right table. Its columns are filled in where there’s a match.',
+                uk: 'Права таблиця. Її колонки заповнені там, де є пара.',
+              },
+            },
+            {
+              name: 'ON … = …',
+              about: {
+                en: 'How the rows match, just as in JOIN.',
+                uk: 'Як збігаються рядки, так само як у JOIN.',
+              },
+            },
+          ],
         },
         example: {
-          sql: 'SELECT c.customer_id, c.first_name, o.order_id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE c.customer_id IN (7, 8);',
+          lead: {
+            en: 'Press **Play**, and keep an eye on Hannah, customer 8, who has never ordered. Below is the result of this query.',
+            uk: 'Натисніть **Відтворити** і стежте за Hannah, клієнткою 8, яка ніколи не замовляла. Нижче — результат цього запиту.',
+          },
+          sql: 'SELECT c.customer_id, c.first_name, o.order_id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE c.customer_id IN (5, 8, 35);',
           show: 'live',
+          demo: {
+            kind: 'join',
+            join: 'left',
+            on: 'customer_id',
+            left: {
+              table: 'customers',
+              columns: ['first_name', 'customer_id'],
+              rows: [
+                ['Max', 5],
+                ['Hannah', 8],
+                ['Theo', 35],
+              ],
+            },
+            right: {
+              table: 'orders',
+              columns: ['customer_id', 'order_id'],
+              rows: [
+                [35, 1113],
+                [5, 1128],
+                [5, 1170],
+              ],
+            },
+            captions: [
+              {
+                en: 'Three customers on the left, their orders on the right. FROM names customers, so that’s the left table.',
+                uk: 'Ліворуч три клієнти, праворуч їхні замовлення. У FROM стоїть customers, тож це ліва таблиця.',
+              },
+              {
+                en: 'ON compares `customer_id`. Max finds two orders and Theo one. Hannah finds none.',
+                uk: 'ON порівнює `customer_id`. Max знаходить два замовлення, Theo — одне. Hannah — жодного.',
+              },
+              {
+                en: 'Plain JOIN would drop Hannah here. LEFT JOIN keeps every row of the left table, so she stays, with NULL where an order would be.',
+                uk: 'Звичайний JOIN тут відкинув би Hannah. LEFT JOIN залишає кожен рядок лівої таблиці, тож вона лишається, а на місці замовлення — NULL.',
+              },
+            ],
+          },
           diagram: { join: 'left', left: 'customers', right: 'orders' },
         },
         check: {
@@ -450,10 +652,14 @@ export const level6Lessons: Lesson[] = [
       {
         title: { en: 'Finding what’s missing', uk: 'Шукаємо те, чого бракує' },
         text: {
-          en: 'Those NULLs are useful. Keep only them with `WHERE o.order_id IS NULL`, and you get the rows that have no partner. That’s how you find customers who never ordered, or products nobody bought.',
-          uk: 'Ці NULL корисні. Залиште лише їх через `WHERE o.order_id IS NULL`, і отримаєте рядки без пари. Так знаходять клієнтів, які ніколи не замовляли, або товари, яких ніхто не купив.',
+          en: 'Those NULLs are more than empty cells: they mark the rows that found no partner. Keep only them with `WHERE o.order_id IS NULL`, and you get what’s **missing**: customers who never ordered, products nobody bought. Check a column that always has a value in real rows, and the key is the safest choice.',
+          uk: 'Ці NULL — не просто порожні клітинки: вони позначають рядки, які не знайшли пари. Залиште лише їх через `WHERE o.order_id IS NULL` — і отримаєте те, чого **бракує**: клієнтів, які ніколи не замовляли, або товари, яких ніхто не купив. Перевіряйте колонку, яка в справжніх рядках завжди заповнена; найнадійніше — ключ.',
         },
         example: {
+          lead: {
+            en: 'How many customers have never ordered?',
+            uk: 'Скільки клієнтів ніколи не замовляли?',
+          },
           sql: 'SELECT COUNT(*) AS never_ordered\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE o.order_id IS NULL;',
           show: 'live',
         },
@@ -488,11 +694,15 @@ export const level6Lessons: Lesson[] = [
       {
         title: { en: 'Counting with LEFT JOIN', uk: 'Підрахунок із LEFT JOIN' },
         text: {
-          en: 'To count orders per customer, zeros included, count a column from the right table: `COUNT(o.order_id)` skips the NULL and gives 0. `COUNT(*)` counts the row itself, so it would give Hannah 1.',
-          uk: 'Щоб порахувати замовлення кожного клієнта разом із нулями, рахуйте колонку з правої таблиці: `COUNT(o.order_id)` пропускає NULL і дає 0. `COUNT(*)` рахує сам рядок, тож дав би Hannah 1.',
+          en: 'Be careful when you count after a LEFT JOIN. Hannah has no orders, but she still has one row in the result. `COUNT(*)` counts that row and says 1, which is wrong. Count a column from the right table instead: `COUNT(o.order_id)` skips the NULL and gives 0.',
+          uk: 'Рахуючи після LEFT JOIN, будьте уважні. У Hannah немає замовлень, але один рядок у результаті вона все одно має. `COUNT(*)` порахує цей рядок і скаже 1, а це неправильно. Натомість рахуйте колонку з правої таблиці: `COUNT(o.order_id)` пропустить NULL і дасть 0.',
         },
         example: {
-          sql: 'SELECT c.customer_id, c.first_name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE c.customer_id IN (7, 8)\nGROUP BY c.customer_id, c.first_name;',
+          lead: {
+            en: 'Orders per customer, zeros included:',
+            uk: 'Замовлення кожного клієнта разом із нулями:',
+          },
+          sql: 'SELECT c.customer_id, c.first_name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE c.customer_id IN (5, 8, 35)\nGROUP BY c.customer_id, c.first_name;',
           show: 'live',
         },
         check: {
@@ -521,12 +731,19 @@ export const level6Lessons: Lesson[] = [
     beforeTask: 22,
     steps: [
       {
-        title: { en: 'One order, many lines', uk: 'Одне замовлення, багато рядків' },
+        title: {
+          en: 'A trap in totals: JOIN repeats an order for each of its lines',
+          uk: 'Пастка в підсумках: JOIN повторює замовлення для кожного його рядка',
+        },
         text: {
-          en: 'Joining orders to order_items repeats each order once per line. Order 1075 has 3 lines, so its $6.95 shipping shows up 3 times.',
-          uk: 'З’єднання orders з order_items повторює кожне замовлення стільки разів, скільки в ньому рядків. Замовлення 1075 має 3 рядки, тож його доставка за $6.95 з’являється 3 рази.',
+          en: 'You’ve seen that a row with several partners is repeated. That’s fine for lists, but dangerous for totals. Join orders to order_items, and each order appears once **per line**, together with everything it carries, including its shipping cost.',
+          uk: 'Ви вже бачили, що рядок із кількома парами повторюється. Для списків це не страшно, а для підсумків небезпечно. З’єднайте orders з order_items — і кожне замовлення з’явиться стільки разів, **скільки в ньому рядків**, разом з усім, що в ньому є, зокрема з вартістю доставки.',
         },
         example: {
+          lead: {
+            en: 'Order 1075 has 3 lines, so its $6.95 shipping shows up 3 times:',
+            uk: 'Замовлення 1075 має 3 рядки, тож його доставка за $6.95 з’являється 3 рази:',
+          },
           sql: 'SELECT o.order_id, o.shipping_cost, oi.item_id\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.order_id = 1075;',
           show: 'live',
         },
@@ -550,10 +767,14 @@ export const level6Lessons: Lesson[] = [
       {
         title: { en: 'Add up at the right level', uk: 'Підсумовуйте на правильному рівні' },
         text: {
-          en: 'So don’t add up an order’s own columns, like shipping, after joining its lines: add them up from orders alone. Line columns, like quantity, are safe to add after the join. And to count orders after a join, use `COUNT(DISTINCT o.order_id)`.',
-          uk: 'Тож не підсумовуйте власні колонки замовлення, як-от доставку, після з’єднання з рядками: рахуйте їх лише з orders. Колонки рядків, як quantity, після з’єднання підсумовувати безпечно. А щоб порахувати замовлення після з’єднання, використайте `COUNT(DISTINCT o.order_id)`.',
+          en: 'So think about what each column belongs to. Shipping belongs to the **order**: add it up from orders alone, without the join. Quantity belongs to the **line**, so it’s safe to add after the join. And to count orders after a join, count each number once with `COUNT(DISTINCT o.order_id)`.',
+          uk: 'Тож думайте, чому належить кожна колонка. Доставка належить **замовленню**: підсумовуйте її лише з orders, без з’єднання. Кількість належить **рядку**, тож після з’єднання її додавати безпечно. А щоб порахувати замовлення після з’єднання, рахуйте кожен номер один раз: `COUNT(DISTINCT o.order_id)`.',
         },
         example: {
+          lead: {
+            en: 'Two counts of the same joined rows:',
+            uk: 'Два підрахунки тих самих з’єднаних рядків:',
+          },
           sql: 'SELECT COUNT(*) AS lines, COUNT(DISTINCT o.order_id) AS orders\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id;',
           show: 'live',
         },
@@ -592,12 +813,19 @@ export const level6Lessons: Lesson[] = [
     beforeTask: 26,
     steps: [
       {
-        title: { en: 'RIGHT JOIN: LEFT the other way round', uk: 'RIGHT JOIN: LEFT навпаки' },
+        title: {
+          en: 'The other kinds of JOIN: RIGHT JOIN is LEFT the other way round',
+          uk: 'Інші види JOIN: RIGHT JOIN — це LEFT навпаки',
+        },
         text: {
-          en: '**RIGHT JOIN** keeps every row of the second table. `order_items RIGHT JOIN products` keeps every product, sold or not. Most people just swap the tables and write LEFT JOIN, but you’ll meet RIGHT JOIN in other people’s queries.',
-          uk: '**RIGHT JOIN** залишає кожен рядок другої таблиці. `order_items RIGHT JOIN products` залишає кожен товар, проданий чи ні. Більшість просто міняє таблиці місцями й пише LEFT JOIN, але RIGHT JOIN ви зустрінете в чужих запитах.',
+          en: '**RIGHT JOIN** keeps every row of the **second** table, matched or not. It’s written just like LEFT JOIN. Most people simply swap the tables and write LEFT JOIN, because it’s easier to think “start with everything I want to keep”. But you’ll meet RIGHT JOIN in other people’s queries, so it’s good to recognise it.',
+          uk: '**RIGHT JOIN** залишає кожен рядок **другої** таблиці, є в нього пара чи ні. Пишеться він так само, як LEFT JOIN. Більшість просто міняє таблиці місцями й пише LEFT JOIN, бо легше думати «почну з того, що хочу залишити повністю». Але RIGHT JOIN ви зустрінете в чужих запитах, тож варто його впізнавати.',
         },
         example: {
+          lead: {
+            en: 'Every accessory, sold or not, with the number of its order lines:',
+            uk: 'Кожен товар з Accessories, проданий чи ні, з кількістю рядків замовлень:',
+          },
           sql: "SELECT p.name, COUNT(oi.item_id) AS lines\nFROM order_items oi\nRIGHT JOIN products p ON p.product_id = oi.product_id\nWHERE p.category = 'Accessories'\nGROUP BY p.name;",
           show: 'live',
           diagram: { join: 'right', left: 'order_items', right: 'products' },
@@ -622,10 +850,14 @@ export const level6Lessons: Lesson[] = [
       {
         title: { en: 'FULL JOIN: everyone from both sides', uk: 'FULL JOIN: усі з обох боків' },
         text: {
-          en: '**FULL JOIN** keeps every row of both tables. Rows without a partner on either side get NULLs, so one query can show the product nobody bought and an order line whose product is gone. These counts show how many rows have each side filled in.',
-          uk: '**FULL JOIN** залишає кожен рядок обох таблиць. Рядки без пари з будь-якого боку отримують NULL, тож один запит може показати і товар, якого ніхто не купив, і рядок замовлення, чийого товару вже немає. Ці підрахунки показують, у скількох рядках заповнена кожна сторона.',
+          en: '**FULL JOIN** is LEFT and RIGHT together: it keeps every row of both tables. Rows without a partner on either side get NULLs. So one query can show both kinds of gaps: a product nobody bought, and an order line whose product is gone.',
+          uk: '**FULL JOIN** — це LEFT і RIGHT разом: він залишає кожен рядок обох таблиць. Рядки без пари з будь-якого боку отримують NULL. Тож один запит може показати обидва види прогалин: товар, якого ніхто не купив, і рядок замовлення, чийого товару вже немає.',
         },
         example: {
+          lead: {
+            en: 'How many rows there are, and how many have each side filled in:',
+            uk: 'Скільки всього рядків і в скількох заповнена кожна сторона:',
+          },
           sql: 'SELECT COUNT(*) AS all_rows,\n       COUNT(p.product_id) AS with_product,\n       COUNT(oi.item_id) AS with_order_line\nFROM products p\nFULL JOIN order_items oi ON oi.product_id = p.product_id;',
           show: 'live',
           diagram: { join: 'full', left: 'products', right: 'order_items' },
@@ -660,10 +892,14 @@ export const level6Lessons: Lesson[] = [
       {
         title: { en: 'CROSS JOIN: every combination', uk: 'CROSS JOIN: кожна комбінація' },
         text: {
-          en: '**CROSS JOIN** has no ON. It pairs every row of one table with every row of the other. We have 3 gift wraps, so each product appears 3 times, once with each wrap.',
-          uk: '**CROSS JOIN** не має ON. Він поєднує кожен рядок однієї таблиці з кожним рядком іншої. У нас 3 види подарункового пакування, тож кожен товар з’являється 3 рази, по разу з кожним пакуванням.',
+          en: '**CROSS JOIN** has no ON, because nothing has to match. It pairs every row of one table with every row of the other. With 30 products and 3 gift wraps, that makes 90 rows. Use it when you really want all the combinations, and be careful with big tables: the number of rows multiplies fast.',
+          uk: '**CROSS JOIN** не має ON, бо нічого не має збігатися. Він поєднує кожен рядок однієї таблиці з кожним рядком іншої. 30 товарів і 3 види пакування — це 90 рядків. Використовуйте його, коли справді потрібні всі комбінації, і будьте обережні з великими таблицями: кількість рядків зростає дуже швидко.',
         },
         example: {
+          lead: {
+            en: 'The Peace Lily with each of our 3 gift wraps:',
+            uk: 'Peace Lily з кожним із 3 видів подарункового пакування:',
+          },
           sql: "SELECT p.name, g.name AS wrap, p.price + g.price AS total\nFROM products p\nCROSS JOIN gift_wraps g\nWHERE p.name = 'Peace Lily';",
           show: 'live',
           diagram: { join: 'cross', left: 'products', right: 'gift_wraps' },

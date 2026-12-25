@@ -5,7 +5,15 @@ import { useI18n } from '../../i18n/context'
 import styles from './StoryMessage.module.css'
 
 /** The character's chat message that opens every task. */
-export function StoryMessage({ from, message }: { from: CharacterId; message: Localized }) {
+export function StoryMessage({
+  from,
+  message,
+  tip,
+}: {
+  from: CharacterId
+  message: Localized
+  tip?: Localized
+}) {
   const { language, t } = useI18n()
   const character = CHARACTERS[from]
   const name = pick(character.name, language)
@@ -27,6 +35,11 @@ export function StoryMessage({ from, message }: { from: CharacterId; message: Lo
         <p className={styles.text}>
           <RichText text={pick(message, language)} />
         </p>
+        {tip && (
+          <p className={styles.tip}>
+            <strong>{t('task.tip')}</strong> <RichText text={pick(tip, language)} />
+          </p>
+        )}
       </div>
     </section>
   )

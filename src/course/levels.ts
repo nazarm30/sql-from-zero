@@ -157,6 +157,14 @@ export function nextTask(current: TaskLocation): TaskLocation | null {
   return later ? findTask(later.id, 1) : null
 }
 
+/** The task before this one, across levels; null for the very first task of the course. */
+export function previousTask(current: TaskLocation): TaskLocation | null {
+  const sameLevel = findTask(current.level.id, current.number - 1)
+  if (sameLevel) return sameLevel
+  const earlier = LEVELS.findLast((l) => l.id < current.level.id && l.tasks.length > 0)
+  return earlier ? findTask(earlier.id, earlier.tasks.length) : null
+}
+
 export const taskPath = ({ level, number }: Pick<TaskLocation, 'level' | 'number'>) =>
   `/levels/${level.id}/tasks/${number}`
 

@@ -52,44 +52,54 @@ export const level0: Task[] = [
     ],
   },
   {
+    // The question changed after the course opened; the id stays, so nobody loses their progress.
     id: 'l0-predict-rows',
     kind: 'predict',
-    title: { en: 'One column, how many rows?', uk: 'Одна колонка — скільки рядків?' },
+    title: { en: 'In plain words', uk: 'Простими словами' },
     from: 'maya',
     message: {
-      en: 'A little puzzle before your first real day. This query asks only for names. How many rows will it return?',
-      uk: 'Невелика загадка перед вашим першим справжнім робочим днем. Цей запит просить лише назви. Скільки рядків він поверне?',
+      en: 'One more thing before your first real day! My sister looked over my shoulder, saw this query and asked what it means. How would you explain it to her?',
+      uk: 'І ще одне перед вашим першим справжнім робочим днем! Моя сестра зазирнула мені через плече, побачила цей запит і спитала, що він означає. Як би ви їй пояснили?',
     },
     reply: {
-      en: "Right! See you tomorrow: I'll bring the catalogue questions.",
-      uk: 'Правильно! До завтра: я прийду з питаннями про каталог.',
+      en: "She gets it now! See you tomorrow: I'll bring the catalogue questions.",
+      uk: 'Тепер їй усе ясно! До завтра: я прийду з питаннями про каталог.',
     },
-    query: 'SELECT name\nFROM products;',
-    question: { en: 'How many rows will it return?', uk: 'Скільки рядків він поверне?' },
+    query: 'SELECT *\nFROM products;',
+    question: { en: 'What does this query ask for?', uk: 'Про що просить цей запит?' },
     options: [
       {
-        label: '1',
+        label: {
+          en: 'Count how many products we sell',
+          uk: 'Порахуй, скільки товарів ми продаємо',
+        },
         why: {
-          en: 'One column doesn’t mean one row: you still get every product, just with fewer columns.',
-          uk: 'Одна колонка не означає один рядок: ви все одно отримаєте всі товари, просто з меншою кількістю колонок.',
+          en: 'Nothing here counts. SELECT shows data; you’ll meet the word for counting in Level 3.',
+          uk: 'Тут ніщо не рахує. SELECT показує дані, а слово для підрахунку ви зустрінете на рівні 3.',
         },
       },
       {
-        label: '8',
+        label: {
+          en: 'Show every column of the products table',
+          uk: 'Покажи всі колонки таблиці products',
+        },
         why: {
-          en: '8 is the number of columns in the whole table. This query asks for one column, but every row.',
-          uk: '8 — це кількість колонок у всій таблиці. Цей запит просить одну колонку, але всі рядки.',
+          en: 'Yes: the star `*` means every column, and FROM names the table.',
+          uk: 'Так: зірочка `*` означає всі колонки, а FROM називає таблицю.',
         },
       },
       {
-        label: '30',
+        label: { en: 'Show only the names of the products', uk: 'Покажи лише назви товарів' },
         why: {
-          en: 'Yes: one row per product. SELECT picks columns; it doesn’t change how many rows come back.',
-          uk: 'Так: по рядку на кожен товар. SELECT вибирає колонки, але не змінює кількість рядків.',
+          en: 'The star `*` means every column, not just the names. You’ll learn to pick columns in Level 1.',
+          uk: 'Зірочка `*` означає всі колонки, а не лише назви. Вибирати колонки ви навчитеся на рівні 1.',
         },
       },
     ],
-    answer: 2,
-    verify: (result) => String(result.rows.length),
+    answer: 1,
+    verify: (result) =>
+      result.columns.length === 8 && result.rows.length === 30
+        ? 'Show every column of the products table'
+        : 'something else',
   },
 ]

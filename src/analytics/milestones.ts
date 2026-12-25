@@ -2,7 +2,7 @@ import { LEVELS } from '../course/levels'
 import { kindOf } from '../course/types'
 import type { Progress } from '../progress/progress'
 import { courseProgress, levelProgress } from '../progress/stats'
-import type { TrackedEvent } from './schema'
+import { FINAL_LEVEL, type TrackedEvent } from './schema'
 
 let taskIndex: Map<string, Pick<TrackedEvent, 'level' | 'kind'>> | null = null
 let lessonIndex: Map<string, number> | null = null
@@ -61,11 +61,9 @@ export function progressEvents(before: Progress, after: Progress): TrackedEvent[
   for (const level of LEVELS) {
     const was = levelProgress(level, before.solved).status
     const now = levelProgress(level, after.solved).status
-    if (was !== 'done' && now === 'done') events.push({ name: 'level_complete', level: level.id })
-  }
-
-  if (solvedAfter.total > 0 && solvedBefore.solved < solvedAfter.total) {
-    if (solvedAfter.solved === solvedAfter.total) events.push({ name: 'course_complete' })
+    if (was === 'done' || now !== 'done') continue
+    events.push({ name: 'level_complete', level: level.id })
+    if (level.id === FINAL_LEVEL) events.push({ name: 'course_complete' })
   }
   return events
 }

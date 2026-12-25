@@ -8,7 +8,10 @@ export const level0Lessons: Lesson[] = [
     beforeTask: 1,
     steps: [
       {
-        title: { en: 'From spreadsheets to a database', uk: 'Від таблиць Excel до бази даних' },
+        title: {
+          en: 'Welcome to Fern & Fig: from spreadsheets to a database',
+          uk: 'Вітаємо у Fern & Fig: від таблиць Excel до бази даних',
+        },
         text: {
           en: "Hi, I'm Olena, a senior data analyst here and your mentor this season. Maya started Fern & Fig in 2022 as a Saturday stall at a farmers market and kept everything in spreadsheets. Now the online shop ships across the US and Canada, the spreadsheets can't keep up, and all the data has moved into a database. That's why you're here.",
           uk: 'Привіт, я Олена, старша аналітикиня даних і ваша менторка на цей сезон. Мая заснувала Fern & Fig у 2022 році як суботній прилавок на фермерському ринку й вела все в таблицях Excel. Тепер онлайн-магазин доставляє по всіх США й Канаді, таблиці вже не справляються, і всі дані переїхали в базу даних. Саме тому ви тут.',
@@ -50,8 +53,8 @@ export const level0Lessons: Lesson[] = [
       {
         title: { en: 'A database is a set of tables', uk: 'База даних — це набір таблиць' },
         text: {
-          en: 'A database keeps its data in **tables**, and each table is about one kind of thing. You start with one: `products`. It has a **row** for each product and a **column** for each fact about it, like its name, category and price. Customers, orders and more will arrive as the season goes on.',
-          uk: 'База даних зберігає дані в **таблицях**, і кожна таблиця — про щось одне. Ви почнете з однієї: `products`. У ній по **рядку** на кожен товар і по **колонці** на кожен факт про нього: назву, категорію, ціну тощо. Клієнти, замовлення та інше з’являться пізніше в сезоні.',
+          en: 'A database keeps its data in **tables**, and each table is about one kind of thing. You start with one: `products`. It has a **row** for each product and a **column** for each fact about it, like its name, category and price.\n\nHere are its first rows. Read a row from left to right, and you learn everything we know about one product. Customers, orders and more will arrive as the season goes on.',
+          uk: 'База даних зберігає дані в **таблицях**, і кожна таблиця — про щось одне. Ви почнете з однієї: `products`. У ній по **рядку** на кожен товар і по **колонці** на кожен факт про нього: назву, категорію, ціну тощо.\n\nОсь її перші рядки. Прочитайте рядок зліва направо — і дізнаєтеся все, що ми знаємо про один товар. Клієнти, замовлення та інше з’являться пізніше в сезоні.',
         },
         example: { sql: 'SELECT *\nFROM products;', show: 'live', rows: 4 },
         check: {
@@ -90,8 +93,8 @@ export const level0Lessons: Lesson[] = [
       {
         title: { en: 'SQL is how you ask', uk: 'SQL — це мова запитань' },
         text: {
-          en: 'SQL is the language for asking a database questions. You write a **query**, and the database answers with a table. Queries read almost like English: `SELECT * FROM products` means “show every column from the products table”. Right after SELECT, the star `*` means every column.',
-          uk: 'SQL — це мова, якою ставлять запитання базі даних. Ви пишете **запит**, а база даних відповідає таблицею. Запити читаються майже як англійська: `SELECT * FROM products` означає «покажи всі колонки з таблиці products». Одразу після SELECT зірочка `*` означає всі колонки.',
+          en: 'SQL is the language for asking a database questions. You write a **query**, and the database answers with a table. Queries read almost like English. Take `SELECT * FROM products` in two parts: `SELECT *` says “show every column”, and `FROM products` says “from the products table”. Right after SELECT, the star `*` always means every column.',
+          uk: 'SQL — це мова, якою ставлять запитання базі даних. Ви пишете **запит**, а база даних відповідає таблицею. Запити читаються майже як англійські речення. Розберімо `SELECT * FROM products` на дві частини: `SELECT *` каже «покажи всі колонки», а `FROM products` — «з таблиці products». Одразу після SELECT зірочка `*` завжди означає всі колонки.',
         },
         check: {
           question: {

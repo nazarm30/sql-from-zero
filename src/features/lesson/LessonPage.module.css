@@ -106,6 +106,7 @@
   line-height: 1.1;
   font-weight: 800;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .explain {
@@ -133,6 +134,14 @@
   border: 1px solid var(--color-line);
   border-radius: 4px 18px 18px 18px;
   background: var(--color-bg);
+}
+
+.bubble p {
+  margin: 0;
+}
+
+.bubble p + p {
+  margin-top: 10px;
 }
 
 .pager {
@@ -191,5 +200,6 @@
   .next {
     justify-content: center;
     margin-left: 0;
+    padding-block: 8px;
   }
 }

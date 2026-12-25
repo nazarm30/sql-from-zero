@@ -7,7 +7,7 @@ import { allTaskIds, taskAt, taskIds } from '../test/course'
 import { renderAt } from '../test/render'
 import { gaLoaded } from './ga'
 import { progressEvents } from './milestones'
-import type { EventBatch } from './schema'
+import { FINAL_LEVEL, type EventBatch } from './schema'
 import { getSettings, setConsent, setOwnerKey, setStatsOff } from './settings'
 import { flush, onLiveSite, pendingEvents, startAnalytics, track, visitSource } from './track'
 
@@ -49,6 +49,22 @@ describe('milestones from progress', () => {
     const finish = progressEvents(withSolved(all.slice(0, -1)), withSolved(all))
     expect(finish.map((e) => e.name)).toEqual(['task_solved', 'level_complete', 'course_complete'])
     expect(progressEvents(withSolved(all), withSolved(all))).toEqual([])
+  })
+
+  it('finishing the final level counts as the course, whatever is left in earlier levels', () => {
+    expect(FINAL_LEVEL).toBe(LEVELS.at(-1)?.id)
+    const final = taskIds(FINAL_LEVEL)
+    const finish = progressEvents(withSolved(final.slice(0, -1)), withSolved(final))
+    expect(finish.slice(1)).toEqual([
+      { name: 'level_complete', level: FINAL_LEVEL },
+      { name: 'course_complete' },
+    ])
+    // Going back to finish an earlier level later doesn't count the course a second time.
+    const later = progressEvents(
+      withSolved([...final, ...taskIds(0).slice(0, -1)]),
+      withSolved([...final, ...taskIds(0)]),
+    )
+    expect(later.map((e) => e.name)).toEqual(['task_solved', 'level_complete'])
   })
 
   it('a solve after a failed check carries no first-try mark', () => {

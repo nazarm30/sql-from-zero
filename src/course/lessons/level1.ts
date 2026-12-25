@@ -11,10 +11,13 @@ export const level1Lessons: Lesson[] = [
     beforeTask: 1,
     steps: [
       {
-        title: { en: 'A table is rows and columns', uk: 'Таблиця — це рядки й колонки' },
+        title: {
+          en: 'How data is stored: a table is rows and columns',
+          uk: 'Як зберігаються дані: таблиця — це рядки й колонки',
+        },
         text: {
-          en: "Welcome to your first real day. Maya's questions today are all about the `products` table: one **row** for each product and one **column** for each fact about it, like its name, category and price. Here are its first rows again; let's take the query apart.",
-          uk: 'Ласкаво просимо у ваш перший справжній робочий день. Сьогодні всі питання Маї стосуються таблиці `products`: по одному **рядку** на кожен товар і по одній **колонці** на кожен факт про нього, як-от назву, категорію й ціну. Ось знову її перші рядки — розберімо запит на частини.',
+          en: "Welcome to your first real day. Maya's questions today are all about the `products` table: one **row** for each product and one **column** for each fact about it. Every value sits where a row and a column meet: the Monstera’s price is in the Monstera’s row, in the `price` column. Here are the table’s first rows again; let's take the query apart.",
+          uk: 'Ласкаво просимо у ваш перший справжній робочий день. Сьогодні всі питання Маї стосуються таблиці `products`: по одному **рядку** на кожен товар і по одній **колонці** на кожен факт про нього. Кожне значення стоїть на перетині рядка й колонки: ціна Monstera — у рядку Monstera, у колонці `price`. Ось знову перші рядки таблиці — розберімо запит на частини.',
         },
         example: { sql: 'SELECT *\nFROM products;', show: 'live', rows: 5 },
         check: {
@@ -37,10 +40,42 @@ export const level1Lessons: Lesson[] = [
       {
         title: { en: 'SELECT says what, FROM says where', uk: 'SELECT каже «що», FROM — «звідки»' },
         text: {
-          en: 'A query starts with **what** you want and **where** it lives. After SELECT, list the columns you want, separated by commas. After FROM, name the table. The result shows only those columns, in the order you listed them.',
-          uk: 'Запит починається з того, **що** вам потрібно і **звідки** це взяти. Після SELECT перелічіть потрібні колонки через кому. Після FROM вкажіть таблицю. У результаті будуть лише ці колонки, у тому порядку, в якому ви їх перелічили.',
+          en: 'Every query answers two questions: **what** you want to see and **where** it is stored. SELECT says what: the columns you want. FROM says where: the table they are in. The result shows only the columns you listed, in the order you listed them.',
+          uk: 'Кожен запит відповідає на два питання: **що** ви хочете побачити і **де** воно зберігається. SELECT каже, що саме: потрібні колонки. FROM каже, де: у якій вони таблиці. У результаті будуть лише перелічені колонки, у тому порядку, в якому ви їх перелічили.',
         },
-        example: { sql: 'SELECT name, price\nFROM products;', show: 'live', rows: 5 },
+        syntax: {
+          form: {
+            en: 'SELECT column, another_column\nFROM table_name;',
+            uk: 'SELECT колонка, інша_колонка\nFROM таблиця;',
+          },
+          parts: [
+            {
+              name: { en: 'column', uk: 'колонка' },
+              about: { en: 'The column you want to see.', uk: 'Колонка, яку ви хочете побачити.' },
+            },
+            {
+              name: { en: 'another_column', uk: 'інша_колонка' },
+              about: {
+                en: 'More columns, as many as you like, with a comma between them. No comma after the last one.',
+                uk: 'Ще колонки, скільки завгодно, через кому. Після останньої коми немає.',
+              },
+              optional: true,
+            },
+            {
+              name: { en: 'FROM table_name', uk: 'FROM таблиця' },
+              about: { en: 'The table those columns are in.', uk: 'Таблиця, у якій ці колонки.' },
+            },
+          ],
+        },
+        example: {
+          lead: {
+            en: 'We want two columns, `name` and `price`, and both are in the `products` table:',
+            uk: 'Нам потрібні дві колонки, `name` і `price`, і обидві — у таблиці `products`:',
+          },
+          sql: 'SELECT name, price\nFROM products;',
+          show: 'live',
+          rows: 5,
+        },
         check: {
           question: {
             en: 'In `SELECT name, price FROM products`, which part names the table?',
@@ -61,8 +96,8 @@ export const level1Lessons: Lesson[] = [
       {
         title: { en: 'The star means every column', uk: 'Зірочка означає всі колонки' },
         text: {
-          en: "`*` is a shortcut for every column, in the table's own order. It's handy for a first look at a table. To answer a question, list only the columns it needs: the result is easier to read.",
-          uk: '`*` — це скорочення для всіх колонок у тому порядку, як вони йдуть у таблиці. Це зручно, щоб уперше роздивитися таблицю. А щоб відповісти на питання, перелічуйте лише ті колонки, які для нього потрібні: так результат легше читати.',
+          en: "`*` is a shortcut for every column, in the table's own order. It's handy for a first look at a table you don’t know yet. But to answer a question, list only the columns it needs: the result is easier to read, and nobody has to search for the answer among eight columns.",
+          uk: '`*` — це скорочення для всіх колонок у тому порядку, як вони йдуть у таблиці. Це зручно, щоб уперше роздивитися незнайому таблицю. А щоб відповісти на питання, перелічуйте лише ті колонки, які для нього потрібні: так результат легше читати, і нікому не доведеться шукати відповідь серед восьми колонок.',
         },
         check: {
           question: {
@@ -103,8 +138,8 @@ export const level1Lessons: Lesson[] = [
           uk: 'Великі літери, рядки й крапка з комою',
         },
         text: {
-          en: "SQL doesn't mind capital letters or line breaks: `select name from products` works too. We write keywords in CAPITALS and start each part on a new line because it's easier to read. A semicolon `;` marks the end of a query. Here it's optional, but it's a good habit.",
-          uk: 'SQL байдуже до великих літер і переносів рядків: `select name from products` теж спрацює. Ми пишемо ключові слова ВЕЛИКИМИ літерами й починаємо кожну частину з нового рядка, бо так легше читати. Крапка з комою `;` позначає кінець запиту. Тут вона необов’язкова, але це корисна звичка.',
+          en: "SQL doesn't mind capital letters or line breaks: `select name from products` works just as well. We write SQL’s own words, like SELECT and FROM, in CAPITALS and start each part on a new line, because it's easier to read. These words are called **keywords**. A semicolon `;` marks the end of a query. Here it's optional, but it's a good habit.",
+          uk: 'SQL байдуже до великих літер і переносів рядків: `select name from products` теж спрацює. Власні слова SQL, як-от SELECT і FROM, ми пишемо ВЕЛИКИМИ літерами й починаємо кожну частину з нового рядка, бо так легше читати. Такі слова називають **ключовими**. Крапка з комою `;` позначає кінець запиту. Тут вона необов’язкова, але це корисна звичка.',
         },
         check: {
           question: {
@@ -141,12 +176,38 @@ export const level1Lessons: Lesson[] = [
     beforeTask: 4,
     steps: [
       {
-        title: { en: 'AS gives a column a new name', uk: 'AS дає колонці нову назву' },
+        title: {
+          en: 'Making results easier to read: AS renames a column',
+          uk: 'Щоб результат було легше читати: AS перейменовує колонку',
+        },
         text: {
-          en: "AS renames a column **in the result**; the table itself doesn't change. Use it when a column's name would confuse the reader, or when someone asks for specific names.",
-          uk: 'AS перейменовує колонку **в результаті**, а сама таблиця не змінюється. Використовуйте його, коли назва колонки може заплутати читача або коли хтось просить конкретні назви.',
+          en: "Column names are chosen for the database, not for the reader. `price` is clear to us, but someone reading a price list may wonder: price in what? **AS** gives a column a new name **in the result**. The table itself doesn't change. Use it when a name could confuse the reader, or when someone asks for specific names.",
+          uk: 'Назви колонок вибирають для бази даних, а не для читача. Нам `price` зрозуміло, але людина, що читає прайс-лист, може спитати: ціна в чому? **AS** дає колонці нову назву **в результаті**. Сама таблиця не змінюється. Використовуйте його, коли назва може заплутати читача або коли хтось просить конкретні назви.',
+        },
+        syntax: {
+          form: {
+            en: 'SELECT column AS new_name\nFROM table_name;',
+            uk: 'SELECT колонка AS нова_назва\nFROM таблиця;',
+          },
+          parts: [
+            {
+              name: { en: 'column', uk: 'колонка' },
+              about: { en: 'The column to rename.', uk: 'Колонка, яку перейменовуємо.' },
+            },
+            {
+              name: { en: 'AS new_name', uk: 'AS нова_назва' },
+              about: {
+                en: 'What to call it in the result. Use an underscore instead of a space: `price_usd`.',
+                uk: 'Як назвати її в результаті. Замість пробілу ставте підкреслення: `price_usd`.',
+              },
+            },
+          ],
         },
         example: {
+          lead: {
+            en: 'Here `name` becomes `product`, and `price` becomes `price_usd`:',
+            uk: 'Тут `name` стає `product`, а `price` — `price_usd`:',
+          },
           sql: 'SELECT name AS product, price AS price_usd\nFROM products;',
           show: 'live',
           rows: 4,
@@ -171,10 +232,14 @@ export const level1Lessons: Lesson[] = [
       {
         title: { en: 'Maths right in SELECT', uk: 'Рахуємо прямо в SELECT' },
         text: {
-          en: "You can calculate with columns using `+`, `-`, `*` and `/`, and SQL works it out for every row. Look at the last column's name: SQL names it after the formula, which isn't very friendly.",
-          uk: 'З колонками можна рахувати за допомогою `+`, `-`, `*` і `/`, і SQL обчислить результат для кожного рядка. Подивіться на назву останньої колонки: SQL називає її за формулою, а це не дуже зручно.',
+          en: 'You can calculate right in SELECT: `+` adds, `-` subtracts, `*` multiplies and `/` divides. SQL works out the answer for every row, using that row’s own values.\n\nThe star has two jobs, and its place tells them apart: right after SELECT it means every column, and between two values it means “multiply”.',
+          uk: 'Рахувати можна прямо в SELECT: `+` додає, `-` віднімає, `*` множить, а `/` ділить. SQL обчислює відповідь для кожного рядка, беручи значення саме цього рядка.\n\nУ зірочки дві ролі, і їх видно з місця: одразу після SELECT вона означає всі колонки, а між двома значеннями — «помножити».',
         },
         example: {
+          lead: {
+            en: 'The price minus the cost is what we keep from each sale. Look at the last column’s name: SQL names it after the formula, which isn’t very friendly.',
+            uk: 'Ціна мінус собівартість — це те, що залишається нам із кожного продажу. Подивіться на назву останньої колонки: SQL називає її за формулою, а це не дуже зручно.',
+          },
           sql: 'SELECT name, price, cost, price - cost\nFROM products;',
           show: 'live',
           rows: 5,
@@ -196,8 +261,28 @@ export const level1Lessons: Lesson[] = [
       {
         title: { en: 'Name your calculations', uk: 'Давайте обчисленням назви' },
         text: {
-          en: 'Add AS after a calculation to give it a proper name. Now the result explains itself.',
-          uk: 'Додайте AS після обчислення, щоб дати йому нормальну назву. Тепер результат говорить сам за себе.',
+          en: 'AS works for calculations too. Write it right after the formula, and the column gets a proper name, so the result explains itself. The money left after costs is usually called the **margin**, so that’s a good name here.',
+          uk: 'AS працює і з обчисленнями. Напишіть його одразу після формули — і колонка отримає нормальну назву, а результат говоритиме сам за себе. Гроші, що залишаються після витрат, зазвичай називають **маржею** (margin), тож ця назва тут доречна.',
+        },
+        syntax: {
+          form: { en: 'formula AS new_name', uk: 'формула AS нова_назва' },
+          parts: [
+            {
+              name: { en: 'formula', uk: 'формула' },
+              about: {
+                en: 'Any calculation with columns and numbers, like `price - cost`.',
+                uk: 'Будь-яке обчислення з колонками й числами, наприклад `price - cost`.',
+              },
+            },
+            {
+              name: { en: 'AS new_name', uk: 'AS нова_назва' },
+              about: {
+                en: 'The column’s name in the result. Without it, the formula itself becomes the name.',
+                uk: 'Назва колонки в результаті. Без неї назвою стане сама формула.',
+              },
+              optional: true,
+            },
+          ],
         },
         example: {
           sql: 'SELECT name, price - cost AS margin\nFROM products;',
@@ -246,10 +331,13 @@ export const level1Lessons: Lesson[] = [
     beforeTask: 9,
     steps: [
       {
-        title: { en: 'Values repeat', uk: 'Значення повторюються' },
+        title: {
+          en: 'Why results have repeats: there’s one row per product',
+          uk: 'Звідки беруться повтори: по рядку на кожен товар',
+        },
         text: {
-          en: '`SELECT category FROM products` shows the category of every product. We have 30 products, so that’s 30 rows, and most of them say the same thing.',
-          uk: '`SELECT category FROM products` показує категорію кожного товару. У нас 30 товарів, тож це 30 рядків, і більшість із них однакові.',
+          en: 'Ask for the category of our products, and you might expect a short list: Plants, Pots, Care, Accessories. But `SELECT category FROM products` shows the category of **every** product. We have 30 products, so you get 30 rows, and most of them say the same thing.',
+          uk: 'Якщо спитати про категорії наших товарів, можна очікувати на короткий список: Plants, Pots, Care, Accessories. Але `SELECT category FROM products` показує категорію **кожного** товару. У нас 30 товарів, тож ви отримаєте 30 рядків, і більшість із них однакові.',
         },
         example: { sql: 'SELECT category\nFROM products;', show: 'live', rows: 6 },
         check: {
@@ -284,10 +372,36 @@ export const level1Lessons: Lesson[] = [
           uk: 'DISTINCT показує кожне значення один раз',
         },
         text: {
-          en: "Put DISTINCT right after SELECT, and the repeats disappear. Going down the column, SQL keeps a value only when it hasn't seen it yet.",
-          uk: 'Поставте DISTINCT одразу після SELECT, і повтори зникнуть. Ідучи колонкою вниз, SQL залишає значення, лише якщо ще його не бачив.',
+          en: "**DISTINCT** removes the repeats, so each value is shown once. It goes right after SELECT. Going down the column, SQL keeps a value only when it hasn't seen it yet.",
+          uk: '**DISTINCT** прибирає повтори, тож кожне значення показано один раз. Його пишуть одразу після SELECT. Ідучи колонкою вниз, SQL залишає значення, лише якщо ще його не бачив.',
+        },
+        syntax: {
+          form: {
+            en: 'SELECT DISTINCT column\nFROM table_name;',
+            uk: 'SELECT DISTINCT колонка\nFROM таблиця;',
+          },
+          parts: [
+            {
+              name: 'DISTINCT',
+              about: {
+                en: 'Written once, right after SELECT.',
+                uk: 'Пишеться один раз, одразу після SELECT.',
+              },
+            },
+            {
+              name: { en: 'column', uk: 'колонка' },
+              about: {
+                en: 'The column whose different values you want to see.',
+                uk: 'Колонка, різні значення якої ви хочете побачити.',
+              },
+            },
+          ],
         },
         example: {
+          lead: {
+            en: 'Follow SQL down the first rows, and see which ones it shows:',
+            uk: 'Пройдіться разом із SQL першими рядками й подивіться, які з них він показує:',
+          },
           sql: 'SELECT DISTINCT category\nFROM products;',
           show: {
             columns: [
@@ -326,10 +440,18 @@ export const level1Lessons: Lesson[] = [
       {
         title: { en: 'DISTINCT with several columns', uk: 'DISTINCT із кількома колонками' },
         text: {
-          en: 'With more than one column, DISTINCT removes a row only when **all** its values repeat together. Here every pair of category and light appears once. Empty values show as NULL; more about them in Level 2.',
-          uk: 'Якщо колонок кілька, DISTINCT прибирає рядок лише тоді, коли повторюються **всі** його значення разом. Тут кожна пара категорії й освітлення трапляється один раз. Порожні значення показано як NULL — про них поговоримо на рівні 2.',
+          en: 'DISTINCT can look at more than one column. Then it removes a row only when **all** its values repeat together. Plants with bright light and Plants with low light are two different pairs, so both stay.',
+          uk: 'DISTINCT може дивитися на кілька колонок. Тоді він прибирає рядок лише тоді, коли повторюються **всі** його значення разом. Plants із яскравим світлом і Plants зі слабким — це дві різні пари, тож залишаються обидві.',
         },
-        example: { sql: 'SELECT DISTINCT category, light\nFROM products;', show: 'live', rows: 8 },
+        example: {
+          lead: {
+            en: 'Every pair of category and light appears once. Empty values show as NULL; more about them in Level 2.',
+            uk: 'Кожна пара категорії й освітлення трапляється один раз. Порожні значення показано як NULL — про них поговоримо на рівні 2.',
+          },
+          sql: 'SELECT DISTINCT category, light\nFROM products;',
+          show: 'live',
+          rows: 8,
+        },
         check: {
           question: {
             en: 'Why are there several rows for Plants?',
@@ -370,12 +492,34 @@ export const level1Lessons: Lesson[] = [
     beforeTask: 11,
     steps: [
       {
-        title: { en: 'Choosing the order', uk: 'Обираємо порядок' },
+        title: {
+          en: 'Putting rows in order: ORDER BY sorts the result',
+          uk: 'Упорядковуємо рядки: ORDER BY сортує результат',
+        },
         text: {
-          en: 'Without instructions, the database returns rows in whatever order suits it. It often looks like the order they were added, but nothing guarantees it. When order matters, say so with **ORDER BY** at the end of the query.',
-          uk: 'Без вказівок база даних повертає рядки в тому порядку, який зручний їй. Часто це схоже на порядок, у якому їх додавали, але ніхто цього не гарантує. Якщо порядок важливий, скажіть про це за допомогою **ORDER BY** у кінці запиту.',
+          en: 'Without instructions, the database returns rows in whatever order suits it. It often looks like the order they were added, but nothing guarantees it. When order matters, for example in a price list, say so with **ORDER BY** at the end of the query.',
+          uk: 'Без вказівок база даних повертає рядки в тому порядку, який зручний їй. Часто це схоже на порядок, у якому їх додавали, але ніхто цього не гарантує. Якщо порядок важливий, наприклад у прайс-листі, скажіть про це за допомогою **ORDER BY** у кінці запиту.',
+        },
+        syntax: {
+          form: {
+            en: 'SELECT column\nFROM table_name\nORDER BY column;',
+            uk: 'SELECT колонка\nFROM таблиця\nORDER BY колонка;',
+          },
+          parts: [
+            {
+              name: { en: 'ORDER BY column', uk: 'ORDER BY колонка' },
+              about: {
+                en: 'The column to sort by. It doesn’t have to be one you show.',
+                uk: 'Колонка, за якою сортувати. Її не обов’язково показувати в результаті.',
+              },
+            },
+          ],
         },
         example: {
+          lead: {
+            en: 'The products again, this time sorted by price:',
+            uk: 'Знову товари, цього разу відсортовані за ціною:',
+          },
           sql: 'SELECT name, price\nFROM products\nORDER BY price;',
           show: 'live',
           rows: 6,
@@ -406,10 +550,31 @@ export const level1Lessons: Lesson[] = [
       {
         title: { en: 'Smallest first, or largest first', uk: 'Від меншого чи від більшого' },
         text: {
-          en: 'ORDER BY sorts from smallest to largest by default: cheapest first, A to Z, earliest date first. Add **DESC** after the column to flip it, largest first. ASC is the default, so you rarely need to write it.',
-          uk: 'ORDER BY за замовчуванням сортує від меншого до більшого: спершу найдешевше, від A до Z, від найранішої дати. Додайте **DESC** після колонки, щоб перевернути порядок: спершу найбільше. ASC — це порядок за замовчуванням, тож його рідко пишуть.',
+          en: 'ORDER BY goes from smallest to largest unless you say otherwise: cheapest first, A to Z, earliest date first. Add **DESC**, short for “descending”, after the column to turn it around: largest first, Z to A, latest date first.',
+          uk: 'ORDER BY сортує від меншого до більшого, якщо не сказати інакше: спершу найдешевше, від A до Z, від найранішої дати. Додайте після колонки **DESC** (скорочення від descending, «за спаданням»), щоб перевернути порядок: спершу найбільше, від Z до A, від найпізнішої дати.',
+        },
+        syntax: {
+          form: { en: 'ORDER BY column DESC', uk: 'ORDER BY колонка DESC' },
+          parts: [
+            {
+              name: { en: 'column', uk: 'колонка' },
+              about: { en: 'The column to sort by.', uk: 'Колонка, за якою сортувати.' },
+            },
+            {
+              name: 'DESC',
+              about: {
+                en: 'Largest first. Leave it out, and you get smallest first. (ASC says “smallest first” out loud, but it’s the default, so people rarely write it.)',
+                uk: 'Спершу найбільше. Без нього — спершу найменше. (ASC прямо каже «спершу найменше», але це й так порядок за замовчуванням, тож його рідко пишуть.)',
+              },
+              optional: true,
+            },
+          ],
         },
         example: {
+          lead: {
+            en: 'Now the most expensive product comes first:',
+            uk: 'Тепер першим іде найдорожчий товар:',
+          },
           sql: 'SELECT name, price\nFROM products\nORDER BY price DESC;',
           show: 'live',
           rows: 5,
@@ -450,10 +615,18 @@ export const level1Lessons: Lesson[] = [
       {
         title: { en: 'Text sorts alphabetically', uk: 'Текст сортується за абеткою' },
         text: {
-          en: 'Text columns sort from A to Z, and DESC turns that into Z to A. Here are the names in reverse order.',
-          uk: 'Текстові колонки сортуються від A до Z, а DESC перетворює це на від Z до A. Ось назви у зворотному порядку.',
+          en: 'ORDER BY works on text too. Text columns sort from A to Z, and DESC turns that into Z to A. Use it for lists where people look things up by name.',
+          uk: 'ORDER BY працює і з текстом. Текстові колонки сортуються від A до Z, а DESC перетворює це на від Z до A. Це зручно для списків, у яких шукають за назвою.',
         },
-        example: { sql: 'SELECT name\nFROM products\nORDER BY name DESC;', show: 'live', rows: 4 },
+        example: {
+          lead: {
+            en: 'Here are the names in reverse order:',
+            uk: 'Ось назви у зворотному порядку:',
+          },
+          sql: 'SELECT name\nFROM products\nORDER BY name DESC;',
+          show: 'live',
+          rows: 4,
+        },
         check: {
           question: {
             en: 'And without DESC, which product comes first with `ORDER BY name`?',
@@ -493,10 +666,34 @@ export const level1Lessons: Lesson[] = [
           uk: 'Друга колонка для однакових значень',
         },
         text: {
-          en: 'When rows tie, add a second column to decide between them: `ORDER BY category, price` sorts by category, then by price inside each category. Each column can have its own direction: `ORDER BY category, price DESC`.',
-          uk: 'Коли значення однакові, додайте другу колонку, щоб розставити рядки: `ORDER BY category, price` сортує за категорією, а всередині кожної категорії — за ціною. Кожна колонка може мати власний напрямок: `ORDER BY category, price DESC`.',
+          en: 'Sometimes several rows have the same value, for example three products that cost $24. Which of them comes first? Add a second column to decide. `ORDER BY category, price` sorts by category, and only inside each category by price. Each column can have its own direction: `ORDER BY category, price DESC`.',
+          uk: 'Буває, що кілька рядків мають однакове значення, наприклад три товари по $24. Який із них буде першим? Щоб вирішити це, додайте другу колонку. `ORDER BY category, price` сортує за категорією, а вже всередині кожної категорії — за ціною. Кожна колонка може мати власний напрямок: `ORDER BY category, price DESC`.',
+        },
+        syntax: {
+          form: {
+            en: 'ORDER BY first_column, second_column',
+            uk: 'ORDER BY перша_колонка, друга_колонка',
+          },
+          parts: [
+            {
+              name: { en: 'first_column', uk: 'перша_колонка' },
+              about: { en: 'Sorted by this first.', uk: 'Спершу сортуємо за нею.' },
+            },
+            {
+              name: { en: 'second_column', uk: 'друга_колонка' },
+              about: {
+                en: 'Decides only between rows where the first column is the same.',
+                uk: 'Вирішує лише між рядками, де перша колонка однакова.',
+              },
+              optional: true,
+            },
+          ],
         },
         example: {
+          lead: {
+            en: 'Accessories come first, from the cheapest to the most expensive, then Care, and so on:',
+            uk: 'Спершу йдуть Accessories від найдешевшого до найдорожчого, потім Care і так далі:',
+          },
           sql: 'SELECT category, name, price\nFROM products\nORDER BY category, price;',
           show: 'live',
           rows: 8,
@@ -530,10 +727,14 @@ export const level1Lessons: Lesson[] = [
       {
         title: { en: 'Sort by what you calculate', uk: 'Сортування за обчисленням' },
         text: {
-          en: 'You can sort by a calculated column too, using the name you gave it with AS. This shows our best earners per sale at the top.',
-          uk: 'Сортувати можна й за обчисленою колонкою, використовуючи назву, яку ви дали їй через AS. Так угорі опиняться товари, що приносять найбільше з кожного продажу.',
+          en: 'You can also sort by something that isn’t in the table: a column you calculate. Give it a name with AS, then use that name in ORDER BY.',
+          uk: 'Сортувати можна й за тим, чого в таблиці немає, — за обчисленою колонкою. Дайте їй назву через AS, а потім використайте цю назву в ORDER BY.',
         },
         example: {
+          lead: {
+            en: 'The products that earn us most per sale, at the top:',
+            uk: 'Угорі — товари, що приносять найбільше з кожного продажу:',
+          },
           sql: 'SELECT name, price - cost AS margin\nFROM products\nORDER BY margin DESC;',
           show: 'live',
           rows: 5,
@@ -547,12 +748,34 @@ export const level1Lessons: Lesson[] = [
     beforeTask: 14,
     steps: [
       {
-        title: { en: 'LIMIT keeps the first rows', uk: 'LIMIT залишає перші рядки' },
-        text: {
-          en: '**LIMIT** goes at the very end and keeps only the first rows of the result. `LIMIT 3` means at most three rows.',
-          uk: '**LIMIT** пишуть у самому кінці, і він залишає лише перші рядки результату. `LIMIT 3` означає щонайбільше три рядки.',
+        title: {
+          en: 'Showing only the top of a result: LIMIT keeps the first rows',
+          uk: 'Лише початок результату: LIMIT залишає перші рядки',
         },
-        example: { sql: 'SELECT name, price\nFROM products\nLIMIT 3;', show: 'live' },
+        text: {
+          en: 'Often you don’t need the whole list, just its first few rows. **LIMIT** cuts the result off after the number of rows you ask for. It goes at the very end of the query.',
+          uk: 'Часто потрібен не весь список, а лише кілька перших рядків. **LIMIT** обрізає результат після вказаної кількості рядків. Його пишуть у самому кінці запиту.',
+        },
+        syntax: {
+          form: {
+            en: 'SELECT column\nFROM table_name\nLIMIT number;',
+            uk: 'SELECT колонка\nFROM таблиця\nLIMIT число;',
+          },
+          parts: [
+            {
+              name: { en: 'LIMIT number', uk: 'LIMIT число' },
+              about: {
+                en: 'The most rows to show. If the result is shorter than that, you simply get all of it.',
+                uk: 'Скільки рядків показати щонайбільше. Якщо результат коротший, ви просто отримаєте його весь.',
+              },
+            },
+          ],
+        },
+        example: {
+          lead: { en: 'At most three rows:', uk: 'Щонайбільше три рядки:' },
+          sql: 'SELECT name, price\nFROM products\nLIMIT 3;',
+          show: 'live',
+        },
         check: {
           question: {
             en: 'How many rows can `LIMIT 5` return?',
@@ -582,10 +805,14 @@ export const level1Lessons: Lesson[] = [
       {
         title: { en: 'Sort first, then limit', uk: 'Спершу сортуємо, тоді обмежуємо' },
         text: {
-          en: 'On its own, LIMIT keeps whichever rows happen to come first, which isn’t a meaningful choice. Sort first, then limit, and you get a real top list: the three most expensive products, the five cheapest, and so on.',
-          uk: 'Сам по собі LIMIT залишає ті рядки, які випадково йдуть першими, а це не має сенсу. Спершу відсортуйте, тоді обмежте — і вийде справжній топ-список: три найдорожчі товари, п’ять найдешевших тощо.',
+          en: 'On its own, LIMIT keeps whichever rows happen to come first, which isn’t a meaningful choice. Sort first, then limit, and you get a real top list: the three most expensive products, the five cheapest, and so on. The direction decides which end you get: DESC gives the largest, and no DESC gives the smallest.',
+          uk: 'Сам по собі LIMIT залишає ті рядки, які випадково йдуть першими, а це не має сенсу. Спершу відсортуйте, тоді обмежте — і вийде справжній топ-список: три найдорожчі товари, п’ять найдешевших тощо. Напрямок вирішує, який край ви отримаєте: із DESC — найбільші значення, без нього — найменші.',
         },
         example: {
+          lead: {
+            en: 'Sort by price, most expensive first, then keep three rows:',
+            uk: 'Сортуємо за ціною від найдорожчого, а потім залишаємо три рядки:',
+          },
           sql: 'SELECT name, price\nFROM products\nORDER BY price DESC\nLIMIT 3;',
           show: 'live',
         },
@@ -625,8 +852,8 @@ export const level1Lessons: Lesson[] = [
       {
         title: { en: 'The parts of a query, in order', uk: 'Частини запиту по порядку' },
         text: {
-          en: 'The parts of a query always go in the same order. You’ll add WHERE in Level 2 and GROUP BY in Level 3, each in its own place.',
-          uk: 'Частини запиту завжди йдуть в одному й тому самому порядку. На рівні 2 ви додасте WHERE, а на рівні 3 — GROUP BY, кожен на своє місце.',
+          en: 'SQL is strict about one thing: the parts of a query always go in the same order. Mix them up, and you get an error. You don’t need every part each time, but the ones you use must keep this order. You’ll add WHERE in Level 2 and GROUP BY in Level 3, each in its own place.',
+          uk: 'В одному SQL суворий: частини запиту завжди йдуть в одному й тому самому порядку. Переплутаєте — отримаєте помилку. Не всі частини потрібні щоразу, але ті, що є, мають зберігати цей порядок. На рівні 2 ви додасте WHERE, а на рівні 3 — GROUP BY, кожен на своє місце.',
         },
         example: {
           sql: 'SELECT name, price\nFROM products\nORDER BY price DESC\nLIMIT 3;',

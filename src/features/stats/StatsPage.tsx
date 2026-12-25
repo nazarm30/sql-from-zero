@@ -199,7 +199,11 @@ function Dashboard({ summary }: { summary: Summary }) {
           <span className={styles.tileNote}>read a first lesson or solved a first task</span>
         </div>
         <div className={styles.tiles}>
-          <Tile label="Finished the course" value={formatNumber(totals.courseCompletions)} />
+          <Tile
+            label="Finished the course"
+            value={formatNumber(totals.courseCompletions)}
+            note="solved all of Level 8"
+          />
           <Tile label="Tasks solved" value={formatNumber(totals.tasksSolved)} />
           <Tile label="Lessons finished" value={formatNumber(totals.lessonsCompleted)} />
           <Tile label="Countries" value={formatNumber(totals.countries)} />
@@ -292,7 +296,10 @@ function Dashboard({ summary }: { summary: Summary }) {
         <h2 id="funnel-title" className={styles.cardTitle}>
           How far learners get
         </h2>
-        <p className={styles.cardNote}>Hover a row for its share of learners who started.</p>
+        <p className={styles.cardNote}>
+          Hover a row for its share of learners who started. Finishing Level 8 counts as finishing
+          the course, because earlier levels may have been done on another device.
+        </p>
         <BarList rows={funnelRows(summary)} of={totals.learners} empty="No learners yet." />
       </section>
 

@@ -182,6 +182,7 @@ describe('dashboard data', () => {
     const funnel = funnelRows(summary())
     expect(funnel[0]).toEqual({ label: 'Started', value: 12 })
     expect(funnel[2]).toEqual({ label: 'Finished Level 0', value: 9 })
+    expect(funnel.at(-2)?.label).toBe('Finished Level 7')
     expect(funnel.at(-1)).toEqual({ label: 'Finished the course', value: 1 })
   })
 

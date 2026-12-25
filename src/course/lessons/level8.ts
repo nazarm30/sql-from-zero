@@ -9,14 +9,18 @@ export const level8Lessons: Lesson[] = [
     steps: [
       {
         title: {
-          en: 'Think in the order the database works',
-          uk: 'Думайте в тому порядку, у якому працює база даних',
+          en: 'A plan for any big question: think in the order the database works',
+          uk: 'План для будь-якого великого питання: думайте в тому порядку, у якому працює база даних',
         },
         text: {
-          en: 'Big questions feel hard because everything arrives at once. Break them up in the order the database works: where the data is, which rows count, what to group by, which groups to keep, what to show, and in what order.',
-          uk: 'Великі питання здаються складними, бо все навалюється одразу. Розкладіть їх у тому порядку, у якому працює база даних: де дані, які рядки рахуються, за чим групувати, які групи залишити, що показати і в якому порядку.',
+          en: 'Big questions feel hard because everything arrives at once. Don’t start with SELECT. Take the question apart in the order the database works: where the data is, which rows count, what to group by, which groups to keep, what to show, and in what order. Write one part at a time and run it to see if it’s right before you add the next.',
+          uk: 'Великі питання здаються складними, бо все навалюється одразу. Не починайте з SELECT. Розкладіть питання в тому порядку, у якому працює база даних: де дані, які рядки рахуються, за чим групувати, які групи залишити, що показати і в якому порядку. Пишіть по одній частині й запускайте, щоб перевірити її, перш ніж додати наступну.',
         },
         example: {
+          lead: {
+            en: 'The questions to ask yourself, and the part of the query each one becomes:',
+            uk: 'Питання, які варто собі поставити, і частина запиту, на яку перетворюється кожне:',
+          },
           sql: "SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.status <> 'Cancelled'\nGROUP BY p.category\nORDER BY revenue DESC;",
           show: {
             columns: [
@@ -81,7 +85,11 @@ export const level8Lessons: Lesson[] = [
           uk: 'Перш ніж передати Маї число, перевірте його на пастки, які ви зустріли цього сезону. Вони ловлять навіть досвідчених аналітиків.',
         },
         example: {
-          sql: "SELECT c.source,\n       ROUND(SUM(oi.quantity * oi.unit_price) / COUNT(DISTINCT c.customer_id), 2)\n         AS revenue_per_customer\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status <> 'Cancelled'\nGROUP BY c.source;",
+          lead: {
+            en: 'These traps are all from earlier levels. Come back to this list whenever a number looks strange:',
+            uk: 'Усі ці пастки — з попередніх рівнів. Повертайтеся до цього списку щоразу, коли число здається дивним:',
+          },
+          sql: "SELECT c.source,\n       ROUND(1.0 * SUM(oi.quantity * oi.unit_price)\n             / COUNT(DISTINCT c.customer_id), 2) AS revenue_per_customer\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status <> 'Cancelled'\nGROUP BY c.source;",
           show: {
             columns: [
               { label: { en: 'Check', uk: 'Перевірка' } },
@@ -155,10 +163,10 @@ export const level8Lessons: Lesson[] = [
         },
       },
       {
-        title: { en: 'No hints this time', uk: 'Цього разу без підказок' },
+        title: { en: 'Now it’s your turn', uk: 'Тепер ваша черга' },
         text: {
-          en: 'The Season review is all Challenges: no hints, and the solution opens after 3 tries. Every task uses skills you already have. The last question is Maya’s decision, and your numbers make it. Good luck!',
-          uk: 'Підсумки сезону — це лише виклики: без підказок, а розв’язок відкривається після 3 спроб. Кожне завдання використовує навички, які у вас уже є. Останнє питання — рішення Маї, і ухвалять його ваші цифри. Успіхів!',
+          en: 'The Season review is all Challenges: you write every query on your own, with the skills you already have. If a task needs something that’s easy to forget, Maya will remind you in her message. The last question is Maya’s decision, and your numbers make it. Good luck!',
+          uk: 'Підсумки сезону — це самі лише виклики: кожен запит ви пишете самостійно, з навичками, які у вас уже є. Якщо в завданні потрібне щось, про що легко забути, Мая нагадає про це у своєму повідомленні. Останнє питання — рішення Маї, і ухвалять його ваші цифри. Успіхів!',
         },
       },
     ],

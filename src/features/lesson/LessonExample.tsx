@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { RichText } from '../../components/RichText'
+import { ScrollBox } from '../../components/ScrollBox'
 import { SqlCode } from '../../components/SqlCode'
 import { pick, type Illustration, type LessonStep } from '../../course/types'
 import { useEngine } from '../../engine/hooks'
@@ -6,8 +8,10 @@ import type { RunOutcome } from '../../engine/types'
 import { useI18n } from '../../i18n/context'
 import { ResultTable } from '../task/ResultTable'
 import { GroupingDemo } from './GroupingDemo'
+import { JoinDemo } from './JoinDemo'
 import { JoinDiagram } from './JoinDiagram'
 import styles from './LessonExample.module.css'
+import { UnionDemo } from './UnionDemo'
 
 type Example = NonNullable<LessonStep['example']>
 
@@ -19,11 +23,16 @@ export function LessonExample({
   example: Example
   tables: readonly string[]
 }) {
-  const { t } = useI18n()
+  const { language, t } = useI18n()
   return (
     <figure className={styles.example} aria-label={t('lesson.example')}>
+      {example.lead && (
+        <p className={styles.lead}>
+          <RichText text={pick(example.lead, language)} />
+        </p>
+      )}
       <SqlCode sql={example.sql} className={styles.sql} />
-      {example.demo && <GroupingDemo demo={example.demo} />}
+      {example.demo && <Demo demo={example.demo} />}
       {example.diagram && <JoinDiagram diagram={example.diagram} />}
       {example.show === 'live' ? (
         <LiveResult sql={example.sql} tables={tables} rows={example.rows ?? 6} />
@@ -32,6 +41,12 @@ export function LessonExample({
       )}
     </figure>
   )
+}
+
+function Demo({ demo }: { demo: NonNullable<Example['demo']> }) {
+  if (demo.kind === 'join') return <JoinDemo demo={demo} />
+  if (demo.kind === 'union') return <UnionDemo demo={demo} />
+  return <GroupingDemo demo={demo} />
 }
 
 function LiveResult({
@@ -82,7 +97,7 @@ function IllustrationTable({ illustration }: { illustration: Illustration }) {
     typeof value === 'string' ? value : pick(value, language)
 
   return (
-    <div className={styles.scroll}>
+    <ScrollBox className={styles.scroll} label={t('lesson.table')}>
       <table className={styles.table}>
         <thead>
           <tr>
@@ -111,6 +126,6 @@ function IllustrationTable({ illustration }: { illustration: Illustration }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollBox>
   )
 }

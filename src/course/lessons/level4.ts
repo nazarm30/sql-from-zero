@@ -11,10 +11,13 @@ export const level4Lessons: Lesson[] = [
     beforeTask: 1,
     steps: [
       {
-        title: { en: 'WHERE can’t count', uk: 'WHERE не вміє рахувати' },
+        title: {
+          en: 'Keeping only some of the groups: why WHERE can’t do it',
+          uk: 'Залишаємо лише деякі групи: чому WHERE тут не допоможе',
+        },
         text: {
-          en: 'Maya wants only the statuses with more than 10 orders. WHERE can’t do it: it looks at one row at a time, before anything is grouped or counted. So `WHERE COUNT(*) > 10` stops with an error, “misuse of aggregate”.',
-          uk: 'Мая хоче бачити лише статуси, у яких понад 10 замовлень. WHERE з цим не впорається: він дивиться на один рядок за раз, ще до будь-якого групування й підрахунку. Тож `WHERE COUNT(*) > 10` зупиниться з помилкою «misuse of aggregate».',
+          en: 'Maya wants only the statuses with more than 10 orders. Your first idea may be WHERE, but WHERE looks at one row at a time, **before** anything is grouped or counted. At that moment there is no count to check yet. So `WHERE COUNT(*) > 10` stops with an error, “misuse of aggregate”.',
+          uk: 'Мая хоче бачити лише статуси, у яких понад 10 замовлень. Перше, що спадає на думку, — WHERE, але він дивиться на один рядок за раз, ще **до** групування й підрахунку. У цей момент кількості, яку можна перевірити, ще немає. Тож `WHERE COUNT(*) > 10` зупиниться з помилкою «misuse of aggregate».',
         },
         check: {
           question: {
@@ -50,10 +53,29 @@ export const level4Lessons: Lesson[] = [
       {
         title: { en: 'HAVING filters groups', uk: 'HAVING фільтрує групи' },
         text: {
-          en: '**HAVING** goes right after GROUP BY. It checks each group after counting and keeps the groups where the condition is true. Shipped, with only 6 orders, drops out.',
-          uk: '**HAVING** стоїть одразу після GROUP BY. Він перевіряє кожну групу після підрахунку й залишає ті, для яких умова справджується. Shipped, де лише 6 замовлень, випадає.',
+          en: 'For groups, SQL has a filter of its own. **HAVING** goes right after GROUP BY. It checks each group **after** counting and keeps the groups where the condition is true. Think of it as WHERE for groups.',
+          uk: 'Для груп у SQL є власний фільтр. **HAVING** стоїть одразу після GROUP BY. Він перевіряє кожну групу **після** підрахунку й залишає ті, для яких умова справджується. Це ніби WHERE, але для груп.',
+        },
+        syntax: {
+          form: {
+            en: 'SELECT column, COUNT(*)\nFROM table_name\nGROUP BY column\nHAVING condition;',
+            uk: 'SELECT колонка, COUNT(*)\nFROM таблиця\nGROUP BY колонка\nHAVING умова;',
+          },
+          parts: [
+            {
+              name: { en: 'HAVING condition', uk: 'HAVING умова' },
+              about: {
+                en: 'A check on the whole group, usually with COUNT, SUM, AVG, MIN or MAX, like `COUNT(*) > 10`.',
+                uk: 'Перевірка всієї групи, зазвичай із COUNT, SUM, AVG, MIN чи MAX, наприклад `COUNT(*) > 10`.',
+              },
+            },
+          ],
         },
         example: {
+          lead: {
+            en: 'Shipped has only 6 orders, so it drops out:',
+            uk: 'У Shipped лише 6 замовлень, тож він випадає:',
+          },
           sql: 'SELECT status, COUNT(*) AS orders\nFROM orders\nGROUP BY status\nHAVING COUNT(*) > 10;',
           show: 'live',
         },
@@ -95,10 +117,14 @@ export const level4Lessons: Lesson[] = [
       {
         title: { en: 'Any aggregate will do', uk: 'Підходить будь-яка агрегатна функція' },
         text: {
-          en: 'HAVING can use any aggregate, even one that isn’t in SELECT. Here are the categories whose most expensive product costs more than $50. In SQLite you can also use a column’s AS name, like `HAVING orders > 10`.',
-          uk: 'HAVING може використати будь-яку агрегатну функцію, навіть ту, якої немає в SELECT. Ось категорії, у яких найдорожчий товар коштує понад $50. У SQLite можна також використати назву колонки з AS, наприклад `HAVING orders > 10`.',
+          en: 'HAVING isn’t only about COUNT. It can check a total, an average, the smallest or the largest value of a group, even one that you don’t show in SELECT. In SQLite you can also use the name you gave with AS, like `HAVING orders > 10`.',
+          uk: 'HAVING — це не лише про COUNT. Він може перевіряти суму, середнє, найменше чи найбільше значення групи, навіть якщо ви не показуєте його в SELECT. У SQLite можна також використати назву з AS, наприклад `HAVING orders > 10`.',
         },
         example: {
+          lead: {
+            en: 'The categories whose most expensive product costs more than $50:',
+            uk: 'Категорії, у яких найдорожчий товар коштує понад $50:',
+          },
           sql: 'SELECT category, COUNT(*) AS products\nFROM products\nGROUP BY category\nHAVING MAX(price) > 50;',
           show: 'live',
         },
@@ -144,10 +170,13 @@ export const level4Lessons: Lesson[] = [
     beforeTask: 5,
     steps: [
       {
-        title: { en: 'Rows first, then groups', uk: 'Спершу рядки, потім групи' },
+        title: {
+          en: 'Two filters with two jobs: WHERE for rows, HAVING for groups',
+          uk: 'Два фільтри, дві ролі: WHERE — для рядків, HAVING — для груп',
+        },
         text: {
-          en: 'A query can have both. **WHERE** filters single rows before grouping; **HAVING** filters whole groups after it. A fact about one order, like its status, goes in WHERE. A fact about a group, like how many orders it has, goes in HAVING.',
-          uk: 'У запиті можуть бути обидва. **WHERE** фільтрує окремі рядки до групування, **HAVING** — цілі групи після нього. Факт про одне замовлення, наприклад його статус, іде у WHERE. Факт про групу, наприклад скільки в ній замовлень, іде в HAVING.',
+          en: 'A query can have both filters, and each has its own job. **WHERE** picks single rows before grouping. **HAVING** picks whole groups after it.\n\nTo choose, ask yourself: could I check this by looking at just one order? Its status, yes: that goes in WHERE. How many orders a customer has, no: you need the whole group, so that goes in HAVING.',
+          uk: 'У запиті можуть бути обидва фільтри, і в кожного своя роль. **WHERE** вибирає окремі рядки до групування. **HAVING** вибирає цілі групи після нього.\n\nЩоб обрати, спитайте себе: чи можна це перевірити, дивлячись лише на одне замовлення? Статус — так, це у WHERE. Скільки замовлень у клієнта — ні, для цього потрібна вся група, тож це в HAVING.',
         },
         example: {
           sql: "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY customer_id\nHAVING COUNT(*) >= 8;",
@@ -212,10 +241,14 @@ export const level4Lessons: Lesson[] = [
       {
         title: { en: 'Both in one query', uk: 'Обидва в одному запиті' },
         text: {
-          en: 'Here WHERE first keeps only the delivered orders. Then GROUP BY counts them per customer, and HAVING keeps the customers with 8 or more.',
-          uk: 'Тут WHERE спершу залишає лише доставлені замовлення. Потім GROUP BY рахує їх для кожного клієнта, а HAVING залишає клієнтів, у яких їх 8 або більше.',
+          en: 'Let’s read a query with both, step by step. WHERE first keeps only the delivered orders. GROUP BY then puts them into one group per customer, and COUNT counts each group. Finally, HAVING keeps the customers with 8 or more.',
+          uk: 'Прочитаймо запит з обома фільтрами крок за кроком. WHERE спершу залишає лише доставлені замовлення. Потім GROUP BY складає їх у групи, по одній на клієнта, а COUNT рахує кожну групу. Наостанок HAVING залишає клієнтів, у яких їх 8 або більше.',
         },
         example: {
+          lead: {
+            en: 'Customers with at least 8 delivered orders:',
+            uk: 'Клієнти, у яких щонайменше 8 доставлених замовлень:',
+          },
           sql: "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY customer_id\nHAVING COUNT(*) >= 8;",
           show: 'live',
         },
@@ -255,14 +288,18 @@ export const level4Lessons: Lesson[] = [
     steps: [
       {
         title: {
-          en: 'Written order isn’t working order',
-          uk: 'Порядок запису — не порядок виконання',
+          en: 'How the database reads your query: not from top to bottom',
+          uk: 'Як база даних читає ваш запит: не згори донизу',
         },
         text: {
-          en: 'You write SELECT first, but the database gets to it almost last. It starts with the table, filters rows, makes groups, filters groups, and only then works out the columns, sorts them and cuts the list.',
-          uk: 'SELECT ви пишете першим, але база даних доходить до нього майже наприкінці. Вона починає з таблиці, фільтрує рядки, утворює групи, фільтрує групи, і лише тоді обчислює колонки, сортує їх і обрізає список.',
+          en: 'You write SELECT first, but the database gets to it almost last. It starts with the table, filters rows, makes groups, filters groups, and only then works out the columns, sorts them and cuts the list. Knowing this order explains many errors, and it’s a good order to think in as well.',
+          uk: 'SELECT ви пишете першим, але база даних доходить до нього майже наприкінці. Вона починає з таблиці, фільтрує рядки, утворює групи, фільтрує групи, і лише тоді обчислює колонки, сортує їх і обрізає список. Цей порядок пояснює багато помилок, і в ньому ж зручно думати.',
         },
         example: {
+          lead: {
+            en: 'Follow the numbers to see what the database does with this query:',
+            uk: 'Ідіть за номерами, щоб побачити, що база даних робить із цим запитом:',
+          },
           sql: "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nWHERE status <> 'Cancelled'\nGROUP BY customer_id\nHAVING COUNT(*) >= 7\nORDER BY orders DESC\nLIMIT 3;",
           show: {
             columns: [
@@ -328,10 +365,14 @@ export const level4Lessons: Lesson[] = [
       {
         title: { en: 'Why it matters: names made with AS', uk: 'Чому це важливо: назви з AS' },
         text: {
-          en: 'SELECT runs before ORDER BY, so ORDER BY can always use a name you made with AS. WHERE runs before SELECT, so in most databases it can’t: the name doesn’t exist yet. SQLite is forgiving there, but repeating the calculation, as here, works everywhere.',
-          uk: 'SELECT виконується перед ORDER BY, тож ORDER BY завжди може використати назву, створену через AS. WHERE виконується перед SELECT, тож у більшості баз даних він цього не може: назви ще не існує. SQLite тут поблажливий, але повторити обчислення, як тут, можна будь-де.',
+          en: 'Here is where the order matters in practice. SELECT runs before ORDER BY, so ORDER BY can always use a name you made with AS. WHERE runs before SELECT, so in most databases it can’t: the name doesn’t exist yet. SQLite is forgiving there, but repeating the calculation in WHERE works everywhere, so it’s the safer habit.',
+          uk: 'Ось де цей порядок важливий на практиці. SELECT виконується перед ORDER BY, тож ORDER BY завжди може використати назву, створену через AS. WHERE виконується перед SELECT, тож у більшості баз даних він цього не може: назви ще не існує. SQLite тут поблажливий, але повторити обчислення у WHERE можна будь-де, тож це надійніша звичка.',
         },
         example: {
+          lead: {
+            en: 'WHERE repeats the calculation, and ORDER BY uses its name:',
+            uk: 'WHERE повторює обчислення, а ORDER BY використовує його назву:',
+          },
           sql: 'SELECT name, price - cost AS margin\nFROM products\nWHERE price - cost > 25\nORDER BY margin DESC;',
           show: 'live',
         },
@@ -378,12 +419,19 @@ export const level4Lessons: Lesson[] = [
     beforeTask: 11,
     steps: [
       {
-        title: { en: 'Cancelled orders don’t count', uk: 'Скасовані замовлення не рахуються' },
+        title: {
+          en: 'Maya’s rule for every report: cancelled orders don’t count',
+          uk: 'Правило Маї для кожного звіту: скасовані замовлення не рахуються',
+        },
         text: {
-          en: "Maya has one rule for every report: cancelled orders don’t count. They were never delivered and never paid for. So whenever you count orders for a report, start with `WHERE status <> 'Cancelled'`.",
-          uk: "У Маї одне правило для кожного звіту: скасовані замовлення не рахуються. Їх так і не доставили й не оплатили. Тож щоразу, коли рахуєте замовлення для звіту, починайте з `WHERE status <> 'Cancelled'`.",
+          en: "Cancelled orders stay in the table, but they were never delivered and never paid for. If we count them, our reports look better than the real business. So Maya has one rule for every report: leave them out. Whenever you count orders, start with `WHERE status <> 'Cancelled'`.",
+          uk: "Скасовані замовлення залишаються в таблиці, але їх так і не доставили й не оплатили. Якщо їх рахувати, звіти виглядатимуть кращими, ніж справжній стан справ. Тож у Маї одне правило для кожного звіту: не враховувати їх. Щоразу, коли рахуєте замовлення, починайте з `WHERE status <> 'Cancelled'`.",
         },
         example: {
+          lead: {
+            en: '240 orders were placed. This many count:',
+            uk: 'Зроблено 240 замовлень. Ось скільки з них рахуються:',
+          },
           sql: "SELECT COUNT(*) AS orders\nFROM orders\nWHERE status <> 'Cancelled';",
           show: 'live',
         },
@@ -421,10 +469,11 @@ export const level4Lessons: Lesson[] = [
       {
         title: { en: 'It changes the numbers', uk: 'Це змінює цифри' },
         text: {
-          en: 'Look at May. 65 orders were placed, but 3 were cancelled, so the report should say 62. Small differences like this add up over a season.',
-          uk: 'Подивіться на травень. Зробили 65 замовлень, але 3 скасували, тож у звіті має бути 62. Такі невеликі різниці накопичуються за сезон.',
+          en: 'Does it really matter? Look at May. 65 orders were placed, but 3 were cancelled, so the report should say 62. One month is a small difference, but over a season such differences add up, and decisions are made on those numbers.',
+          uk: 'Чи справді це важливо? Подивіться на травень. Зробили 65 замовлень, але 3 скасували, тож у звіті має бути 62. Для одного місяця різниця невелика, але за сезон такі різниці накопичуються, а на цих цифрах будуються рішення.',
         },
         example: {
+          lead: { en: 'The May orders by status:', uk: 'Травневі замовлення за статусом:' },
           sql: "SELECT status, COUNT(*) AS orders\nFROM orders\nWHERE order_date BETWEEN '2026-05-01' AND '2026-05-31'\nGROUP BY status;",
           show: 'live',
         },

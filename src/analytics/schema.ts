@@ -27,11 +27,17 @@ export const EVENT_NAMES = [
   'first_solve',
   /** Every task in a level solved; level says which. */
   'level_complete',
-  /** Every task in the course solved. */
+  /** The final level solved. Earlier levels may have been done on another device. */
   'course_complete',
 ] as const
 
 export type EventName = (typeof EVENT_NAMES)[number]
+
+/**
+ * Solving every task of this level counts as finishing the course, even when earlier levels
+ * are unsolved in this browser: they were most likely done on another device.
+ */
+export const FINAL_LEVEL = 8
 
 export const TASK_KINDS = ['write', 'fix', 'predict', 'challenge'] as const
 export const DEVICES = ['mobile', 'desktop'] as const
@@ -79,6 +85,7 @@ export interface Summary {
     learningSessions: number
     learners: number
     firstSolves: number
+    /** Learners who finished the final level. */
     courseCompletions: number
     tasksSolved: number
     checks: number

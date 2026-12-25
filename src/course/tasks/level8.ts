@@ -1,9 +1,21 @@
-import type { Task } from '../types'
+import type { Localized, Task } from '../types'
 
 const lineRevenue = 'oi.quantity * oi.unit_price'
 const notCancelled = "WHERE o.status <> 'Cancelled'"
 
-/** The facts behind Maya's decision, so the final question can't drift from the data. */
+/**
+ * Shown in every task that divides. Dividing whole numbers drops the decimals; multiplying by
+ * 1.0 first is a habit that is always safe, also when one of the numbers already has decimals.
+ */
+const dividing: Localized = {
+  en: 'When you divide, multiply by 1.0 first. If both numbers are whole, SQL gives a whole number and drops the decimals.',
+  uk: 'Коли ділите, спершу помножте на 1.0. Якщо обидва числа цілі, SQL дасть ціле число й відкине дробову частину.',
+}
+
+/**
+ * The facts behind Maya's decision, so the final question can't drift from the data. Students
+ * don't see this query: they worked the same numbers out themselves in the tasks before it.
+ */
 const evidence = `SELECT 'Revenue per Market customer' AS fact,
        ROUND(SUM(${lineRevenue}) / COUNT(DISTINCT c.customer_id), 2) AS value
 FROM customers c
@@ -31,9 +43,10 @@ JOIN order_items oi ON oi.order_id = o.order_id
 ${notCancelled} AND o.promo_code IS NULL;`
 
 /**
- * Level 8 · Season review. Maya's questions, all Challenges with no hints, using every
- * skill from the course. It ends with her budget decision, a Predict task answered by the
- * numbers. Cancelled orders never count, as Maya ruled in Level 4.
+ * Level 8 · Season review. Maya's questions, all Challenges, using every skill from the
+ * course; what is easy to forget is in the message itself. It ends with her budget decision,
+ * a Predict task answered by the numbers. Cancelled orders never count, as Maya ruled in
+ * Level 4.
  */
 export const level8: Task[] = [
   {
@@ -58,8 +71,8 @@ export const level8: Task[] = [
     title: { en: 'Where the profit is', uk: 'Де прибуток' },
     from: 'maya',
     message: {
-      en: 'Revenue isn’t profit. For each category, how much margin did online sales earn? That’s the price paid minus the product’s cost, times the quantity, added up. Columns `category` and `margin`, rounded to 2 decimal places, biggest first.',
-      uk: 'Виторг — це ще не прибуток. Скільки маржі принесли онлайн-продажі в кожній категорії? Це сплачена ціна мінус собівартість товару, помножена на кількість, і все разом. Колонки `category` і `margin`, з округленням до 2 знаків після коми, від найбільшої.',
+      en: 'Revenue isn’t profit. For each category, how much margin did online sales earn? That’s the price paid minus the product’s cost, times the quantity, added up. As always, cancelled orders don’t count. Columns `category` and `margin`, rounded to 2 decimal places, biggest first.',
+      uk: 'Виторг — це ще не прибуток. Скільки маржі принесли онлайн-продажі в кожній категорії? Це сплачена ціна мінус собівартість товару, помножена на кількість, і все разом. Як завжди, скасовані замовлення не рахуються. Колонки `category` і `margin`, з округленням до 2 знаків після коми, від найбільшої.',
     },
     reply: {
       en: 'Plants earn us over $4,600 in margin, four times as much as Pots. They stay at the heart of the shop.',
@@ -74,8 +87,12 @@ export const level8: Task[] = [
     title: { en: 'Our top 5 customers', uk: 'П’ятірка найкращих клієнтів' },
     from: 'maya',
     message: {
-      en: 'Who are our 5 best customers by revenue? Show their first name, last name and revenue, rounded to 2 decimal places, highest first. Remember there are two Emma Wilsons: keep every customer apart.',
-      uk: 'Хто наші 5 найкращих клієнтів за виторгом? Покажіть їхні ім’я, прізвище й виторг, з округленням до 2 знаків після коми, від найбільшого. Пам’ятайте про двох Емм Вілсон: не змішуйте клієнтів.',
+      en: 'Who are our 5 best customers by revenue, not counting cancelled orders? Show their first name, last name and revenue, rounded to 2 decimal places, highest first. Remember there are two Emma Wilsons: keep every customer apart.',
+      uk: 'Хто наші 5 найкращих клієнтів за виторгом, без скасованих замовлень? Покажіть їхні ім’я, прізвище й виторг, з округленням до 2 знаків після коми, від найбільшого. Пам’ятайте про двох Емм Вілсон: не змішуйте клієнтів.',
+    },
+    tip: {
+      en: 'You can group by a column without showing it. Put `customer_id` in GROUP BY, but leave it out of SELECT.',
+      uk: 'Групувати можна й за колонкою, яку ви не показуєте. Додайте `customer_id` у GROUP BY, але не пишіть її в SELECT.',
     },
     reply: {
       en: 'Lucas Reed, $782! He found us at the market, too. I’m sending all five a hand-written card.',
@@ -90,9 +107,10 @@ export const level8: Task[] = [
     title: { en: 'Who keeps coming back', uk: 'Хто повертається' },
     from: 'maya',
     message: {
-      en: 'Which source brings customers who keep coming back? For each `source`, show how many customers ordered and their average number of orders, rounded to 1 decimal place. Call the columns `source`, `customers` and `orders_per_customer`, highest average first.',
-      uk: 'Яке джерело приводить клієнтів, які повертаються знову? Для кожного `source` покажіть, скільки клієнтів замовляли, і їхню середню кількість замовлень, з округленням до 1 знака після коми. Назвіть колонки `source`, `customers` і `orders_per_customer`, від найбільшого середнього.',
+      en: 'Which source brings customers who keep coming back? For each `source`, show how many customers ordered and their average number of orders, rounded to 1 decimal place. Leave out cancelled orders. Call the columns `source`, `customers` and `orders_per_customer`, highest average first.',
+      uk: 'Яке джерело приводить клієнтів, які повертаються знову? Для кожного `source` покажіть, скільки клієнтів замовляли, і їхню середню кількість замовлень, з округленням до 1 знака після коми. Скасовані замовлення не враховуйте. Назвіть колонки `source`, `customers` і `orders_per_customer`, від найбільшого середнього.',
     },
+    tip: dividing,
     reply: {
       en: 'Friends first, 5.5 orders each, then the market at 4.0. Instagram and Google bring people who buy two or three times.',
       uk: 'Першими — друзі, по 5.5 замовлення, потім ринок — 4.0. Instagram і Google приводять людей, які купують два-три рази.',
@@ -106,14 +124,15 @@ export const level8: Task[] = [
     title: { en: 'What a customer is worth', uk: 'Скільки вартий клієнт' },
     from: 'maya',
     message: {
-      en: 'And what is a customer from each source worth? For each `source`, show the revenue per customer, rounded to 2 decimal places, highest first. Call the columns `source` and `revenue_per_customer`.',
-      uk: 'А скільки вартий клієнт із кожного джерела? Для кожного `source` покажіть виторг на одного клієнта, з округленням до 2 знаків після коми, від найбільшого. Назвіть колонки `source` і `revenue_per_customer`.',
+      en: 'And what is a customer from each source worth? For each `source`, show the revenue per customer who ordered, rounded to 2 decimal places, highest first. Leave out cancelled orders. Call the columns `source` and `revenue_per_customer`.',
+      uk: 'А скільки вартий клієнт із кожного джерела? Для кожного `source` покажіть виторг на одного клієнта, який замовляв, з округленням до 2 знаків після коми, від найбільшого. Скасовані замовлення не враховуйте. Назвіть колонки `source` і `revenue_per_customer`.',
     },
+    tip: dividing,
     reply: {
       en: 'A market customer is worth $215, almost twice an Instagram customer at $120. That changes how I see the stall.',
       uk: 'Клієнт із ринку вартий $215 — майже вдвічі більше, ніж клієнт з Instagram із його $120. Це змінює мій погляд на ятку.',
     },
-    solution: `SELECT c.source,\n       ROUND(SUM(${lineRevenue}) / COUNT(DISTINCT c.customer_id), 2) AS revenue_per_customer\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\n${notCancelled}\nGROUP BY c.source\nORDER BY revenue_per_customer DESC;`,
+    solution: `SELECT c.source,\n       ROUND(1.0 * SUM(${lineRevenue}) / COUNT(DISTINCT c.customer_id), 2) AS revenue_per_customer\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\n${notCancelled}\nGROUP BY c.source\nORDER BY revenue_per_customer DESC;`,
     check: { orderMatters: true, checkColumnNames: true },
   },
   {
@@ -122,14 +141,15 @@ export const level8: Task[] = [
     title: { en: 'Did SPRING20 pay off?', uk: 'Чи окупився SPRING20?' },
     from: 'maya',
     message: {
-      en: 'Leo wants to run SPRING20 again. For each promo code, with No promo for orders without one, show the number of orders and the average basket: revenue divided by orders, rounded to 2 decimal places. Columns `promo`, `orders` and `avg_basket`, biggest basket first.',
-      uk: 'Лео хоче повторити SPRING20. Для кожного промокоду (No promo для замовлень без коду) покажіть кількість замовлень і середній кошик: виторг, поділений на кількість замовлень, з округленням до 2 знаків після коми. Колонки `promo`, `orders` і `avg_basket`, від найбільшого кошика.',
+      en: 'Leo wants to run SPRING20 again. For each promo code, with No promo for orders without one, show the number of orders and the average basket: revenue divided by orders, rounded to 2 decimal places. Cancelled orders don’t count. Columns `promo`, `orders` and `avg_basket`, biggest basket first.',
+      uk: 'Лео хоче повторити SPRING20. Для кожного промокоду (No promo для замовлень без коду) покажіть кількість замовлень і середній кошик: виторг, поділений на кількість замовлень, з округленням до 2 знаків після коми. Скасовані замовлення не рахуються. Колонки `promo`, `orders` і `avg_basket`, від найбільшого кошика.',
     },
+    tip: dividing,
     reply: {
       en: '$26.88 with SPRING20 against $57.48 without. Lots of small orders, and a quarter of them came back. Sorry, Leo.',
       uk: '$26.88 із SPRING20 проти $57.48 без нього. Багато маленьких замовлень, і чверть із них повернули. Вибач, Лео.',
     },
-    solution: `SELECT CASE WHEN o.promo_code IS NULL THEN 'No promo' ELSE o.promo_code END AS promo,\n       COUNT(DISTINCT o.order_id) AS orders,\n       ROUND(SUM(${lineRevenue}) / COUNT(DISTINCT o.order_id), 2) AS avg_basket\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\n${notCancelled}\nGROUP BY promo\nORDER BY avg_basket DESC;`,
+    solution: `SELECT CASE WHEN o.promo_code IS NULL THEN 'No promo' ELSE o.promo_code END AS promo,\n       COUNT(DISTINCT o.order_id) AS orders,\n       ROUND(1.0 * SUM(${lineRevenue}) / COUNT(DISTINCT o.order_id), 2) AS avg_basket\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\n${notCancelled}\nGROUP BY promo\nORDER BY avg_basket DESC;`,
     check: { orderMatters: true, checkColumnNames: true },
   },
   {
@@ -158,12 +178,13 @@ export const level8: Task[] = [
       en: 'If I open a second stall, I need to know what a Saturday is worth. In one row: the number of Saturdays we traded, the revenue per Saturday and the margin per Saturday (price paid minus cost, times quantity), both rounded to 2 decimal places. Columns `saturdays`, `revenue_per_saturday` and `margin_per_saturday`.',
       uk: 'Якщо я відкрию другу ятку, мені треба знати, скільки вартує одна субота. В одному рядку: кількість субот, коли ми торгували, виторг за суботу і маржа за суботу (сплачена ціна мінус собівартість, помножена на кількість), обидва з округленням до 2 знаків після коми. Колонки `saturdays`, `revenue_per_saturday` і `margin_per_saturday`.',
     },
+    tip: dividing,
     reply: {
       en: '26 Saturdays, about $85 in sales and $55 in margin each. Enough to cover a pitch fee with room to spare.',
       uk: '26 субот, щоразу близько $85 продажів і $55 маржі. Цього вистачить на плату за місце, ще й залишиться.',
     },
     solution:
-      'SELECT COUNT(DISTINCT m.sale_date) AS saturdays,\n       ROUND(SUM(m.quantity * m.unit_price) / COUNT(DISTINCT m.sale_date), 2) AS revenue_per_saturday,\n       ROUND(SUM(m.quantity * (m.unit_price - p.cost)) / COUNT(DISTINCT m.sale_date), 2) AS margin_per_saturday\nFROM market_sales m\nJOIN products p ON p.product_id = m.product_id;',
+      'SELECT COUNT(DISTINCT m.sale_date) AS saturdays,\n       ROUND(1.0 * SUM(m.quantity * m.unit_price) / COUNT(DISTINCT m.sale_date), 2) AS revenue_per_saturday,\n       ROUND(1.0 * SUM(m.quantity * (m.unit_price - p.cost)) / COUNT(DISTINCT m.sale_date), 2) AS margin_per_saturday\nFROM market_sales m\nJOIN products p ON p.product_id = m.product_id;',
     check: { checkColumnNames: true },
   },
   {
@@ -191,14 +212,15 @@ export const level8: Task[] = [
     title: { en: 'Maya’s decision', uk: 'Рішення Маї' },
     from: 'maya',
     message: {
-      en: 'You found the numbers that matter: a market customer is worth $214.53, an Instagram customer $120.23, and a SPRING20 basket is $26.88 against $57.48 without a promo. This query puts them side by side. I have budget for one plan next season. Which one do the numbers support?',
-      uk: 'Ви знайшли цифри, які мають значення: клієнт із ринку вартий $214.53, клієнт з Instagram — $120.23, а кошик із SPRING20 — $26.88 проти $57.48 без промокоду. Цей запит ставить їх поруч. На наступний сезон у мене є бюджет на один план. Який із них підтримують цифри?',
+      en: 'You found the numbers that matter: a market customer is worth $214.53, an Instagram customer $120.23, and a SPRING20 basket is $26.88 against $57.48 without a promo. I have budget for one plan next season. Which one do the numbers support?',
+      uk: 'Ви знайшли цифри, які мають значення: клієнт із ринку вартий $214.53, клієнт з Instagram — $120.23, а кошик із SPRING20 — $26.88 проти $57.48 без промокоду. На наступний сезон у мене є бюджет на один план. Який із них підтримують цифри?',
     },
     reply: {
       en: 'A second market stall it is. Thank you: a season ago these numbers lived in spreadsheets, and now you’ve answered my biggest question with SQL.',
       uk: 'Отже, друга ятка на ринку. Дякую: ще сезон тому ці цифри жили в таблицях, а тепер ви відповіли на моє найважливіше питання за допомогою SQL.',
     },
     query: evidence,
+    queryHidden: true,
     question: {
       en: 'Which plan do the numbers support?',
       uk: 'Який план підтримують цифри?',

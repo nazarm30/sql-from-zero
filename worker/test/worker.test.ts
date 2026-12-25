@@ -209,6 +209,18 @@ describe('summary', () => {
     expect(data.firstDay).toBe(data.daily[0]?.day)
   })
 
+  it('counts everyone who finished the final level as finishing the course, once each', async () => {
+    // Finished it before course_complete was sent with the final level…
+    await send([{ name: 'level_complete', level: 8 }], { sid: 'session0001' })
+    // …and after.
+    await send([{ name: 'level_complete', level: 8 }, { name: 'course_complete' }], {
+      sid: 'session0002',
+    })
+    await send([{ name: 'level_complete', level: 7 }], { sid: 'session0003' })
+    const data = (await (await summary()).json()) as Summary
+    expect(data.totals.courseCompletions).toBe(2)
+  })
+
   it('is empty but valid before anyone has visited', async () => {
     const data = (await (await summary()).json()) as Summary
     expect(data.totals.sessions).toBe(0)

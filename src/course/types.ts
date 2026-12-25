@@ -50,6 +50,8 @@ interface TaskBase {
   /** Who asks, and what they ask, as a short chat message. */
   from: CharacterId
   message: Localized
+  /** A reminder shown right in the message, for something the student may have forgotten. */
+  tip?: Localized
   /** What they say when the answer is right. */
   reply: Localized
 }
@@ -78,7 +80,7 @@ export interface FixTask extends TaskBase {
   check?: CheckOptions
 }
 
-/** A Write task with no hints; the solution opens after three failed checks. */
+/** A Write task with no Hint button; the solution opens after three failed checks. */
 export interface ChallengeTask extends TaskBase {
   kind: 'challenge'
   solution: string
@@ -90,6 +92,11 @@ export interface PredictTask extends TaskBase {
   kind: 'predict'
   /** The query to read. Its real result is shown once the student answers correctly. */
   query: string
+  /**
+   * The message already holds every number the student needs, so the query isn't shown. It
+   * stays here for `verify`, which keeps those numbers true to the data.
+   */
+  queryHidden?: true
   question: Localized
   /**
    * Every option explains itself, the right one included. `detail` is shown beside the
@@ -149,6 +156,7 @@ export interface QuickCheck {
  * shrinks into one row with its count. The tests check the rows against the data.
  */
 export interface GroupingDemo {
+  kind: 'group'
   table: TableName
   /** The column that names each row, like `order_id`. */
   key: string
@@ -157,6 +165,49 @@ export interface GroupingDemo {
   rows: ReadonlyArray<readonly [key: number | string, value: string]>
   /** What the student sees at each stage: the rows, the groups, one row per group. */
   captions: readonly [Localized, Localized, Localized]
+}
+
+/** A few real rows of one table, for an animation. */
+export interface DemoTable {
+  table: TableName
+  columns: readonly string[]
+  rows: ReadonlyArray<readonly (number | string)[]>
+}
+
+/**
+ * An animation of JOIN or LEFT JOIN on a few real rows: two tables side by side, lines
+ * between rows with the same value in the ON column, then the joined rows. The tests check
+ * the rows against the data.
+ */
+export interface JoinDemo {
+  kind: 'join'
+  join: 'inner' | 'left'
+  left: DemoTable
+  right: DemoTable
+  /** The column both tables share, named in ON. Best placed next to the other table. */
+  on: string
+  /** What the student sees at each stage: the tables, the matches, the joined rows. */
+  captions: readonly [Localized, Localized, Localized]
+}
+
+/**
+ * An animation of UNION ALL (repeats kept, two stages) or UNION (repeats removed, three):
+ * two results side by side, stacked, and with repeated rows gone. Checked against the data.
+ */
+export interface UnionDemo {
+  kind: 'union'
+  repeats: 'kept' | 'removed'
+  column: string
+  first: { table: TableName; values: readonly (number | string)[] }
+  second: { table: TableName; values: readonly (number | string)[] }
+  captions: readonly [Localized, Localized, Localized?]
+}
+
+/** The general form of a function or keyword, and what each part of it means. */
+export interface SyntaxGuide {
+  /** Like `ROUND(value, digits)`, with made-up names where the student writes their own. */
+  form: string | Localized
+  parts: Array<{ name: string | Localized; about: Localized; optional?: true }>
 }
 
 /**
@@ -171,16 +222,20 @@ export interface JoinDiagram {
 
 export interface LessonStep {
   title: Localized
-  /** Olena's explanation. `code` and **bold** are supported. */
+  /** Olena's explanation. `code` and **bold** are supported; an empty line starts a paragraph. */
   text: Localized
+  /** For something new: how it is written. Shown before the example. */
+  syntax?: SyntaxGuide
   example?: {
+    /** What the example does, in a sentence or two above it. */
+    lead?: Localized
     sql: string
     /** 'live' runs the SQL on the real data; an illustration explains it row by row. */
     show: 'live' | Illustration
     /** Rows shown from a live result. Default 6. */
     rows?: number
     /** Plays before the result, for ideas that are easier to see than to read. */
-    demo?: GroupingDemo
+    demo?: GroupingDemo | JoinDemo | UnionDemo
     /** Drawn before the result: which rows of the two tables the join keeps. */
     diagram?: JoinDiagram
   }
@@ -206,7 +261,7 @@ export interface Level {
   concepts: string[]
   /** Tables that arrive in this level; earlier levels' tables stay available. */
   newTables: TableName[]
-  /** The final project: no hints, shown in its own style on the map. */
+  /** The final project: all Challenges, shown in its own style on the map. */
   final?: boolean
   lessons: Lesson[]
   tasks: Task[]

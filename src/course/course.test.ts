@@ -213,25 +213,187 @@ describe('lessons', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('animate real rows: every demo row has the value it shows', async () => {
-    const demos = allLessons.flatMap(({ level, lesson }) =>
-      lesson.steps.flatMap((step) =>
-        step.example?.demo ? [{ level, demo: step.example.demo }] : [],
-      ),
-    )
-    expect(demos.length).toBeGreaterThan(0)
+  const examples = allLessons.flatMap(({ level, lesson }) =>
+    lesson.steps.map((step, i) => ({ level, step, where: `${lesson.id}, step ${i + 1}` })),
+  )
+  const demos = examples.flatMap(({ level, step, where }) =>
+    step.example?.demo ? [{ level, where, sql: step.example.sql, demo: step.example.demo }] : [],
+  )
+  const rowsOf = async (sql: string, level: (typeof LEVELS)[number]) => {
+    const outcome = await engine.run(sql, tablesFor(level))
+    if (outcome.kind !== 'result') throw new Error(`query failed: ${sql}`)
+    return outcome.result.rows
+  }
+  const literal = (value: number | string) => (typeof value === 'number' ? value : `'${value}'`)
+
+  it('animate real rows when they show GROUP BY', async () => {
+    let checked = 0
     for (const { level, demo } of demos) {
-      const keys = demo.rows.map(([key]) => (typeof key === 'number' ? key : `'${key}'`))
-      const outcome = await engine.run(
-        `SELECT ${demo.key}, ${demo.by} FROM ${demo.table} WHERE ${demo.key} IN (${keys.join(', ')})`,
-        tablesFor(level),
+      if (demo.kind !== 'group') continue
+      const keys = demo.rows.map(([key]) => literal(key)).join(', ')
+      const rows = await rowsOf(
+        `SELECT ${demo.key}, ${demo.by} FROM ${demo.table} WHERE ${demo.key} IN (${keys})`,
+        level,
       )
-      if (outcome.kind !== 'result') throw new Error('demo query failed')
-      const actual = new Map(outcome.result.rows.map((row) => [String(row[0]), row[1]]))
+      const actual = new Map(rows.map((row) => [String(row[0]), row[1]]))
       expect(demo.rows.map(([key, value]) => [String(key), value])).toEqual(
         demo.rows.map(([key]) => [String(key), actual.get(String(key))]),
       )
+      checked++
     }
+    expect(checked).toBeGreaterThan(0)
+  })
+
+  it('animate real rows when they show JOIN and LEFT JOIN, and nobody is wrongly left alone', async () => {
+    const kinds = new Set<string>()
+    for (const { level, demo, where } of demos) {
+      if (demo.kind !== 'join') continue
+      kinds.add(demo.join)
+      for (const { table, columns, rows } of [demo.left, demo.right]) {
+        for (const row of rows) {
+          const match = columns.map((c, i) => `${c} = ${literal(row[i]!)}`).join(' AND ')
+          expect
+            .soft(await rowsOf(`SELECT COUNT(*) FROM ${table} WHERE ${match}`, level), where)
+            .toEqual([[1]])
+        }
+      }
+      // A row shown without a partner must have none in the whole table, not just in the demo.
+      for (const [side, other] of [
+        [demo.left, demo.right],
+        [demo.right, demo.left],
+      ] as const) {
+        for (const row of side.rows) {
+          const value = row[side.columns.indexOf(demo.on)]!
+          const shown = other.rows.filter((r) => r[other.columns.indexOf(demo.on)] === value).length
+          if (shown > 0) continue
+          const sql = `SELECT COUNT(*) FROM ${other.table} WHERE ${demo.on} = ${literal(value)}`
+          expect.soft(await rowsOf(sql, level), where).toEqual([[0]])
+        }
+      }
+    }
+    expect([...kinds].sort()).toEqual(['inner', 'left'])
+  })
+
+  it('show the same rows in the LEFT JOIN animation and in the result below it', async () => {
+    const { level, sql, demo } = demos.find(
+      (d) => d.demo.kind === 'join' && d.demo.join === 'left',
+    )!
+    if (demo.kind !== 'join') throw new Error('not a join')
+    const key = {
+      left: demo.left.columns.indexOf(demo.on),
+      right: demo.right.columns.indexOf(demo.on),
+    }
+    const joined = demo.left.rows.flatMap((l) => {
+      const partners = demo.right.rows.filter((r) => r[key.right] === l[key.left])
+      const orders = partners.length > 0 ? partners.map((r) => r[1 - key.right]!) : [null]
+      return orders.map((order) => [l[key.left], l[1 - key.left], order])
+    })
+    expect(await rowsOf(sql, level)).toEqual(joined)
+  })
+
+  const unions = demos.flatMap(({ demo, ...rest }) =>
+    demo.kind === 'union' ? [{ ...rest, demo }] : [],
+  )
+
+  it('show in the UNION ALL animation exactly what the query below it returns', async () => {
+    const [{ level, sql, demo }] = unions.filter((u) => u.demo.repeats === 'kept') as [
+      (typeof unions)[number],
+    ]
+    const all = [...demo.first.values, ...demo.second.values].map((value) => [value])
+    expect(await rowsOf(sql, level)).toEqual(all)
+  })
+
+  it('animate real rows when they show UNION, with real repeats only', async () => {
+    const [{ level, demo }] = unions.filter((u) => u.demo.repeats === 'removed') as [
+      (typeof unions)[number],
+    ]
+    const { first, second, column } = demo
+    const inTable = async (table: string, value: number | string) =>
+      (await rowsOf(`SELECT 1 FROM ${table} WHERE ${column} = ${literal(value)}`, level)).length
+    for (const value of new Set([...first.values, ...second.values])) {
+      const shown = [first.values.includes(value), second.values.includes(value)]
+      const real = [await inTable(first.table, value), await inTable(second.table, value)]
+      expect.soft(real, String(value)).toEqual(shown.map(Number))
+    }
+  })
+
+  it('introduce every function with how to write it, no later than its first example', () => {
+    const functions = ['COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'ROUND', 'SUBSTR']
+    const known = new Set<string>()
+    const problems: string[] = []
+    for (const { step, where } of examples) {
+      const form = step.syntax?.form ?? ''
+      for (const [name] of (typeof form === 'string' ? form : form.en).matchAll(
+        /\b[A-Z]+(?=\()/g,
+      )) {
+        known.add(name)
+      }
+      const used = codeOnly(step.example?.sql ?? '').matchAll(/\b[A-Z]+(?=\()/g)
+      for (const [name] of used) {
+        if (!known.has(name)) problems.push(`${where}: ${name}() appears without an explanation`)
+      }
+    }
+    expect(problems).toEqual([])
+    expect(functions.filter((name) => !known.has(name))).toEqual([])
+    // Any function the tasks need has been explained too.
+    const needed = allTasks.flatMap(({ task }) =>
+      [
+        ...codeOnly(task.kind === 'predict' ? task.query : task.solution).matchAll(
+          /\b[A-Z]+(?=\()/g,
+        ),
+      ].map(([name]) => name),
+    )
+    expect([...new Set(needed)].filter((name) => !known.has(name))).toEqual([])
+  })
+
+  it('explain every part of the syntax in both languages', () => {
+    const incomplete = examples.filter(
+      ({ step: { syntax } }) =>
+        syntax &&
+        (syntax.parts.length === 0 || syntax.parts.some(({ about }) => !about.en || !about.uk)),
+    )
+    expect(incomplete.map(({ where }) => where)).toEqual([])
+  })
+
+  it('tell the truth about LIKE patterns: how many names each finds, and which conditions match', async () => {
+    const { level, lesson } = allLessons.find(({ lesson: l }) => l.id === 'l2-lesson-like')!
+    const tables = lesson.steps.flatMap((step) =>
+      step.example && step.example.show !== 'live' ? [step.example.show.rows] : [],
+    )
+    expect(tables).toHaveLength(2)
+    for (const { cells } of tables[0]!) {
+      const names = (
+        await rowsOf(`SELECT name FROM products WHERE name LIKE ${cells[0]}`, level)
+      ).flat()
+      expect(String(names.length)).toBe(cells[2])
+      expect(names).toContain(cells[3])
+    }
+    for (const { cells } of tables[1]!) {
+      const found =
+        (await rowsOf(`SELECT name FROM products WHERE ${cells[0]}`, level)).length === 1
+      expect(cells[1]).toEqual({ mark: found ? 'yes' : 'no' })
+    }
+  })
+
+  it('quote numbers that match the data', async () => {
+    const level = LEVELS.at(-1)!
+    const facts: [string, number][] = [
+      ['SELECT COUNT(*) FROM orders WHERE rating IS NULL', 88],
+      ['SELECT COUNT(rating) FROM orders', 152],
+      ["SELECT COUNT(*) FROM customers WHERE source <> 'Google'", 51],
+      ["SELECT COUNT(*) FROM customers WHERE source = 'Google'", 20],
+      ['SELECT COUNT(*) FROM customers WHERE source IS NULL', 9],
+      ["SELECT COUNT(*) FROM orders WHERE status = 'Shipped'", 6],
+      ['SELECT COUNT(*) FROM products WHERE price = 24', 3],
+      ["SELECT COUNT(*) FROM orders WHERE order_date LIKE '2026-05-%'", 65],
+      [
+        "SELECT COUNT(*) FROM orders WHERE order_date LIKE '2026-05-%' AND status <> 'Cancelled'",
+        62,
+      ],
+      ['SELECT COUNT(*) FROM products CROSS JOIN gift_wraps', 90],
+      ['SELECT COUNT(*) FROM orders WHERE customer_id = 1', 6],
+    ]
+    for (const [sql, value] of facts) expect.soft(await rowsOf(sql, level), sql).toEqual([[value]])
   })
 
   it.each(allLessons.map(({ level, lesson }) => [lesson.id, level, lesson] as const))(

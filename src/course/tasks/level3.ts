@@ -425,6 +425,10 @@ export const level3: Task[] = [
       en: 'I want to send a thank-you gift to our 3 most loyal customers. Show the `customer_id` of the 3 customers with the most orders and how many orders each placed, most first.',
       uk: 'Хочу надіслати подарунок на знак подяки трьом найвідданішим клієнтам. Покажіть `customer_id` трьох клієнтів із найбільшою кількістю замовлень і скільки замовлень зробив кожен, від найбільшої кількості.',
     },
+    tip: {
+      en: 'Remember keeping only the top 3 rows with ORDER BY and LIMIT, from Level 1?',
+      uk: 'Пам’ятаєте з рівня 1, як залишити лише 3 перші рядки за допомогою ORDER BY і LIMIT?',
+    },
     reply: {
       en: 'Customers 21, 9 and 22: 11, 10 and 9 orders. I’ll look them up and send the gifts.',
       uk: 'Клієнти 21, 9 і 22: 11, 10 і 9 замовлень. Знайду їх і надішлю подарунки.',

@@ -15,6 +15,7 @@ import { markLessonRead } from '../../progress/progress'
 import { LessonExample } from './LessonExample'
 import styles from './LessonPage.module.css'
 import { QuickCheck } from './QuickCheck'
+import { SyntaxCard } from './SyntaxCard'
 
 /** /levels/:level/lessons/:number?step=2 */
 export function LessonPage() {
@@ -122,18 +123,28 @@ function LessonScreen({ location }: { location: LessonLocation }) {
 
       <main id="main" className={styles.main} tabIndex={-1}>
         <h1 ref={heading} className={styles.title} tabIndex={-1}>
-          {pick(step.title, language)}
+          {keepTogether(pick(step.title, language))}
         </h1>
 
         <div className={styles.explain}>
           <span className={styles.avatar} aria-hidden="true">
             {olena.initials}
           </span>
-          <p className={styles.bubble}>
-            <span className="visually-hidden">{pick(olena.name, language)}: </span>
-            <RichText text={pick(step.text, language)} />
-          </p>
+          <div className={styles.bubble}>
+            {pick(step.text, language)
+              .split('\n\n')
+              .map((paragraph, i) => (
+                <p key={i}>
+                  {i === 0 && (
+                    <span className="visually-hidden">{pick(olena.name, language)}: </span>
+                  )}
+                  <RichText text={paragraph} />
+                </p>
+              ))}
+          </div>
         </div>
+
+        {step.syntax && <SyntaxCard syntax={step.syntax} />}
 
         {step.example && <LessonExample example={step.example} tables={tables} />}
 
@@ -168,6 +179,13 @@ function LessonScreen({ location }: { location: LessonLocation }) {
     </div>
   )
 }
+
+/** Keeps two-word SQL like LEFT JOIN on one line when a title wraps. */
+const keepTogether = (title: string) =>
+  title.replace(
+    /\b(?:(?:LEFT|RIGHT|FULL|CROSS|INNER) JOIN|(?:GROUP|ORDER) BY|UNION ALL|JOIN … ON|IS NULL)\b/g,
+    (words) => words.replaceAll(' ', '\u00a0'),
+  )
 
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return (

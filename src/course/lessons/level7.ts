@@ -8,7 +8,10 @@ export const level7Lessons: Lesson[] = [
     beforeTask: 1,
     steps: [
       {
-        title: { en: 'Market sales', uk: 'Продажі на ринку' },
+        title: {
+          en: 'Our second channel: the market stall gets its own table',
+          uk: 'Наш другий канал продажів: ятка на ринку має власну таблицю',
+        },
         text: {
           en: 'The Saturday market stall finally has its own table, `market_sales`: one row per product sold, with the date, the product, the quantity and the price paid. It looks a lot like `order_items`, but stall sales have no order and no customer: people pay at the stall and walk away with their plant.',
           uk: 'Суботня ятка на ринку нарешті має власну таблицю `market_sales`: по рядку на кожен проданий товар, з датою, товаром, кількістю й сплаченою ціною. Вона дуже схожа на `order_items`, але в продажів на ятці немає замовлення і клієнта: люди платять на місці й ідуть зі своєю рослиною.',
@@ -48,8 +51,8 @@ export const level7Lessons: Lesson[] = [
       {
         title: { en: 'The newsletter list', uk: 'Список розсилки' },
         text: {
-          en: '`newsletter_subscribers` is just a list of emails and the day each person subscribed. Some subscribers are customers; others have never bought anything. The only thing this table shares with `customers` is the email.',
-          uk: '`newsletter_subscribers` — це просто список email-адрес і день, коли кожна людина підписалася. Деякі підписники є клієнтами, інші ще нічого не купували. Єдине, що спільне в цієї таблиці з `customers`, — email.',
+          en: '`newsletter_subscribers` is just a list of emails and the day each person subscribed. Some subscribers are customers; others have never bought anything. It has no `customer_id`, so the only thing it shares with `customers` is the email, and that’s what we’ll use to compare the two lists.',
+          uk: '`newsletter_subscribers` — це просто список email-адрес і день, коли кожна людина підписалася. Деякі підписники є клієнтами, інші ще нічого не купували. Колонки `customer_id` тут немає, тож єдине спільне з `customers` — email, і саме за ним ми порівнюватимемо ці два списки.',
         },
         example: { sql: 'SELECT *\nFROM newsletter_subscribers;', show: 'live', rows: 4 },
         check: {
@@ -94,14 +97,68 @@ export const level7Lessons: Lesson[] = [
     beforeTask: 3,
     steps: [
       {
-        title: { en: 'UNION ALL stacks rows', uk: 'UNION ALL складає рядки' },
+        title: {
+          en: 'Two results in one list: UNION ALL stacks rows',
+          uk: 'Два результати в одному списку: UNION ALL складає рядки',
+        },
         text: {
-          en: 'A JOIN puts tables side by side. **UNION ALL** stacks two results on top of each other: every row of the first query, then every row of the second. Here are the products sold at the stall on 3 January, followed by the products in online order 1001.',
-          uk: 'JOIN ставить таблиці поруч. **UNION ALL** складає два результати один на одного: усі рядки першого запиту, а потім усі рядки другого. Ось товари, продані на ятці 3 січня, а за ними — товари з онлайн-замовлення 1001.',
+          en: 'A JOIN puts tables **side by side**. **UNION ALL** puts two results **one on top of the other**: first every row of the first query, then every row of the second. Use it when two tables hold the same kind of thing, like sales online and sales at the stall.',
+          uk: 'JOIN ставить таблиці **поруч**. **UNION ALL** складає два результати **один на одного**: спершу всі рядки першого запиту, а потім усі рядки другого. Він потрібен, коли дві таблиці зберігають щось однакове, як-от продажі онлайн і продажі на ятці.',
+        },
+        syntax: {
+          form: {
+            en: 'SELECT column FROM table_a\nUNION ALL\nSELECT column FROM table_b;',
+            uk: 'SELECT колонка FROM таблиця_а\nUNION ALL\nSELECT колонка FROM таблиця_б;',
+          },
+          parts: [
+            {
+              name: 'SELECT … FROM …',
+              about: {
+                en: 'Two complete queries, with the same number of columns.',
+                uk: 'Два повноцінні запити з однаковою кількістю колонок.',
+              },
+            },
+            {
+              name: 'UNION',
+              about: {
+                en: 'Goes between the queries. The semicolon comes only at the very end.',
+                uk: 'Стоїть між запитами. Крапка з комою — лише в самому кінці.',
+              },
+            },
+            {
+              name: 'ALL',
+              about: {
+                en: 'Keeps every row, repeats included. The next step shows what happens without it.',
+                uk: 'Залишає всі рядки разом із повторами. Що буде без нього, покаже наступний крок.',
+              },
+              optional: true,
+            },
+          ],
         },
         example: {
+          lead: {
+            en: 'The products sold at the stall on 3 January, followed by the products in online order 1001. Press **Play** to see them come together:',
+            uk: 'Товари, продані на ятці 3 січня, а за ними — товари з онлайн-замовлення 1001. Натисніть **Відтворити**, щоб побачити, як вони складаються:',
+          },
           sql: "SELECT product_id FROM market_sales\nWHERE sale_date = '2026-01-03'\nUNION ALL\nSELECT product_id FROM order_items\nWHERE order_id = 1001;",
           show: 'live',
+          demo: {
+            kind: 'union',
+            repeats: 'kept',
+            column: 'product_id',
+            first: { table: 'market_sales', values: [18, 29] },
+            second: { table: 'order_items', values: [1, 16] },
+            captions: [
+              {
+                en: 'Two queries, two results: the products sold at the stall, and the products in the online order.',
+                uk: 'Два запити — два результати: товари, продані на ятці, і товари з онлайн-замовлення.',
+              },
+              {
+                en: 'UNION ALL puts the second result under the first. It’s one list with one column now, and all 4 rows are there.',
+                uk: 'UNION ALL ставить другий результат під першим. Тепер це один список з однією колонкою, і всі 4 рядки на місці.',
+              },
+            ],
+          },
         },
         check: {
           question: {
@@ -123,12 +180,43 @@ export const level7Lessons: Lesson[] = [
       {
         title: { en: 'UNION removes repeats', uk: 'UNION прибирає повтори' },
         text: {
-          en: '**UNION**, without ALL, stacks the results and then removes repeated rows, like DISTINCT. 25 people are both customers and subscribers: UNION ALL would list their emails twice, UNION lists each email once.',
-          uk: '**UNION** без ALL складає результати, а потім прибирає повторювані рядки, як DISTINCT. 25 людей є і клієнтами, і підписниками: UNION ALL показав би їхні адреси двічі, а UNION показує кожну адресу один раз.',
+          en: 'Without ALL, **UNION** stacks the results and then removes repeated rows, like DISTINCT does. 25 people are both customers and subscribers: UNION ALL would list their emails twice, but UNION lists each one once.\n\nSo use UNION for “who are they?” and UNION ALL when every row counts, as with sales: two identical sales are still two sales.',
+          uk: 'Без ALL **UNION** складає результати, а потім прибирає повторювані рядки, як це робить DISTINCT. 25 людей є і клієнтами, і підписниками: UNION ALL показав би їхні адреси двічі, а UNION показує кожну один раз.\n\nТож UNION підходить для питання «хто це?», а UNION ALL — коли важливий кожен рядок, як у продажах: два однакові продажі — це все одно два продажі.',
         },
         example: {
+          lead: {
+            en: 'Press **Play** to see what happens to the repeats in two short lists. The result for all the emails is below.',
+            uk: 'Натисніть **Відтворити**, щоб побачити, що стається з повторами у двох коротких списках. Нижче — результат для всіх адрес.',
+          },
           sql: 'SELECT email FROM customers\nUNION\nSELECT email FROM newsletter_subscribers;',
           show: 'live',
+          demo: {
+            kind: 'union',
+            repeats: 'removed',
+            column: 'email',
+            first: {
+              table: 'customers',
+              values: ['osmith@gmail.com', 'hbell@gmail.com', 'theo_t@gmail.com'],
+            },
+            second: {
+              table: 'newsletter_subscribers',
+              values: ['hbell@gmail.com', 'theo_t@gmail.com', 'aclark@gmail.com'],
+            },
+            captions: [
+              {
+                en: 'Three customers and three subscribers. Two of the emails are on both lists.',
+                uk: 'Три клієнти й три підписники. Дві адреси є в обох списках.',
+              },
+              {
+                en: 'First, the second result goes under the first, just as with UNION ALL. The two repeats are marked.',
+                uk: 'Спершу другий результат стає під першим, як і з UNION ALL. Два повтори позначено.',
+              },
+              {
+                en: 'Then UNION removes the repeats, so each email is listed once: 4 rows, not 6.',
+                uk: 'Потім UNION прибирає повтори, тож кожна адреса є в списку один раз: 4 рядки, а не 6.',
+              },
+            ],
+          },
           diagram: { join: 'union', left: 'customers', right: 'newsletter_subscribers' },
         },
         check: {
@@ -154,10 +242,14 @@ export const level7Lessons: Lesson[] = [
           uk: 'Ті самі колонки, назви — з першого',
         },
         text: {
-          en: 'Both queries must return the same number of columns, in a matching order, and the column names come from the first query. A text value in quotes makes a handy label for where each row came from.',
-          uk: 'Обидва запити мають повертати однакову кількість колонок у відповідному порядку, а назви колонок беруться з першого запиту. Текст у лапках стає зручною міткою того, звідки рядок.',
+          en: "The two results must fit together like bricks. Both queries need the same number of columns, in the same order, with the same meaning. The column names come from the first query, so AS is needed only there.\n\nA text in quotes, like `'Online'`, fills a column with the same word in every row: a handy label that says where each row came from.",
+          uk: "Два результати мають підходити один до одного, як цеглини. Обидва запити повинні мати однакову кількість колонок, у тому самому порядку й з тим самим змістом. Назви колонок беруться з першого запиту, тож AS потрібен лише там.\n\nТекст у лапках, як-от `'Online'`, заповнює колонку тим самим словом у кожному рядку: це зручна мітка, звідки цей рядок.",
         },
         example: {
+          lead: {
+            en: 'How many lines did each channel sell?',
+            uk: 'Скільки рядків продажів у кожного каналу?',
+          },
           sql: "SELECT 'Online' AS channel, COUNT(*) AS lines\nFROM order_items\nUNION ALL\nSELECT 'Market', COUNT(*)\nFROM market_sales;",
           show: 'live',
         },
@@ -196,12 +288,19 @@ export const level7Lessons: Lesson[] = [
     beforeTask: 7,
     steps: [
       {
-        title: { en: 'INTERSECT: found in both', uk: 'INTERSECT: є в обох' },
+        title: {
+          en: 'Comparing two lists: INTERSECT keeps what’s in both',
+          uk: 'Порівнюємо два списки: INTERSECT залишає те, що є в обох',
+        },
         text: {
-          en: '**INTERSECT** keeps only the rows that appear in both results. Here: the products sold both at the stall and online.',
-          uk: '**INTERSECT** залишає лише рядки, які є в обох результатах. Тут — товари, які продавали і на ятці, і онлайн.',
+          en: 'UNION adds lists together. Its two relatives compare them. **INTERSECT** keeps only the rows that appear in **both** results, each one once. It’s written the same way: one query, the word INTERSECT, and another query with the same columns.',
+          uk: 'UNION додає списки один до одного. Два його родичі їх порівнюють. **INTERSECT** залишає лише рядки, які є в **обох** результатах, кожен по одному разу. Пишеться він так само: один запит, слово INTERSECT і другий запит із такими самими колонками.',
         },
         example: {
+          lead: {
+            en: 'The products sold both at the stall and online:',
+            uk: 'Товари, які продавали і на ятці, і онлайн:',
+          },
           sql: 'SELECT product_id FROM market_sales\nINTERSECT\nSELECT product_id FROM order_items;',
           show: 'live',
           diagram: { join: 'intersect', left: 'market_sales', right: 'order_items' },
@@ -245,10 +344,14 @@ export const level7Lessons: Lesson[] = [
           uk: 'EXCEPT: у першому, але не в другому',
         },
         text: {
-          en: '**EXCEPT** keeps the rows of the first result that are not in the second. Here: the plants that were never sold at the stall. Order matters: `A EXCEPT B` and `B EXCEPT A` are different lists.',
-          uk: '**EXCEPT** залишає рядки першого результату, яких немає в другому. Тут — рослини, які жодного разу не продавали на ятці. Порядок важливий: `A EXCEPT B` і `B EXCEPT A` — різні списки.',
+          en: '**EXCEPT** keeps the rows of the first result that are **not** in the second. Read it as “all of these, but not those”. Here the order matters: `A EXCEPT B` and `B EXCEPT A` are different lists, so start with the list you want to keep.',
+          uk: '**EXCEPT** залишає рядки першого результату, яких **немає** в другому. Читайте його як «усі ці, крім тих». Тут порядок важливий: `A EXCEPT B` і `B EXCEPT A` — різні списки, тож починайте зі списку, який хочете залишити.',
         },
         example: {
+          lead: {
+            en: 'All our plants, except the ones that were sold at the stall:',
+            uk: 'Усі наші рослини, крім тих, які продавали на ятці:',
+          },
           sql: "SELECT product_id FROM products\nWHERE category = 'Plants'\nEXCEPT\nSELECT product_id FROM market_sales;",
           show: 'live',
           diagram: { join: 'except', left: 'products', right: 'market_sales' },
@@ -288,12 +391,19 @@ export const level7Lessons: Lesson[] = [
     beforeTask: 12,
     steps: [
       {
-        title: { en: 'Each part is a full query', uk: 'Кожна частина — повноцінний запит' },
+        title: {
+          en: 'Bigger questions with UNION: each part is a full query',
+          uk: 'Більші питання з UNION: кожна частина — повноцінний запит',
+        },
         text: {
-          en: 'Each query in a UNION can have its own JOIN, WHERE and GROUP BY. Here is revenue per month for both channels, online without cancelled orders. ORDER BY sorts the whole combined result, so it comes once, at the very end.',
-          uk: 'Кожен запит в UNION може мати власні JOIN, WHERE і GROUP BY. Ось виторг за місяцями для обох каналів, онлайн — без скасованих замовлень. ORDER BY сортує весь поєднаний результат, тож стоїть один раз, у самому кінці.',
+          en: 'Each query in a UNION is a complete query of its own, with its own JOIN, WHERE and GROUP BY. Write and test each part separately, and only then put UNION ALL between them.\n\nORDER BY is the exception: it sorts the whole combined result, so it comes just once, at the very end.',
+          uk: 'Кожен запит в UNION — повноцінний, із власними JOIN, WHERE і GROUP BY. Напишіть і перевірте кожну частину окремо, а вже потім поставте між ними UNION ALL.\n\nВиняток — ORDER BY: він сортує весь поєднаний результат, тож стоїть лише один раз, у самому кінці.',
         },
         example: {
+          lead: {
+            en: 'Revenue per month for both channels. The online part leaves out cancelled orders:',
+            uk: 'Виторг за місяцями для обох каналів. Онлайн-частина не враховує скасованих замовлень:',
+          },
           sql: "SELECT 'Market' AS channel, SUBSTR(sale_date, 1, 7) AS month,\n       SUM(quantity * unit_price) AS revenue\nFROM market_sales\nGROUP BY month\nUNION ALL\nSELECT 'Online', SUBSTR(o.order_date, 1, 7),\n       ROUND(SUM(oi.quantity * oi.unit_price), 2)\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status <> 'Cancelled'\nGROUP BY SUBSTR(o.order_date, 1, 7)\nORDER BY month, channel;",
           show: 'live',
         },
@@ -328,10 +438,14 @@ export const level7Lessons: Lesson[] = [
       {
         title: { en: 'JOIN or UNION?', uk: 'JOIN чи UNION?' },
         text: {
-          en: 'Both combine data, in different directions. A JOIN makes rows wider by adding columns from another table. A UNION makes the result longer by adding rows of the same shape.',
-          uk: 'Обидва поєднують дані, але в різних напрямках. JOIN робить рядки ширшими, додаючи колонки з іншої таблиці. UNION робить результат довшим, додаючи рядки такої самої форми.',
+          en: 'Both combine data, but in different directions. A JOIN makes rows **wider**: it adds columns from another table, like a customer’s name next to an order. A UNION makes the result **longer**: it adds more rows of the same kind, like stall sales under online sales.',
+          uk: 'Обидва поєднують дані, але в різних напрямках. JOIN робить рядки **ширшими**: додає колонки з іншої таблиці, наприклад ім’я клієнта поруч із замовленням. UNION робить результат **довшим**: додає ще рядки того самого виду, наприклад продажі на ятці під онлайн-продажами.',
         },
         example: {
+          lead: {
+            en: 'A UNION example, and how it differs from a JOIN:',
+            uk: 'Приклад UNION і чим він відрізняється від JOIN:',
+          },
           sql: "SELECT 'Online' AS channel, COUNT(*) AS lines FROM order_items\nUNION ALL\nSELECT 'Market', COUNT(*) FROM market_sales;",
           show: {
             columns: [{ label: '' }, { label: 'JOIN', code: true }, { label: 'UNION', code: true }],

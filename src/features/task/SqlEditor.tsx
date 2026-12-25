@@ -7,7 +7,7 @@ import {
   type CompletionSource,
 } from '@codemirror/autocomplete'
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
-import { schemaCompletionSource, SQLite } from '@codemirror/lang-sql'
+import { SQLite } from '@codemirror/lang-sql'
 import {
   bracketMatching,
   HighlightStyle,
@@ -18,6 +18,7 @@ import { Compartment, EditorState, Prec } from '@codemirror/state'
 import { drawSelection, EditorView, keymap, placeholder } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
+import { suggest, type Schema } from './schemaSuggestions'
 import styles from './SqlEditor.module.css'
 
 export interface SqlEditorHandle {
@@ -30,7 +31,7 @@ export interface SqlEditorHandle {
 export interface SqlEditorProps {
   initialValue: string
   /** Tables and their columns, for autocomplete. */
-  schema: Record<string, readonly string[]>
+  schema: Schema
   label: string
   /** Id of the text that explains the editor's keys to screen readers. */
   describedBy?: string
@@ -68,35 +69,24 @@ const theme = EditorView.theme({
     overflow: 'hidden',
   },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--font-mono)', fontSize: '14px' },
+  '.cm-completionDetail': {
+    marginLeft: '14px',
+    fontStyle: 'normal',
+    fontSize: '12px',
+    opacity: '0.7',
+  },
   '.cm-tooltip-autocomplete ul li[aria-selected]': {
     backgroundColor: 'var(--color-fern)',
     color: '#ffffff',
   },
 })
 
-/**
- * Table and column names only. After FROM or JOIN, tables come first; elsewhere, columns do.
- * With a single table, its columns are suggested even before FROM is written.
- */
-function schemaCompletions(schema: Record<string, readonly string[]>): CompletionSource {
-  const tables = Object.keys(schema)
-  const source = schemaCompletionSource({
-    dialect: SQLite,
-    schema: { ...schema },
-    defaultTable: tables.length === 1 ? tables[0] : undefined,
-  })
-  return async (context) => {
-    const result = await source(context)
-    if (!result) return result
-    const before = context.state.sliceDoc(Math.max(0, context.pos - 100), context.pos)
-    const wantsTable = /\b(FROM|JOIN)\s+\w*$/i.test(before)
-    return {
-      ...result,
-      options: result.options.map((option) => ({
-        ...option,
-        boost: (option.type === 'type') === wantsTable ? 1 : -1,
-      })),
-    }
+/** This level's tables and columns, in the order `suggest` puts them. */
+function schemaCompletions(schema: Schema): CompletionSource {
+  return (context) => {
+    const found = suggest(context.state.doc.toString(), context.pos, schema, context.explicit)
+    if (!found) return null
+    return { from: found.from, options: found.options, filter: false }
   }
 }
 

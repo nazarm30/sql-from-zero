@@ -1,4 +1,4 @@
-import { API_PATHS, type Summary } from '../../analytics/schema'
+import { API_PATHS, FINAL_LEVEL, type Summary } from '../../analytics/schema'
 import { ANALYTICS } from '../../config'
 import { LEVELS } from '../../course/levels'
 import { kindOf } from '../../course/types'
@@ -112,13 +112,13 @@ export function lessonRows(summary: Summary): LessonRow[] {
   )
 }
 
-/** Learners who started, then first solves, each level finished, and the whole course. */
+/** Learners who started, then first solves and each level finished; the last one is the course. */
 export function funnelRows(summary: Summary): { label: string; value: number }[] {
   const levels = new Map(summary.levels.map((l) => [l.level, l.completions]))
   return [
     { label: 'Started', value: summary.totals.learners },
     { label: 'Solved a first task', value: summary.totals.firstSolves },
-    ...LEVELS.filter((level) => level.tasks.length > 0).map((level) => ({
+    ...LEVELS.filter((level) => level.id !== FINAL_LEVEL).map((level) => ({
       label: `Finished Level ${level.id}`,
       value: levels.get(level.id) ?? 0,
     })),

@@ -1,6 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { LEVELS, previousTask } from '../../course/levels'
+import type { Task } from '../../course/types'
 import { getProgress } from '../../progress/progress'
 import { lessonAt, taskAt, taskIds } from '../../test/course'
 import { renderAt, solve } from '../../test/render'
@@ -83,9 +85,9 @@ describe('Challenge tasks', () => {
   it('have no hints, and offer the solution only after three tries', async () => {
     const { write, check } = await editorAt(challenge.path)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ChallengeOur best earners')
-    expect(
-      screen.getByText('No hints this time. The solution opens after 3 tries.'),
-    ).toBeInTheDocument()
+    // The page doesn't announce when the solution opens; it just does.
+    expect(screen.getByText('No hints this time.')).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/tries/)
     expect(screen.queryByRole('button', { name: /Hint/ })).not.toBeInTheDocument()
 
     await write('SELECT name FROM products')
@@ -96,6 +98,63 @@ describe('Challenge tasks', () => {
     }
     await check()
     expect(await screen.findByRole('button', { name: 'Show solution' })).toBeInTheDocument()
+  })
+})
+
+describe('reminders in a message', () => {
+  it('stand in the message itself, so a Challenge that has one doesn’t say “No hints”', async () => {
+    const { user } = renderAt(taskAt('l8-orders-per-customer').path)
+    const message = await screen.findByRole('region', { name: 'Message from Maya Chen' })
+    expect(message).toHaveTextContent('Leave out cancelled orders.')
+    expect(message).toHaveTextContent('Hint: When you divide, multiply by 1.0 first.')
+    expect(screen.queryByText('No hints this time.')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'УКР' }))
+    expect(screen.getByText('Підказка:')).toBeInTheDocument()
+  })
+
+  it('are there for every Level 8 task that needs cancelled orders left out or divides', () => {
+    const tasks = taskIds(8).map((id) => taskAt(id).task)
+    const words = (task: Task) => `${task.message.en} ${task.tip?.en ?? ''}`
+    const uses = (sql: string) =>
+      tasks.filter((task) => task.kind === 'challenge' && task.solution.includes(sql))
+    expect(uses('Cancelled').filter((task) => !/cancelled/i.test(words(task)))).toEqual([])
+    expect(uses(' / ').filter((task) => !/multiply by 1\.0/.test(words(task)))).toEqual([])
+    expect(uses(' / ')).toHaveLength(4)
+  })
+})
+
+describe('Maya’s decision', () => {
+  it('needs no query: the numbers are in the message', async () => {
+    const { user } = renderAt(taskAt('l8-the-decision').path)
+    expect(
+      await screen.findByText('No editor this time: weigh the numbers and choose an answer.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('figure', { name: 'The query' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'A second market stall' }))
+    expect(screen.queryByRole('region', { name: 'What it really returns' })).not.toBeInTheDocument()
+  })
+})
+
+describe('going back to the previous task', () => {
+  it('works within a level and from a level’s first task to the level before', async () => {
+    const { user, router } = renderAt(taskAt('l1-stock').path)
+    await user.click(await screen.findByRole('link', { name: 'Previous task' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/levels/1/tasks/1'))
+    await user.click(await screen.findByRole('link', { name: 'Previous task' }))
+    const last = taskAt(taskIds(0).at(-1)!)
+    await waitFor(() => expect(router.state.location.pathname).toBe(last.path))
+  })
+
+  it('is on every task but the very first', async () => {
+    const all = LEVELS.flatMap((level) =>
+      level.tasks.map((task, i) => ({ level, task, number: i + 1 })),
+    )
+    expect(all.filter((location) => !previousTask(location)).map((l) => l.task.id)).toEqual([
+      taskIds(0)[0],
+    ])
+    renderAt(taskAt(taskIds(0)[0]!).path)
+    expect(await screen.findByRole('link', { name: 'Skip task' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Previous task' })).not.toBeInTheDocument()
   })
 })
 

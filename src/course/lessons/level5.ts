@@ -11,12 +11,64 @@ export const level5Lessons: Lesson[] = [
     beforeTask: 1,
     steps: [
       {
-        title: { en: 'CASE gives each row a label', uk: 'CASE дає кожному рядку мітку' },
+        title: {
+          en: 'Turning values into words: CASE gives each row a label',
+          uk: 'Перетворюємо значення на слова: CASE дає кожному рядку мітку',
+        },
         text: {
-          en: 'Leo wants plain words instead of numbers. **CASE** checks a condition for each row: WHEN it’s true, THEN it returns one value, ELSE another. END closes it, and AS names the new column.',
-          uk: 'Лео хоче замість чисел прості слова. **CASE** перевіряє умову для кожного рядка: WHEN вона справджується, THEN повертає одне значення, ELSE — інше. END закриває вираз, а AS дає назву новій колонці.',
+          en: 'A customer looking at our website doesn’t want to see “stock: 0”. They want to read “Sold out”. **CASE** makes a new column with values you choose. For each row it checks a condition: WHEN it’s true, THEN the row gets one value, ELSE it gets another.',
+          uk: 'Покупець на нашому сайті не хоче бачити «stock: 0». Йому потрібні слова «Sold out», тобто «розпродано». **CASE** створює нову колонку зі значеннями, які вибираєте ви. Для кожного рядка він перевіряє умову: якщо вона справджується (WHEN), рядок отримує (THEN) одне значення, інакше (ELSE) — інше.',
+        },
+        syntax: {
+          form: {
+            en: 'CASE WHEN condition THEN value\n     ELSE other_value\nEND AS new_name',
+            uk: 'CASE WHEN умова THEN значення\n     ELSE інше_значення\nEND AS нова_назва',
+          },
+          parts: [
+            {
+              name: { en: 'WHEN condition', uk: 'WHEN умова' },
+              about: {
+                en: 'A check, written just as in WHERE. You can have several WHENs.',
+                uk: 'Перевірка, записана так само, як у WHERE. WHEN може бути кілька.',
+              },
+            },
+            {
+              name: { en: 'THEN value', uk: 'THEN значення' },
+              about: {
+                en: 'What the row gets when the check is true. Text goes in single quotes.',
+                uk: 'Що отримує рядок, якщо умова справджується. Текст — в одинарних лапках.',
+              },
+            },
+            {
+              name: { en: 'ELSE other_value', uk: 'ELSE інше_значення' },
+              about: {
+                en: 'What all the other rows get. Without it, they get NULL.',
+                uk: 'Що отримують усі інші рядки. Без нього вони отримають NULL.',
+              },
+              optional: true,
+            },
+            {
+              name: 'END',
+              about: {
+                en: 'Closes the CASE. It’s easy to forget!',
+                uk: 'Закриває CASE. Про нього легко забути!',
+              },
+            },
+            {
+              name: { en: 'AS new_name', uk: 'AS нова_назва' },
+              about: {
+                en: 'A clear name for the new column.',
+                uk: 'Зрозуміла назва нової колонки.',
+              },
+              optional: true,
+            },
+          ],
         },
         example: {
+          lead: {
+            en: 'Zero in stock becomes “Sold out”, and everything else “In stock”:',
+            uk: 'Нуль на складі стає «Sold out», а все інше — «In stock»:',
+          },
           sql: "SELECT name, stock,\n  CASE WHEN stock = 0 THEN 'Sold out'\n       ELSE 'In stock'\n  END AS availability\nFROM products;",
           show: 'live',
           rows: 8,
@@ -57,10 +109,14 @@ export const level5Lessons: Lesson[] = [
       {
         title: { en: 'The first true WHEN wins', uk: 'Перемагає перший WHEN, що справджується' },
         text: {
-          en: 'Add as many WHENs as you need. SQL checks them from top to bottom and stops at the first one that’s true, so the order matters: put the narrowest condition first. Here a $6 product is Budget, and SQL never looks at the second WHEN.',
-          uk: 'Додавайте стільки WHEN, скільки потрібно. SQL перевіряє їх згори донизу й зупиняється на першому, що справджується, тож порядок важливий: найвужчу умову ставте першою. Тут товар за $6 — Budget, і до другого WHEN SQL навіть не доходить.',
+          en: 'You can have as many WHENs as you need. SQL checks them from top to bottom and stops at the **first** one that’s true, so a $6 product is Budget, and SQL never looks at the second WHEN. That’s why the order matters: put the narrowest condition first.\n\nELSE takes whatever is left. Every product that got into neither Budget nor Mid, so everything over $30, gets the ELSE label: Premium.',
+          uk: 'WHEN може бути скільки завгодно. SQL перевіряє їх згори донизу й зупиняється на **першому**, що справджується, тож товар за $6 — це Budget, і до другого WHEN SQL навіть не доходить. Тому порядок важливий: найвужчу умову ставте першою.\n\nELSE забирає все, що залишилося. Кожен товар, який не потрапив ні до Budget, ні до Mid, тобто все дорожче за $30, отримує мітку з ELSE: Premium.',
         },
         example: {
+          lead: {
+            en: 'Three products, and how each one gets its `price_band`:',
+            uk: 'Три товари і те, як кожен отримує свій `price_band`:',
+          },
           sql: "SELECT name, price,\n  CASE WHEN price < 15 THEN 'Budget'\n       WHEN price <= 30 THEN 'Mid'\n       ELSE 'Premium'\n  END AS price_band\nFROM products;",
           show: {
             columns: [
@@ -108,10 +164,14 @@ export const level5Lessons: Lesson[] = [
       {
         title: { en: 'ELSE, and life without it', uk: 'ELSE і що буде без нього' },
         text: {
-          en: 'ELSE catches every row that no WHEN matched. Leave it out, and those rows get NULL. Checking for an empty value works as in WHERE, with `IS NULL`: here pots and tools become “Not a plant”, while plants that don’t need bright light get NULL.',
-          uk: 'ELSE ловить кожен рядок, якому не підійшов жоден WHEN. Якщо його не написати, такі рядки отримають NULL. Перевірка на порожнє значення працює, як у WHERE, через `IS NULL`: тут горщики й інструменти стають «Not a plant», а рослини, яким не потрібне яскраве світло, отримують NULL.',
+          en: 'ELSE catches every row that no WHEN matched. Leave it out, and those rows get NULL, which is easy to miss. You can check for a missing value in a WHEN too, with `IS NULL`, just as in WHERE.',
+          uk: 'ELSE ловить кожен рядок, якому не підійшов жоден WHEN. Якщо його не написати, такі рядки отримають NULL, а це легко не помітити. У WHEN теж можна перевірити, чи бракує значення, через `IS NULL`, так само як у WHERE.',
         },
         example: {
+          lead: {
+            en: 'There’s no ELSE here. Pots and tools have no `light` at all, so they become “Not a plant”. Plants that don’t need bright light match neither WHEN, so they get NULL:',
+            uk: 'Тут немає ELSE. У горщиків та інструментів `light` не вказано взагалі, тож вони стають «Not a plant». Рослинам, яким не потрібне яскраве світло, не підходить жоден WHEN, тож вони отримують NULL:',
+          },
           sql: "SELECT name, light,\n  CASE WHEN light = 'Bright' THEN 'Sunny window'\n       WHEN light IS NULL THEN 'Not a plant'\n  END AS spot\nFROM products\nWHERE product_id IN (1, 2, 4, 16, 25);",
           show: 'live',
         },
@@ -157,12 +217,19 @@ export const level5Lessons: Lesson[] = [
     beforeTask: 6,
     steps: [
       {
-        title: { en: 'GROUP BY the CASE', uk: 'GROUP BY за CASE' },
+        title: {
+          en: 'Counting your own categories: GROUP BY a CASE column',
+          uk: 'Рахуємо за власними категоріями: GROUP BY за колонкою CASE',
+        },
         text: {
-          en: 'A CASE column can be grouped like any other. Give it a name with AS and use that name in GROUP BY: you get one row per label.',
-          uk: 'Колонку з CASE можна групувати, як будь-яку іншу. Дайте їй назву через AS і використайте цю назву в GROUP BY: отримаєте по рядку на кожну мітку.',
+          en: 'In Level 3 you grouped by columns that were already in the table. A column you made with CASE can be grouped in the same way. Give it a name with AS and use that name in GROUP BY: you get one row per label, with a count for each.',
+          uk: 'На рівні 3 ви групували за колонками, які вже були в таблиці. Колонку, створену через CASE, можна групувати так само. Дайте їй назву через AS і використайте цю назву в GROUP BY: отримаєте по рядку на кожну мітку й кількість для кожної.',
         },
         example: {
+          lead: {
+            en: 'How many products are sold out, running low and in stock?',
+            uk: 'Скільки товарів розпродано, скільки закінчується, а скільки є в наявності?',
+          },
           sql: "SELECT\n  CASE WHEN stock = 0 THEN 'Sold out'\n       WHEN stock < 10 THEN 'Running low'\n       ELSE 'In stock'\n  END AS availability,\n  COUNT(*) AS products\nFROM products\nGROUP BY availability;",
           show: 'live',
         },
@@ -203,10 +270,14 @@ export const level5Lessons: Lesson[] = [
           uk: 'THEN і ELSE можуть повертати колонку',
         },
         text: {
-          en: 'THEN and ELSE don’t have to be fixed text: they can return a column’s value. Here customers with no source become Unknown, and everyone else keeps their own source.',
-          uk: 'THEN і ELSE не обов’язково мають бути сталим текстом: вони можуть повертати значення колонки. Тут клієнти без джерела стають Unknown, а решта зберігає власне джерело.',
+          en: 'So far, THEN and ELSE gave back a fixed text. They can also give back **a column’s own value**. That’s handy when you want to change only some of the values and leave the rest as they are. Write the column’s name without quotes: in quotes, it would be just a word.',
+          uk: 'Досі THEN і ELSE повертали сталий текст. Вони можуть повертати й **значення самої колонки**. Це зручно, коли треба змінити лише деякі значення, а решту залишити як є. Назву колонки пишіть без лапок: у лапках це було б просто слово.',
         },
         example: {
+          lead: {
+            en: 'Customers with no source become Unknown, and everyone else keeps their own:',
+            uk: 'Клієнти без джерела стають Unknown, а решта зберігає власне:',
+          },
           sql: "SELECT\n  CASE WHEN source IS NULL THEN 'Unknown'\n       ELSE source\n  END AS how_found,\n  COUNT(*) AS customers\nFROM customers\nGROUP BY how_found;",
           show: 'live',
         },
@@ -253,14 +324,37 @@ export const level5Lessons: Lesson[] = [
     steps: [
       {
         title: {
-          en: 'SUM(CASE …) counts matching rows',
-          uk: 'SUM(CASE …) рахує рядки, що підходять',
+          en: 'Several counts side by side: SUM(CASE …) counts matching rows',
+          uk: 'Кілька підрахунків поруч: SUM(CASE …) рахує рядки, що підходять',
         },
         text: {
-          en: 'Turn a condition into 1 or 0 with CASE, then add those up with SUM, and you get how many rows match. Because each one is an aggregate, you can put several side by side in one query.',
-          uk: 'Перетворіть умову на 1 або 0 за допомогою CASE, а потім додайте їх через SUM — і отримаєте, скільки рядків підходить. Оскільки кожен такий вираз — агрегатна функція, кілька можна поставити поруч в одному запиті.',
+          en: 'How many orders were returned, and how many cancelled? With WHERE you’d need two queries, because each one keeps only one kind of row. Here’s a trick that does it in one. CASE gives each row a 1 if it matches and a 0 if it doesn’t, and SUM adds them up. All the ones together make the number of matching rows.',
+          uk: 'Скільки замовлень повернули, а скільки скасували? З WHERE знадобилося б два запити, бо кожен залишає рядки лише одного виду. Ось прийом, який робить це в одному. CASE дає кожному рядку 1, якщо він підходить, і 0, якщо ні, а SUM їх додає. Усі одиниці разом — це кількість рядків, що підходять.',
+        },
+        syntax: {
+          form: {
+            en: 'SUM(CASE WHEN condition THEN 1 ELSE 0 END)',
+            uk: 'SUM(CASE WHEN умова THEN 1 ELSE 0 END)',
+          },
+          parts: [
+            {
+              name: { en: 'condition', uk: 'умова' },
+              about: {
+                en: "Which rows to count, like `status = 'Returned'`.",
+                uk: "Які рядки рахувати, наприклад `status = 'Returned'`.",
+              },
+            },
+            {
+              name: 'THEN 1 ELSE 0',
+              about: {
+                en: 'One point for a row that matches, none for the others.',
+                uk: 'Одиниця за рядок, що підходить, і нуль за інші.',
+              },
+            },
+          ],
         },
         example: {
+          lead: { en: 'Three counts in one row:', uk: 'Три підрахунки в одному рядку:' },
           sql: "SELECT COUNT(*) AS orders,\n  SUM(CASE WHEN status = 'Returned' THEN 1 ELSE 0 END) AS returned,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM orders;",
           show: 'live',
         },
@@ -305,10 +399,14 @@ export const level5Lessons: Lesson[] = [
       {
         title: { en: 'A count for every group', uk: 'Кількість для кожної групи' },
         text: {
-          en: 'Combine it with GROUP BY, and you get a small table: for each category, the number of products and how many of them have fewer than 10 in stock.',
-          uk: 'Поєднайте це з GROUP BY — і отримаєте невелику таблицю: для кожної категорії кількість товарів і скільки з них мають на складі менше ніж 10.',
+          en: 'Now add GROUP BY, and you get the same count for every group: a small table that compares the groups. This is one of the most useful patterns in an analyst’s work, so it’s worth practising.',
+          uk: 'Тепер додайте GROUP BY — і отримаєте такий самий підрахунок для кожної групи: невелику таблицю, у якій групи можна порівняти. Це один із найкорисніших прийомів у роботі аналітика, тож його варто добре потренувати.',
         },
         example: {
+          lead: {
+            en: 'For each category: how many products, and how many of them have fewer than 10 in stock?',
+            uk: 'Для кожної категорії: скільки в ній товарів і скільки з них мають на складі менше ніж 10?',
+          },
           sql: 'SELECT category,\n  COUNT(*) AS products,\n  SUM(CASE WHEN stock < 10 THEN 1 ELSE 0 END) AS running_low\nFROM products\nGROUP BY category;',
           show: 'live',
         },
@@ -355,14 +453,18 @@ export const level5Lessons: Lesson[] = [
     steps: [
       {
         title: {
-          en: 'Whole numbers divide into whole numbers',
-          uk: 'Цілі числа діляться на цілі числа',
+          en: 'A trap to know before percentages: whole numbers divide into whole numbers',
+          uk: 'Пастка, про яку треба знати до відсотків: цілі числа діляться на цілі',
         },
         text: {
-          en: 'In SQLite, dividing one whole number by another gives a whole number: 105 / 240 is 0, not 0.4375. Put **100.0** in front, and the decimal point makes the whole calculation use decimals.',
-          uk: 'У SQLite ділення цілого числа на ціле дає ціле: 105 / 240 — це 0, а не 0.4375. Поставте попереду **100.0**, і десяткова крапка змусить усе обчислення працювати з дробовими числами.',
+          en: 'In SQLite, dividing one whole number by another gives a whole number: everything after the decimal point is thrown away. So 105 / 240 is 0, not 0.4375. The cure is a decimal point: multiply by **1.0** first, and the whole calculation uses decimals. For a percentage, multiply by **100.0**, which does both jobs at once.',
+          uk: 'У SQLite ділення цілого числа на ціле дає ціле: усе після коми відкидається. Тож 105 / 240 — це 0, а не 0.4375. Допоможе десяткова крапка: спершу помножте на **1.0** — і все обчислення працюватиме з дробовими числами. Для відсотків множте на **100.0**: це вирішує обидва завдання одразу.',
         },
         example: {
+          lead: {
+            en: 'The same division, first with whole numbers, then with 100.0 in front:',
+            uk: 'Те саме ділення: спершу з цілими числами, потім зі 100.0 попереду:',
+          },
           sql: 'SELECT 105 / 240 AS whole,\n       100.0 * 105 / 240 AS percent;',
           show: 'live',
         },
@@ -386,10 +488,51 @@ export const level5Lessons: Lesson[] = [
       {
         title: { en: 'A share in percent', uk: 'Частка у відсотках' },
         text: {
-          en: 'Count the matching rows with `SUM(CASE …)`, multiply by 100.0, divide by `COUNT(*)` and round. Here is the share of orders that were returned.',
-          uk: 'Порахуйте рядки, що підходять, через `SUM(CASE …)`, помножте на 100.0, поділіть на `COUNT(*)` і округліть. Ось частка замовлень, які повернули.',
+          en: 'A share answers “how many out of all?”. Count the matching rows with `SUM(CASE …)`, divide by all of them, `COUNT(*)`, and multiply by 100.0 to get a percentage. Put 100.0 **first**, before the division, or it comes too late. Then round.',
+          uk: 'Частка відповідає на питання «скільки з усіх?». Порахуйте рядки, що підходять, через `SUM(CASE …)`, поділіть на їхню загальну кількість, `COUNT(*)`, і помножте на 100.0, щоб отримати відсоток. Ставте 100.0 **на початку**, перед діленням, бо після нього буде запізно. Потім округліть.',
+        },
+        syntax: {
+          form: {
+            en: 'ROUND(100.0 * matching / total, digits)',
+            uk: 'ROUND(100.0 * підходять / усього, знаки)',
+          },
+          parts: [
+            {
+              name: '100.0',
+              about: {
+                en: 'Turns the share into a percentage and keeps the decimals.',
+                uk: 'Перетворює частку на відсоток і зберігає дробову частину.',
+              },
+            },
+            {
+              name: { en: 'matching', uk: 'підходять' },
+              about: {
+                en: 'How many rows match, usually `SUM(CASE WHEN … THEN 1 ELSE 0 END)`.',
+                uk: 'Скільки рядків підходить, зазвичай `SUM(CASE WHEN … THEN 1 ELSE 0 END)`.',
+              },
+            },
+            {
+              name: { en: 'total', uk: 'усього' },
+              about: {
+                en: 'How many rows there are, usually `COUNT(*)`.',
+                uk: 'Скільки рядків усього, зазвичай `COUNT(*)`.',
+              },
+            },
+            {
+              name: { en: 'digits', uk: 'знаки' },
+              about: {
+                en: 'How many decimal places to keep.',
+                uk: 'Скільки знаків після коми залишити.',
+              },
+              optional: true,
+            },
+          ],
         },
         example: {
+          lead: {
+            en: 'The share of orders that were returned:',
+            uk: 'Частка замовлень, які повернули:',
+          },
           sql: "SELECT ROUND(100.0 * SUM(CASE WHEN status = 'Returned' THEN 1 ELSE 0 END)\n             / COUNT(*), 1) AS returned_pct\nFROM orders;",
           show: 'live',
         },

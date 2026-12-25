@@ -39,7 +39,7 @@ export function PredictTaskPanel({ location, task, run }: Props) {
     }
     if (!solved) {
       setSolved(recordSolve(location, wrongPicks === 0))
-      void run(task.query).then(setActual)
+      if (!task.queryHidden) void run(task.query).then(setActual)
     }
   }
 
@@ -49,9 +49,11 @@ export function PredictTaskPanel({ location, task, run }: Props) {
   return (
     <>
       <section className={styles.predict} aria-labelledby="predict-question">
-        <figure className={styles.predictQuery} aria-label={t('predict.query')}>
-          <SqlCode sql={task.query} />
-        </figure>
+        {!task.queryHidden && (
+          <figure className={styles.predictQuery} aria-label={t('predict.query')}>
+            <SqlCode sql={task.query} />
+          </figure>
+        )}
         <p id="predict-question" className={styles.predictQuestion}>
           <RichText text={pick(task.question, language)} />
         </p>

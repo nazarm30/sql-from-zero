@@ -1,6 +1,6 @@
 /** Everything the private dashboard shows, worked out from the events table in one round trip. */
 
-import type { Summary } from '../../src/analytics/schema'
+import { FINAL_LEVEL, type Summary } from '../../src/analytics/schema'
 
 /** The part of D1 this file uses, so tests can pass a local SQLite database instead. */
 export interface SummaryDb {
@@ -83,7 +83,9 @@ export async function buildSummary(db: SummaryDb, now = new Date()): Promise<Sum
       learningSessions: num(rows.learningSessions[0]?.n),
       learners: c('learner_start'),
       firstSolves: c('first_solve'),
-      courseCompletions: c('course_complete'),
+      // From the final level rather than course_complete, so learners who finished it before
+      // the two meant the same thing are counted too, and nobody is counted twice.
+      courseCompletions: num(rows.levels.find((r) => num(r.level) === FINAL_LEVEL)?.completions),
       tasksSolved: c('task_solved'),
       checks: c('task_check'),
       passes: rows.tasks.reduce((sum, r) => sum + num(r.passes), 0),

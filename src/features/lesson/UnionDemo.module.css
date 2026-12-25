@@ -1,0 +1,109 @@
+.name,
+.column,
+.row {
+  position: absolute;
+  width: calc(50% - 8px);
+  max-width: 300px;
+  font-family: var(--font-mono);
+  text-align: center;
+}
+
+/* Side by side, each half of the frame centred on its own list. */
+.name[data-source='0'],
+.row[data-source='0'] {
+  --tone: var(--demo-tone-0);
+  left: 25%;
+  transform: translateX(-50%);
+}
+
+.name[data-source='1'],
+.row[data-source='1'] {
+  --tone: var(--demo-tone-1);
+  left: 75%;
+  transform: translateX(-50%);
+}
+
+.name,
+.column {
+  top: 0;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.1;
+  font-weight: 700;
+  transition: opacity 400ms ease;
+}
+
+.name {
+  color: var(--tone);
+}
+
+.column {
+  left: 50%;
+  transform: translateX(-50%);
+  border-bottom: 2px solid var(--color-line);
+  color: var(--color-ink-soft);
+}
+
+[data-stage='0'] .column,
+[data-stage]:not([data-stage='0']) .name {
+  opacity: 0;
+}
+
+.row {
+  height: 32px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--color-bg));
+  border-left: 4px solid var(--tone);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tone) 8%, var(--color-bg));
+  font-size: 13px;
+  white-space: nowrap;
+  transition:
+    top 700ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    left 700ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 400ms ease,
+    background-color 300ms ease;
+  transition-delay: calc(var(--i) * 80ms);
+}
+
+[data-stage]:not([data-stage='0']) .row {
+  left: 50%;
+}
+
+/* A row the first result already has stands out before it goes. */
+[data-stage='1'] .row[data-repeat] {
+  border-color: var(--demo-tone-2);
+  background: var(--color-amber-tint);
+}
+
+[data-stage='2'] .row {
+  transition-delay: 350ms;
+}
+
+[data-stage='2'] .row[data-repeat] {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+@media (max-width: 560px) {
+  .name {
+    font-size: 11.5px;
+  }
+
+  .row {
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name,
+  .column,
+  .row {
+    transition: none !important;
+  }
+}

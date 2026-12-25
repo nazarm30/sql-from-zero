@@ -26,8 +26,14 @@
   color: var(--color-ink);
 }
 
-.skipLink {
+.moves {
   margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.moveLink {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -43,7 +49,7 @@
   white-space: nowrap;
 }
 
-.skipLink:hover {
+.moveLink:hover {
   border-color: var(--color-leaf);
   color: var(--color-ink);
 }
@@ -322,7 +328,11 @@
   box-shadow: 0 0 0 3px var(--color-success-tint);
 }
 
-/* Hidden until the editor has focus; screen readers always get it. */
+/*
+ * Always there on computers. It must never come and go: a line that disappears when the
+ * editor loses focus moves the buttons below it away from the click that is under way.
+ * On phones only screen readers get it, since there is no Tab key to explain.
+ */
 .keysHint {
   position: absolute;
   width: 1px;
@@ -334,7 +344,7 @@
 }
 
 @media (min-width: 700px) and (hover: hover) {
-  .editorPanel:focus-within .keysHint {
+  .keysHint {
     position: static;
     width: auto;
     height: auto;
@@ -342,8 +352,10 @@
     overflow: visible;
     clip-path: none;
     white-space: normal;
-    padding: 8px 18px 0;
+    padding: 9px 18px 10px;
+    border-top: 1px solid var(--color-line);
     font-size: 13px;
+    line-height: 1.5;
     color: var(--color-muted);
   }
 }
@@ -554,6 +566,12 @@
 }
 
 @media (max-width: 560px) {
+  .moves {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    margin: 4px 0 6px;
+  }
+
   .tablesHint,
   .editorBar span:last-child {
     display: none;

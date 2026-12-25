@@ -108,11 +108,24 @@ Tasks come in four kinds, set by `kind`:
 
 Solving the last task of a level shows a short "Level complete" card.
 
+A task can carry a `tip`: a reminder shown right in the message, for something the student may
+have forgotten by then. A Predict task with `queryHidden` shows no query, because its message
+already holds every number; the query stays in the file so that `verify` can check them.
+
 A lesson is a few steps placed right before the tasks that practise it (`beforeTask`). Each step
-has Olena's explanation, and can have an SQL example and a quick check. An example either runs
-on the real data (`show: 'live'`), so its result is always true, or comes with a small row-by-row
-table that explains it. Quick-check options can say why they are wrong. The tests run every
-example and check every quick check.
+has Olena's explanation, and can have an SQL example and a quick check. A step that introduces a
+function or keyword also has `syntax`: its general form, and for each part what it means and
+whether it can be left out. It comes before the example; the tests refuse an example with a
+function that hasn't been explained yet.
+
+An example has a `lead` that says what it does, and either runs on the real data
+(`show: 'live'`), so its result is always true, or comes with a small table that explains it.
+Quick-check options can say why they are wrong. The tests run every example and check every
+quick check.
+
+An example can also have a `demo`, an animation of GROUP BY, JOIN, LEFT JOIN, UNION or UNION ALL
+on a few real rows, checked against the data. `StagedDemo` is the frame they share. Animations
+never start on their own: students press Play or step through the stages.
 
 ### Interface text
 
@@ -155,6 +168,10 @@ so no request goes to Google.
 | `hint_open`, `solution_open`, `lang_switch` | As named                                      |
 | `learner_start`, `first_solve`              | Once per browser                              |
 | `level_complete`, `course_complete`         | Once per browser                              |
+
+Finishing Level 8 counts as finishing the course (`FINAL_LEVEL` in `src/analytics/schema.ts`),
+even when earlier levels are unsolved in that browser: they were most likely done on another
+device.
 
 Nothing is sent unless the site runs on a host in `ANALYTICS.hosts` (`src/config.ts`), so
 development and tests never count, and nothing is sent from a browser that has unlocked `/stats`.
