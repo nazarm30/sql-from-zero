@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { CheckIcon } from '../../components/CheckIcon'
 import { CHARACTERS } from '../../course/characters'
-import { LEVELS, type TaskLocation } from '../../course/levels'
+import { BONUS, LEVELS, levelPath, type TaskLocation } from '../../course/levels'
 import { LevelIcon } from '../../course/LevelIcon'
 import { pick } from '../../course/types'
 import { useI18n } from '../../i18n/context'
@@ -44,7 +44,10 @@ export function SuccessPanel({
             </StepAfterLink>
           ) : (
             <span className={styles.lastOne}>
-              {t('task.lastOne')} <Link to="/">{t('action.home')}</Link>
+              {t(location.level.bonus ? 'bonus.lastOne' : 'task.lastOne')}{' '}
+              <Link to={levelPath(BONUS)}>
+                {t(location.level.bonus ? 'bonus.all' : 'bonus.try')}
+              </Link>
             </span>
           ))}
       </div>
@@ -67,16 +70,21 @@ function LevelComplete({ location }: { location: TaskLocation }) {
       </span>
       <div className={styles.completeText}>
         <h2 id="level-complete-title" className={styles.completeTitle}>
-          {t('complete.title', { level: level.id })}
+          {level.bonus ? t('bonus.complete.title') : t('complete.title', { level: level.id })}
         </h2>
         <p className={styles.completeBody}>
           {t('complete.body', { tasks: tn('count.tasks', level.tasks.length), firstTry })}
-          {!nextLevel && ` ${t('complete.final')}`}
+          {!nextLevel && ` ${t(level.bonus ? 'bonus.complete.final' : 'complete.final')}`}
         </p>
         <div className={styles.completeActions}>
           {nextLevel && (
             <Link className={styles.nextLink} to={`/levels/${nextLevel.id}`}>
               {t('complete.nextLevel', { title: pick(nextLevel.title, language) })}
+            </Link>
+          )}
+          {level.final && (
+            <Link className={styles.nextLink} to={levelPath(BONUS)}>
+              {t('bonus.try')}
             </Link>
           )}
           <Link className={styles.completeSecondary} to="/levels">

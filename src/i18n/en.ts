@@ -116,6 +116,7 @@ export const en = {
   'lesson.next': 'Next: {title}',
   'lesson.practise': 'Start practising',
   'lesson.finish': 'Back to the level',
+  'lesson.backToTask': 'Back to the task',
   'lesson.check': 'Quick check',
   'lesson.example': 'Example',
   'lesson.table': 'Explanation table',
@@ -166,6 +167,15 @@ export const en = {
   'complete.body': 'You’ve solved all {tasks}, {firstTry} of them on the first try.',
   'complete.nextLevel': 'Next level: {title}',
   'complete.final': 'That was the whole season. Congratulations!',
+
+  'bonus.label': '{tasks} · optional',
+  'bonus.note': 'Open to everyone, and not part of the course: you finish the course with Level 8.',
+  'bonus.try': 'Try the bonus tasks',
+  'bonus.all': 'All bonus tasks',
+  'bonus.lastOne': 'That’s the last bonus task. Any you skipped are waiting on the bonus page.',
+  'bonus.complete.title': 'Bonus complete!',
+  'bonus.complete.final':
+    'You’ve practised everything we teach. Now it’s time for data of your own!',
 
   'task.levelLink': 'Level {level} · {levelTitle}',
   'task.number': 'Task {number} of {total}',
@@ -261,6 +271,8 @@ export const en = {
     'The query ends too early. Maybe something is missing after the last word, or a bracket or quote is not closed?',
   'error.aggregate':
     "An aggregate like COUNT or SUM is in the wrong place. WHERE can't use them; that's what HAVING is for.",
+  'error.arguments':
+    '`{name}` got the wrong number of values. Check its brackets: one may close too early or too late.',
   'error.setColumns':
     'The queries joined by UNION, INTERSECT or EXCEPT must return the same number of columns. Count the columns in each SELECT.',
   'error.setOrderBy':

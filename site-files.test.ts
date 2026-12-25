@@ -3,16 +3,22 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { siteFiles, sitePages } from './site-files'
-import { LEVELS } from './src/course/levels'
-import { allTaskIds } from './src/test/course'
+import { BONUS, LEVELS } from './src/course/levels'
+import { allTaskIds, bonusIds } from './src/test/course'
 
 describe('site files', () => {
   it('lists every level, lesson and task once, as folders', () => {
-    const pages = sitePages(LEVELS)
+    const pages = sitePages(LEVELS, BONUS)
     const paths = pages.map((p) => p.path)
     expect(new Set(paths).size).toBe(paths.length)
     expect(paths.every((p) => p.endsWith('/'))).toBe(true)
-    expect(paths.filter((p) => p.includes('/tasks/'))).toHaveLength(allTaskIds().length)
+    expect(paths.filter((p) => p.includes('/tasks/'))).toHaveLength(
+      allTaskIds().length + bonusIds().length,
+    )
+    expect(paths).toContain('/bonus/')
+    expect(pages.find((p) => p.path === '/bonus/tasks/1/')?.title).toBe(
+      'Half-price weekend · Bonus task 1 · SQL from Zero',
+    )
     expect(paths).toContain('/levels/3/lessons/4/')
     expect(pages.find((p) => p.path === '/levels/1/tasks/1/')?.title).toBe(
       'Names and prices · Level 1, task 1 · SQL from Zero',

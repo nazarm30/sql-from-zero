@@ -225,7 +225,7 @@ describe('progress around the site', () => {
     solve(LEVEL1[0]!)
     renderAt('/levels/1/tasks/2')
     const nav = await screen.findByRole('navigation', { name: 'Levels' })
-    const links = within(nav).getAllByRole('link')
+    const links = within(within(nav).getByRole('list')).getAllByRole('link')
     expect(links).toHaveLength(9)
     expect(links[1]).toHaveAttribute('aria-current', 'true')
     expect(links[1]).toHaveTextContent(`1 of ${n1} done`)

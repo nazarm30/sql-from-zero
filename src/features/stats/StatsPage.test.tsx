@@ -1,16 +1,18 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Summary } from '../../analytics/schema'
+import { BONUS_PLACE, type Summary } from '../../analytics/schema'
 import { getSettings } from '../../analytics/settings'
 import { ANALYTICS } from '../../config'
-import { allTaskIds } from '../../test/course'
+import { allTaskIds, bonusIds } from '../../test/course'
 import { renderAt } from '../../test/render'
 import {
+  bonusNumbers,
   failureRows,
   fillDays,
   funnelRows,
   niceScale,
   sortTasks,
+  taskPlace,
   taskRows,
   toCsv,
   type TaskRow,
@@ -162,7 +164,9 @@ describe('dashboard data', () => {
 
   it('lists every task in course order and ranks the hardest', () => {
     const rows = taskRows(summary())
-    expect(rows).toHaveLength(allTaskIds().length)
+    expect(rows).toHaveLength(allTaskIds().length + bonusIds().length)
+    expect(taskPlace(rows[0]!)).toBe('L0 · 1')
+    expect(taskPlace(rows.at(-1)!)).toBe('Bonus · 30')
     expect(rows.find((r) => r.id === 'l1-names-prices')?.passRate).toBe(0.5)
     const row = (id: string, checks: number, passes: number): TaskRow => ({
       ...rows[0]!,
@@ -184,6 +188,17 @@ describe('dashboard data', () => {
     expect(funnel[2]).toEqual({ label: 'Finished Level 0', value: 9 })
     expect(funnel.at(-2)?.label).toBe('Finished Level 7')
     expect(funnel.at(-1)).toEqual({ label: 'Finished the course', value: 1 })
+  })
+
+  it('shows how much the bonus is used, apart from finishing the course', () => {
+    const base = summary()
+    const id = bonusIds()[0]!
+    const withBonus = summary({
+      tasks: [...base.tasks, { ...base.tasks[0]!, task: id, level: BONUS_PLACE, solves: 4 }],
+      levels: [...base.levels, { level: BONUS_PLACE, completions: 2 }],
+    })
+    expect(bonusNumbers(withBonus)).toEqual({ solves: 4, finished: 2 })
+    expect(funnelRows(withBonus)).toEqual(funnelRows(base))
   })
 
   it('puts Predict picks together and names SQL errors', () => {

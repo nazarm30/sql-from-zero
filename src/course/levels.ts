@@ -7,6 +7,8 @@ import { level5Lessons } from './lessons/level5'
 import { level6Lessons } from './lessons/level6'
 import { level7Lessons } from './lessons/level7'
 import { level8Lessons } from './lessons/level8'
+import { BONUS_PLACE } from '../analytics/schema'
+import { BONUS_PARTS } from './tasks/bonus'
 import { level0 } from './tasks/level0'
 import { level1 } from './tasks/level1'
 import { level2 } from './tasks/level2'
@@ -131,6 +133,31 @@ export const LEVELS: Level[] = [
   },
 ]
 
+/**
+ * Bonus practice: extra tasks from every level, open to everyone. It has a level's shape so
+ * the same screens can show it, but it is not in LEVELS: the course has nine levels, and
+ * neither its progress nor finishing it depends on the bonus.
+ */
+export const BONUS: Level = {
+  id: BONUS_PLACE,
+  bonus: true,
+  title: { en: 'Bonus practice', uk: 'Бонусна практика' },
+  summary: {
+    en: 'The season is over, but the questions keep coming. Practise everything you’ve learned, from picking rows to joining four tables.',
+    uk: 'Сезон закінчився, але питань не меншає. Потренуйте все, що вивчили: від вибору рядків до з’єднання чотирьох таблиць.',
+  },
+  concepts: [],
+  newTables: [],
+  lessons: [],
+  tasks: BONUS_PARTS.flatMap((part) => part.tasks),
+}
+
+/** Everything with tasks in it: the nine levels, then the bonus. */
+export const ALL_PARTS: readonly Level[] = [...LEVELS, BONUS]
+
+/** A level's own page. */
+export const levelPath = (level: Level) => (level.bonus ? '/bonus' : `/levels/${level.id}`)
+
 /** Every table a level can use: its own new ones plus all earlier levels'. */
 export function tablesFor(level: Level): TableName[] {
   return LEVELS.filter((l) => l.id <= level.id).flatMap((l) => l.newTables)
@@ -144,12 +171,15 @@ export interface TaskLocation {
 }
 
 export function findTask(levelId: number, number: number): TaskLocation | null {
-  const level = LEVELS.find((l) => l.id === levelId)
+  const level = ALL_PARTS.find((l) => l.id === levelId)
   const task = level?.tasks[number - 1]
   return level && task ? { level, task, number } : null
 }
 
-/** The task after this one, moving on to the next level that has tasks. */
+/**
+ * The task after this one, moving on to the next level that has tasks. The course ends with
+ * Level 8: nothing leads on into the bonus by itself.
+ */
 export function nextTask(current: TaskLocation): TaskLocation | null {
   const sameLevel = findTask(current.level.id, current.number + 1)
   if (sameLevel) return sameLevel
@@ -166,7 +196,7 @@ export function previousTask(current: TaskLocation): TaskLocation | null {
 }
 
 export const taskPath = ({ level, number }: Pick<TaskLocation, 'level' | 'number'>) =>
-  `/levels/${level.id}/tasks/${number}`
+  `${levelPath(level)}/tasks/${number}`
 
 export interface LessonLocation {
   level: Level
@@ -181,8 +211,18 @@ export function findLesson(levelId: number, number: number): LessonLocation | nu
   return level && lesson ? { level, lesson, number } : null
 }
 
-/** The lesson that teaches what a task practises: the last one placed before it. */
-export function lessonForTask({ level, number }: TaskLocation): LessonLocation | null {
+export function findLessonById(id: string): LessonLocation | null {
+  for (const level of LEVELS) {
+    const index = level.lessons.findIndex((lesson) => lesson.id === id)
+    const lesson = level.lessons[index]
+    if (lesson) return { level, lesson, number: index + 1 }
+  }
+  return null
+}
+
+/** The lesson that teaches what a task practises: the last one placed before it, or its own. */
+export function lessonForTask({ level, task, number }: TaskLocation): LessonLocation | null {
+  if (task.lesson) return findLessonById(task.lesson)
   let found: LessonLocation | null = null
   level.lessons.forEach((lesson, i) => {
     if (lesson.beforeTask <= number) found = { level, lesson, number: i + 1 }

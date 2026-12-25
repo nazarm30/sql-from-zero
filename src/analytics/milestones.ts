@@ -1,7 +1,7 @@
-import { LEVELS } from '../course/levels'
+import { ALL_PARTS, LEVELS } from '../course/levels'
 import { kindOf } from '../course/types'
 import type { Progress } from '../progress/progress'
-import { courseProgress, levelProgress } from '../progress/stats'
+import { levelProgress } from '../progress/stats'
 import { FINAL_LEVEL, type TrackedEvent } from './schema'
 
 let taskIndex: Map<string, Pick<TrackedEvent, 'level' | 'kind'>> | null = null
@@ -10,7 +10,7 @@ let lessonIndex: Map<string, number> | null = null
 /** Where a task sits in the course, for the event's level and kind. */
 export function taskInfo(taskId: string): Pick<TrackedEvent, 'level' | 'kind'> {
   taskIndex ??= new Map(
-    LEVELS.flatMap((level) =>
+    ALL_PARTS.flatMap((level) =>
       level.tasks.map((task) => [task.id, { level: level.id, kind: kindOf(task) }] as const),
     ),
   )
@@ -54,11 +54,12 @@ export function progressEvents(before: Progress, after: Progress): TrackedEvent[
 
   if (isEmpty(before)) events.push({ name: 'learner_start' })
 
-  const solvedBefore = courseProgress(before.solved)
-  const solvedAfter = courseProgress(after.solved)
-  if (solvedBefore.solved === 0 && solvedAfter.solved > 0) events.push({ name: 'first_solve' })
+  const solvedAny = ({ solved }: Progress) =>
+    ALL_PARTS.some((level) => level.tasks.some((task) => solved[task.id]))
+  if (!solvedAny(before) && solvedAny(after)) events.push({ name: 'first_solve' })
 
-  for (const level of LEVELS) {
+  // Finishing the bonus is a level_complete of its own; the course ends with FINAL_LEVEL.
+  for (const level of ALL_PARTS) {
     const was = levelProgress(level, before.solved).status
     const now = levelProgress(level, after.solved).status
     if (was === 'done' || now !== 'done') continue

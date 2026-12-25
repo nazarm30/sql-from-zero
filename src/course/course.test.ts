@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { checkAnswer, codeOnly } from '../engine/checker'
 import { createTestEngine } from '../test/engine'
-import { LEVELS, findTask, nextTask, tablesFor } from './levels'
+import { ALL_PARTS, BONUS, LEVELS, findLessonById, findTask, nextTask, tablesFor } from './levels'
+import { BONUS_PARTS } from './tasks/bonus'
 import { TABLES } from './tables'
-import { hintsOf, type TableName } from './types'
+import { hintsOf, kindOf, type Level, type TableName, type Task } from './types'
 
 const engine = createTestEngine()
-const allTasks = LEVELS.flatMap((level) => level.tasks.map((task) => ({ level, task })))
+// Bonus tasks go through every check the course's own tasks do.
+const allTasks = ALL_PARTS.flatMap((level) => level.tasks.map((task) => ({ level, task })))
 
 describe('levels', () => {
   it('are numbered 0 to 8 in order', () => {
@@ -166,7 +168,7 @@ describe('tasks', () => {
   })
 
   it('keep challenges at the end of a level', () => {
-    for (const level of LEVELS) {
+    for (const level of ALL_PARTS) {
       const kinds = level.tasks.map((task) => task.kind ?? 'write')
       // The final level may close with one decision, a Predict task, after its challenges.
       if (level.final && kinds.at(-1) === 'predict') kinds.pop()
@@ -184,7 +186,53 @@ describe('tasks', () => {
   })
 
   it('add up to the 140 tasks of the course', () => {
-    expect(allTasks).toHaveLength(140)
+    expect(LEVELS.flatMap((level) => level.tasks)).toHaveLength(140)
+  })
+})
+
+describe('the bonus practice', () => {
+  it('has 30 tasks in six parts, and is not a tenth level', () => {
+    expect(BONUS.tasks).toHaveLength(30)
+    expect(BONUS_PARTS.flatMap((part) => part.tasks)).toEqual(BONUS.tasks)
+    expect(BONUS_PARTS).toHaveLength(6)
+    expect(LEVELS).toHaveLength(9)
+    expect(LEVELS).not.toContain(BONUS)
+    expect(LEVELS.some((level) => level.id === BONUS.id)).toBe(false)
+  })
+
+  it('goes back to every level that teaches something, through the lesson of each task', () => {
+    const lessons = BONUS.tasks.map((task) => findLessonById(task.lesson ?? ''))
+    expect(lessons.every(Boolean)).toBe(true)
+    expect([...new Set(lessons.map((l) => l!.level.id))].sort()).toEqual([1, 2, 3, 4, 5, 6, 7])
+  })
+
+  it('uses every kind of task and everything on the levels’ chips', () => {
+    expect(new Set(BONUS.tasks.map(kindOf))).toEqual(
+      new Set(['write', 'fix', 'predict', 'challenge']),
+    )
+    const sql = BONUS.tasks
+      .map((task) => (task.kind === 'predict' ? task.query : task.solution))
+      .join('\n')
+    const wanted =
+      'DISTINCT|ORDER BY|LIMIT|AND|IN|BETWEEN|LIKE|IS NOT NULL|COUNT|SUM|AVG|MIN|MAX|ROUND|GROUP BY|SUBSTR|HAVING|CASE|JOIN|LEFT JOIN|CROSS JOIN|FULL JOIN|UNION ALL|INTERSECT|EXCEPT'
+    expect(wanted.split('|').filter((word) => !new RegExp(`\\b${word}\\b`).test(sql))).toEqual([])
+  })
+
+  it('reminds students about cancelled orders, and about 1.0 and 100.0, in the message', () => {
+    const words = (task: Task) => `${task.message.en} ${task.tip?.en ?? ''}`
+    const uses = (sql: string) =>
+      BONUS.tasks.filter((task) => task.kind !== 'predict' && task.solution.includes(sql))
+    expect(uses("<> 'Cancelled'").filter((t) => !/cancelled/i.test(words(t)))).toEqual([])
+    expect(uses('1.0 *').filter((t) => !/multiply by 1\.0/.test(words(t)))).toEqual([])
+    const percentages = uses('100.0 *').filter((t) => t.kind === 'challenge')
+    expect(percentages.filter((t) => !/100\.0/.test(words(t)))).toEqual([])
+  })
+
+  it('asks something new: no solution repeats one from the course', () => {
+    const solutions = (level: Level) =>
+      level.tasks.flatMap((task) => (task.kind === 'predict' ? [task.query] : [task.solution]))
+    const course = new Set(LEVELS.flatMap(solutions))
+    expect(solutions(BONUS).filter((sql) => course.has(sql))).toEqual([])
   })
 })
 

@@ -20,8 +20,8 @@ export interface SitePage {
   title: string
 }
 
-/** Every page worth listing for search engines: home, levels, lessons and tasks. */
-export function sitePages(LEVELS: readonly Level[]): SitePage[] {
+/** Every page worth listing for search engines: home, levels, lessons, tasks and the bonus. */
+export function sitePages(LEVELS: readonly Level[], BONUS: Level): SitePage[] {
   const name = 'SQL from Zero'
   return [
     { path: '/', title: name },
@@ -37,6 +37,11 @@ export function sitePages(LEVELS: readonly Level[]): SitePage[] {
         title: `${task.title.en} · Level ${level.id}, task ${i + 1} · ${name}`,
       })),
     ]),
+    { path: '/bonus/', title: `${BONUS.title.en} · ${name}` },
+    ...BONUS.tasks.map((task, i) => ({
+      path: `/bonus/tasks/${i + 1}/`,
+      title: `${task.title.en} · Bonus task ${i + 1} · ${name}`,
+    })),
     { path: '/privacy/', title: `Privacy · ${name}` },
   ]
 }
@@ -55,11 +60,11 @@ export function siteFiles(siteUrl: string): Plugin {
     name: 'site-files',
     async buildStart() {
       // The course is TypeScript the app imports; Vite's runner loads it here the same way.
-      const { module } = await runnerImport<{ LEVELS: Level[] }>(
+      const { module } = await runnerImport<{ LEVELS: Level[]; BONUS: Level }>(
         resolve(import.meta.dirname, 'src/course/levels.ts'),
         { configFile: false },
       )
-      pages = sitePages(module.LEVELS)
+      pages = sitePages(module.LEVELS, module.BONUS)
     },
     configResolved(config) {
       base = config.base

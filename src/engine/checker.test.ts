@@ -147,6 +147,7 @@ describe('explainError', () => {
     ['near "FROM": syntax error', { kind: 'syntax', near: 'FROM' }],
     ['incomplete input', { kind: 'incomplete' }],
     ['misuse of aggregate: COUNT()', { kind: 'aggregate-misuse' }],
+    ['wrong number of arguments to function AVG()', { kind: 'arguments', name: 'AVG' }],
     ['unrecognized token: "\'Plants"', { kind: 'unrecognized-token', token: "'Plants" }],
     [
       'SELECTs to the left and right of UNION ALL do not have the same number of result columns',

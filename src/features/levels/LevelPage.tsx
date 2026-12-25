@@ -4,13 +4,14 @@ import { CheckIcon } from '../../components/CheckIcon'
 import { CHARACTERS } from '../../course/characters'
 import { LEVELS, lessonPath, taskPath } from '../../course/levels'
 import { LevelIcon } from '../../course/LevelIcon'
-import { kindOf, pick, type Lesson, type Level, type Task } from '../../course/types'
+import { pick, type Lesson, type Level, type Task } from '../../course/types'
 import { useI18n } from '../../i18n/context'
 import { NotFoundPage } from '../../pages/NotFoundPage'
 import { useProgress, type Progress } from '../../progress/progress'
 import { levelProgress, nextStepInLevel, stepPath } from '../../progress/stats'
 import styles from './LevelPage.module.css'
 import { ProgressBar } from './ProgressBar'
+import { TaskRow } from './TaskRow'
 
 /** /levels/:level */
 export function LevelPage() {
@@ -158,35 +159,15 @@ function LevelView({ level }: { level: Level }) {
                   </li>
                 )
               }
-              const done = Boolean(solved[item.task.id])
-              const kind = kindOf(item.task)
               return (
                 <li key={item.task.id}>
-                  <Link
-                    to={taskPath({ level, number: item.number })}
-                    className={styles.task}
-                    data-done={done || undefined}
-                    data-next={current || undefined}
-                  >
-                    <span className={styles.mark} aria-hidden="true">
-                      {done ? <CheckIcon /> : item.number}
-                    </span>
-                    <span className={styles.taskText}>
-                      <span className={styles.taskTitle}>
-                        {pick(item.task.title, language)}
-                        {kind !== 'write' && (
-                          <span className={styles.kindChip} data-kind={kind}>
-                            {t(`kind.${kind}`)}
-                          </span>
-                        )}
-                      </span>
-                      <span className={styles.taskFrom}>
-                        {pick(CHARACTERS[item.task.from].name, language)}
-                      </span>
-                    </span>
-                    {done && <span className="visually-hidden">, {t('level.solved')}</span>}
-                    {current && <span className={styles.nextBadge}>{t('level.nextUp')}</span>}
-                  </Link>
+                  <TaskRow
+                    level={level}
+                    task={item.task}
+                    number={item.number}
+                    done={Boolean(solved[item.task.id])}
+                    next={current}
+                  />
                 </li>
               )
             })}

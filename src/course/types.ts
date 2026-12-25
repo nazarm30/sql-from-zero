@@ -54,6 +54,8 @@ interface TaskBase {
   tip?: Localized
   /** What they say when the answer is right. */
   reply: Localized
+  /** Bonus tasks only: the id of the lesson that refreshes what the task needs. */
+  lesson?: string
 }
 
 /**
@@ -263,6 +265,8 @@ export interface Level {
   newTables: TableName[]
   /** The final project: all Challenges, shown in its own style on the map. */
   final?: boolean
+  /** The bonus practice: shaped like a level, but outside the course and its progress. */
+  bonus?: boolean
   lessons: Lesson[]
   tasks: Task[]
 }

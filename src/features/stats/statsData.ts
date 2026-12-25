@@ -1,6 +1,6 @@
-import { API_PATHS, FINAL_LEVEL, type Summary } from '../../analytics/schema'
+import { API_PATHS, BONUS_PLACE, FINAL_LEVEL, type Summary } from '../../analytics/schema'
 import { ANALYTICS } from '../../config'
-import { LEVELS } from '../../course/levels'
+import { ALL_PARTS, BONUS, LEVELS } from '../../course/levels'
 import { kindOf } from '../../course/types'
 
 /** Turns the service's summary into rows the dashboard shows, in course order. */
@@ -48,10 +48,10 @@ export interface TaskRow {
   passRate: number | null
 }
 
-/** Every task in the course, in order, with its numbers (zeros for tasks nobody has tried). */
+/** Every task, the course's and then the bonus ones, with its numbers (zeros if nobody tried it). */
 export function taskRows(summary: Summary): TaskRow[] {
   const stats = new Map(summary.tasks.map((t) => [t.task, t]))
-  return LEVELS.flatMap((level) =>
+  return ALL_PARTS.flatMap((level) =>
     level.tasks.map((task, i) => {
       const s = stats.get(task.id)
       const checks = s?.checks ?? 0
@@ -74,6 +74,19 @@ export function taskRows(summary: Summary): TaskRow[] {
       }
     }),
   )
+}
+
+/** "L3 · 4" for a level's task, "Bonus · 4" for a bonus one. */
+export const taskPlace = (row: Pick<TaskRow, 'level' | 'number'>) =>
+  `${row.level === BONUS_PLACE ? 'Bonus' : `L${row.level}`} · ${row.number}`
+
+/** How much the bonus practice is used. It is no part of finishing the course. */
+export function bonusNumbers(summary: Summary): { solves: number; finished: number } {
+  const ids = new Set(BONUS.tasks.map((task) => task.id))
+  return {
+    solves: summary.tasks.reduce((sum, t) => sum + (ids.has(t.task) ? t.solves : 0), 0),
+    finished: summary.levels.find((l) => l.level === BONUS_PLACE)?.completions ?? 0,
+  }
 }
 
 export type TaskOrder = 'course' | 'hardest' | 'skipped'

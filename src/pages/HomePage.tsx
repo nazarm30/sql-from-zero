@@ -1,10 +1,10 @@
 import { Link } from 'react-router'
 import { useDocumentTitle } from '../app/useDocumentTitle'
-import { LEVELS } from '../course/levels'
+import { BONUS, LEVELS, levelPath } from '../course/levels'
 import { pick } from '../course/types'
 import { useI18n } from '../i18n/context'
 import { useProgress } from '../progress/progress'
-import { courseProgress, nextStep, stepPath } from '../progress/stats'
+import { courseProgress, levelProgress, nextStep, stepPath } from '../progress/stats'
 import { ExampleCard } from './ExampleCard'
 import styles from './HomePage.module.css'
 
@@ -33,7 +33,7 @@ export function HomePage() {
             <Link className={styles.start} to={main.to}>
               {main.label}
             </Link>
-            {!main.allDone && (
+            {main.to !== '/levels' && (
               <Link className={styles.secondary} to="/levels">
                 {t('home.allLevels')}
               </Link>
@@ -79,12 +79,16 @@ export function HomePage() {
   )
 }
 
-/** Where the big button leads: the first lesson, the student's next step, or all levels. */
+/** Where the big button leads: the first lesson, the student's next step, then the bonus. */
 function useMainLink(): { to: string; label: string; allDone: boolean } {
   const { language, t } = useI18n()
   const progress = useProgress()
   const next = nextStep(progress)
-  if (!next) return { to: '/levels', label: t('home.allLevels'), allDone: true }
+  if (!next) {
+    return levelProgress(BONUS, progress.solved).status === 'done'
+      ? { to: '/levels', label: t('home.allLevels'), allDone: true }
+      : { to: levelPath(BONUS), label: t('bonus.try'), allDone: true }
+  }
 
   const started =
     courseProgress(progress.solved).solved > 0 || Object.keys(progress.lessons).length > 0

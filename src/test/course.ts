@@ -1,4 +1,4 @@
-import { LEVELS, lessonPath, taskPath } from '../course/levels'
+import { ALL_PARTS, BONUS, LEVELS, lessonPath, taskPath } from '../course/levels'
 import type { Level, Task } from '../course/types'
 
 /**
@@ -6,7 +6,7 @@ import type { Level, Task } from '../course/types'
  * numbers, so they keep working as content is added and tasks move.
  */
 export function taskAt(id: string) {
-  for (const level of LEVELS) {
+  for (const level of ALL_PARTS) {
     const index = level.tasks.findIndex((task) => task.id === id)
     const task = level.tasks[index]
     if (task) {
@@ -30,6 +30,8 @@ export function lessonAt(id: string) {
 }
 
 export const taskIds = (levelId: number) => (LEVELS[levelId]?.tasks ?? []).map((task) => task.id)
+export const bonusIds = () => BONUS.tasks.map((task) => task.id)
+/** Every task of the course; the bonus isn't part of it. */
 export const allTaskIds = () => LEVELS.flatMap((level) => level.tasks.map((task) => task.id))
 export const totalTasks = () => allTaskIds().length
 

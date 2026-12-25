@@ -140,6 +140,23 @@
   font-weight: 800;
 }
 
+.partHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  margin-bottom: 12px;
+}
+
+.partHeading .sectionTitle {
+  margin: 0;
+}
+
+.partNote {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
 .comingSoon {
   margin: 0;
   padding: 18px;

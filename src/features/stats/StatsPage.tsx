@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import type { Summary } from '../../analytics/schema'
+import { BONUS_PLACE, type Summary } from '../../analytics/schema'
 import { setOwnerKey, useAnalyticsSettings } from '../../analytics/settings'
 import { useDocumentTitle } from '../../app/useDocumentTitle'
 import { ScrollBox } from '../../components/ScrollBox'
@@ -10,6 +10,7 @@ import {
   DAILY_METRICS,
   downloadCsv,
   fetchSummary,
+  bonusNumbers,
   failureRows,
   fillDays,
   formatNumber,
@@ -17,6 +18,7 @@ import {
   lessonRows,
   percent,
   sortTasks,
+  taskPlace,
   taskRows,
   toCsv,
   type DailyMetric,
@@ -188,6 +190,7 @@ function Dashboard({ summary }: { summary: Summary }) {
   const tasks = useMemo(() => taskRows(summary), [summary])
   const sortedTasks = useMemo(() => sortTasks(tasks, order), [tasks, order])
   const lessons = useMemo(() => lessonRows(summary), [summary])
+  const bonus = useMemo(() => bonusNumbers(summary), [summary])
   const metricLabel = DAILY_METRICS.find((m) => m.key === metric)!.label
 
   return (
@@ -204,7 +207,11 @@ function Dashboard({ summary }: { summary: Summary }) {
             value={formatNumber(totals.courseCompletions)}
             note="solved all of Level 8"
           />
-          <Tile label="Tasks solved" value={formatNumber(totals.tasksSolved)} />
+          <Tile
+            label="Tasks solved"
+            value={formatNumber(totals.tasksSolved)}
+            note={`${formatNumber(bonus.solves)} in the bonus, finished by ${formatNumber(bonus.finished)}`}
+          />
           <Tile label="Lessons finished" value={formatNumber(totals.lessonsCompleted)} />
           <Tile label="Countries" value={formatNumber(totals.countries)} />
           <Tile label="Visits" value={formatNumber(totals.sessions)} />
@@ -404,10 +411,7 @@ function Dashboard({ summary }: { summary: Summary }) {
               {sortedTasks.map((row) => (
                 <tr key={row.id}>
                   <th scope="row">
-                    <span className={styles.taskPlace}>
-                      L{row.level} · {row.number}
-                    </span>{' '}
-                    {row.title}
+                    <span className={styles.taskPlace}>{taskPlace(row)}</span> {row.title}
                     {row.kind !== 'write' && <span className={styles.kind}>{row.kind}</span>}
                   </th>
                   <td className={styles.num}>{formatNumber(row.opens)}</td>
@@ -452,7 +456,7 @@ function Dashboard({ summary }: { summary: Summary }) {
                     'solutions',
                   ],
                   tasks.map((r) => [
-                    r.level,
+                    r.level === BONUS_PLACE ? 'bonus' : r.level,
                     r.number,
                     r.id,
                     r.title,

@@ -141,6 +141,7 @@ export const uk: Dictionary = {
   'lesson.next': 'Далі: {title}',
   'lesson.practise': 'До практики',
   'lesson.finish': 'Повернутися до рівня',
+  'lesson.backToTask': 'Повернутися до завдання',
   'lesson.check': 'Швидка перевірка',
   'lesson.example': 'Приклад',
   'lesson.table': 'Таблиця з поясненням',
@@ -196,6 +197,14 @@ export const uk: Dictionary = {
   'complete.body': 'Ви розв’язали всі {tasks}, з них {firstTry} — з першої спроби.',
   'complete.nextLevel': 'Наступний рівень: {title}',
   'complete.final': 'Це був увесь сезон. Вітаємо!',
+
+  'bonus.label': '{tasks} · за бажанням',
+  'bonus.note': 'Відкрито для всіх і не входить до курсу: курс завершується рівнем 8.',
+  'bonus.try': 'До бонусних завдань',
+  'bonus.all': 'Усі бонусні завдання',
+  'bonus.lastOne': 'Це останнє бонусне завдання. Пропущені чекають на сторінці бонусної практики.',
+  'bonus.complete.title': 'Бонус пройдено!',
+  'bonus.complete.final': 'Ви потренували все, чого ми вчимо. Час братися за власні дані!',
 
   'task.levelLink': 'Рівень {level} · {levelTitle}',
   'task.number': 'Завдання {number} з {total}',
@@ -292,6 +301,8 @@ export const uk: Dictionary = {
     'Запит обривається занадто рано. Можливо, після останнього слова чогось бракує або не закрито дужку чи лапку?',
   'error.aggregate':
     'Агрегатну функцію на кшталт COUNT чи SUM використано не там. У WHERE їх писати не можна — для цього є HAVING.',
+  'error.arguments':
+    '`{name}` отримала не ту кількість значень. Перевірте дужки: можливо, якась закривається зарано або запізно.',
   'error.setColumns':
     'Запити, поєднані через UNION, INTERSECT чи EXCEPT, мають повертати однакову кількість колонок. Порахуйте колонки в кожному SELECT.',
   'error.setOrderBy':

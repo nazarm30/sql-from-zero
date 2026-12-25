@@ -127,6 +127,15 @@ An example can also have a `demo`, an animation of GROUP BY, JOIN, LEFT JOIN, UN
 on a few real rows, checked against the data. `StagedDemo` is the frame they share. Animations
 never start on their own: students press Play or step through the stages.
 
+### Bonus practice
+
+`src/course/tasks/bonus.ts` holds 30 extra tasks across every topic, shown at `/bonus`. It is
+`BONUS` in `src/course/levels.ts`: shaped like a level so the same screens can show it, but not in
+`LEVELS`. The course is nine levels and 140 tasks, and neither its progress nor finishing it
+depends on the bonus. Each bonus task names the lesson that refreshes what it needs (`lesson`).
+In the statistics its tasks carry `BONUS_PLACE` (9) in the `level` field, and finishing all 30 is a
+`level_complete` with that number.
+
 ### Interface text
 
 All interface text lives in `src/i18n/en.ts` and `src/i18n/uk.ts`. To add text, add the key

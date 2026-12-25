@@ -7,7 +7,15 @@ import { useDocumentTitle } from '../../app/useDocumentTitle'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { RichText } from '../../components/RichText'
 import { CHARACTERS } from '../../course/characters'
-import { findLesson, findTask, tablesFor, taskPath, type LessonLocation } from '../../course/levels'
+import {
+  BONUS,
+  findLesson,
+  findTask,
+  levelPath,
+  tablesFor,
+  taskPath,
+  type LessonLocation,
+} from '../../course/levels'
 import { pick } from '../../course/types'
 import { useI18n } from '../../i18n/context'
 import { NotFoundPage } from '../../pages/NotFoundPage'
@@ -52,9 +60,10 @@ function LessonScreen({ location }: { location: LessonLocation }) {
   const isLast = stepNumber === total
 
   const state = (routerLocation.state ?? {}) as ReturnState
-  const levelPath = `/levels/${level.id}`
-  const closeTo = state.returnTo ?? levelPath
+  const closeTo = state.returnTo ?? levelPath(level)
   const practice = findTask(level.id, lesson.beforeTask)
+  // Opened as a reminder from a bonus task: the way on is back to that task.
+  const bonusTask = state.returnTo?.startsWith(`${levelPath(BONUS)}/`) ? state.returnTo : null
   const tables = useMemo(() => tablesFor(level), [level])
   const olena = CHARACTERS.olena
 
@@ -164,13 +173,18 @@ function LessonScreen({ location }: { location: LessonLocation }) {
               {t('lesson.next', { title: pick(nextStep.title, language) })}
               <Chevron direction="right" />
             </button>
+          ) : bonusTask ? (
+            <Link to={bonusTask} className={styles.next}>
+              {t('lesson.backToTask')}
+              <Chevron direction="right" />
+            </Link>
           ) : practice ? (
             <Link to={taskPath(practice)} className={styles.next}>
               {t('lesson.practise')}
               <Chevron direction="right" />
             </Link>
           ) : (
-            <Link to={levelPath} className={styles.next}>
+            <Link to={levelPath(level)} className={styles.next}>
               {t('lesson.finish')}
             </Link>
           )}

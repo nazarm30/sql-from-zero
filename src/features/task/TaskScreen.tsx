@@ -5,8 +5,10 @@ import { track } from '../../analytics/track'
 import { useDocumentTitle } from '../../app/useDocumentTitle'
 import { CHARACTERS } from '../../course/characters'
 import {
+  BONUS,
   lessonForTask,
   lessonPath,
+  levelPath,
   previousTask,
   tablesFor,
   taskPath,
@@ -70,8 +72,13 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
       <header>
         <p className={styles.position}>
           <span>
-            <Link to={`/levels/${level.id}`} className={styles.levelLink}>
-              {t('task.levelLink', { level: level.id, levelTitle: pick(level.title, language) })}
+            <Link to={levelPath(level)} className={styles.levelLink}>
+              {level.bonus
+                ? pick(level.title, language)
+                : t('task.levelLink', {
+                    level: level.id,
+                    levelTitle: pick(level.title, language),
+                  })}
             </Link>
             {' · '}
             {t('task.number', { number, total: level.tasks.length })}
@@ -102,6 +109,12 @@ export function TaskScreen({ location }: { location: TaskLocation }) {
                 {solved ? nextLabel : t('task.skip')}
                 <span aria-hidden="true">→</span>
               </StepAfterLink>
+            )}
+            {!after && level.final && (
+              <Link to={levelPath(BONUS)} className={styles.moveLink}>
+                {pick(BONUS.title, language)}
+                <span aria-hidden="true">→</span>
+              </Link>
             )}
           </span>
         </p>

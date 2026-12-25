@@ -39,6 +39,12 @@ export type EventName = (typeof EVENT_NAMES)[number]
  */
 export const FINAL_LEVEL = 8
 
+/**
+ * What events from the bonus practice carry in their `level` field. It isn't a level and
+ * doesn't count towards the course; this only keeps its tasks apart from the levels' tasks.
+ */
+export const BONUS_PLACE = 9
+
 export const TASK_KINDS = ['write', 'fix', 'predict', 'challenge'] as const
 export const DEVICES = ['mobile', 'desktop'] as const
 

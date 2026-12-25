@@ -255,7 +255,7 @@ export function EditorTaskPanel({ location, task, editor, schema, run, status, r
         </section>
       )}
 
-      <div aria-live="polite">
+      <div aria-live="polite" className={styles.outcome}>
         {solved ? (
           <SuccessPanel location={location} result={solved} />
         ) : (

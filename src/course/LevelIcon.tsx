@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** One moment from the story for each level, drawn in the same line style (approved design). */
+/** One moment from the story for each level, drawn in the same line style (approved design); 9 is the bonus. */
 const ICONS: Record<number, ReactNode> = {
   // Shop front
   0: (
@@ -93,6 +93,8 @@ const ICONS: Record<number, ReactNode> = {
       <path d="M12 12.5c2.2 0 3.6-1.2 4-3-2.2 0-3.6 1.2-4 3z" />
     </>
   ),
+  // A star for extra practice
+  9: <path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" />,
 }
 
 /** A level's story icon. Takes the text colour, so its container decides the colour. */

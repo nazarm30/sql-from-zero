@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useDocumentTitle } from '../../app/useDocumentTitle'
-import { LEVELS } from '../../course/levels'
+import { BONUS, LEVELS } from '../../course/levels'
 import { useI18n } from '../../i18n/context'
 import { useProgress } from '../../progress/progress'
 import { levelProgress, nextUp, type LevelStatus } from '../../progress/stats'
+import { BonusCard } from './BonusCard'
 import { LevelCard } from './LevelCard'
 import styles from './LevelsPage.module.css'
 
@@ -26,6 +27,9 @@ export function LevelsPage() {
   const levels = LEVELS.map((level) => ({ level, progress: levelProgress(level, solved) })).filter(
     ({ progress }) => SHOWN[filter](progress.status),
   )
+
+  const bonus = levelProgress(BONUS, solved)
+  const showBonus = SHOWN[filter](bonus.status)
 
   const filters: Array<[Filter, string]> = [
     ['all', t('levels.filter.all', { count: LEVELS.length })],
@@ -56,9 +60,10 @@ export function LevelsPage() {
         </fieldset>
       </div>
 
-      {levels.length === 0 ? (
+      {levels.length === 0 && !showBonus && (
         <p className={styles.empty}>{t('levels.filter.empty')}</p>
-      ) : (
+      )}
+      {levels.length > 0 && (
         <ol className={styles.grid}>
           {levels.map(({ level, progress }) => (
             <li key={level.id}>
@@ -67,6 +72,7 @@ export function LevelsPage() {
           ))}
         </ol>
       )}
+      {showBonus && <BonusCard progress={bonus} />}
     </div>
   )
 }

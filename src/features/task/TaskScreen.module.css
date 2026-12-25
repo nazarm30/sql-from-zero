@@ -154,6 +154,13 @@
   color: var(--color-fig-ink);
 }
 
+/* "Correct" and, at the end of a level, the card below it */
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 /* Level complete */
 .complete {
   display: flex;

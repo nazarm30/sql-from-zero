@@ -38,6 +38,8 @@ function explain(message: string, t: I18nValue['t']): string {
       return t('error.syntaxEnd')
     case 'aggregate-misuse':
       return t('error.aggregate')
+    case 'arguments':
+      return t('error.arguments', { name: error.name })
     case 'set-columns':
       return t('error.setColumns')
     case 'set-order-by':

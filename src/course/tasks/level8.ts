@@ -1,16 +1,8 @@
-import type { Localized, Task } from '../types'
+import type { Task } from '../types'
+import { dividing } from './tips'
 
 const lineRevenue = 'oi.quantity * oi.unit_price'
 const notCancelled = "WHERE o.status <> 'Cancelled'"
-
-/**
- * Shown in every task that divides. Dividing whole numbers drops the decimals; multiplying by
- * 1.0 first is a habit that is always safe, also when one of the numbers already has decimals.
- */
-const dividing: Localized = {
-  en: 'When you divide, multiply by 1.0 first. If both numbers are whole, SQL gives a whole number and drops the decimals.',
-  uk: 'Коли ділите, спершу помножте на 1.0. Якщо обидва числа цілі, SQL дасть ціле число й відкине дробову частину.',
-}
 
 /**
  * The facts behind Maya's decision, so the final question can't drift from the data. Students
