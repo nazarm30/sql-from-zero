@@ -1,0 +1,118 @@
+.card {
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow: 0 18px 40px rgb(22 33 27 / 8%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.place {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.place strong {
+  color: var(--color-ink);
+}
+
+.query {
+  padding: 14px 18px;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-code-bg);
+}
+
+.result {
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.counts {
+  margin: 0;
+  padding: 10px 18px;
+  background: var(--color-code-bg);
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 8px 18px;
+  text-align: left;
+}
+
+.table th {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.table td {
+  border-top: 1px solid var(--color-line-soft);
+}
+
+.correct {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background: var(--color-success-tint);
+}
+
+.correct p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.correct strong {
+  color: var(--color-fern);
+}
+
+.check {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-fern);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  /* Small enough to keep the SELECT line whole on a 360px phone. */
+  .query pre {
+    font-size: min(14px, 3.55vw);
+  }
+
+  .query,
+  .counts,
+  .correct {
+    padding-inline: 14px;
+  }
+
+  .table th,
+  .table td {
+    padding-inline: 14px 4px;
+  }
+}

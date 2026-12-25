@@ -18,17 +18,26 @@ export const en = {
   'home.title': 'Learn SQL from zero by working at a plant shop',
   'home.lead':
     "You've just joined Fern & Fig as its first data analyst. Maya, Leo and Priya have questions, and the answers are in the data. Every question you answer teaches you a piece of SQL.",
-  'home.fact.levels': '9 levels',
-  'home.fact.tasks': '140 tasks',
-  'home.fact.languages': 'English and Ukrainian',
-  'home.status.title': 'All 9 levels are open',
-  'home.status.body':
-    "Follow the recommended order or jump to any level. There's nothing to install: every query runs right here in your browser, and your progress is saved in it.",
+  'home.noSignUp': 'no sign-up',
   'home.start': 'Start the course',
   'home.continue': 'Continue: {where}',
   'home.where': 'Level {level} · Task {number}',
   'home.allLevels': 'See all levels',
   'home.allDone': 'You’ve solved every task in the course. Congratulations, analyst!',
+  'home.example': 'An example task from the course',
+  'home.steps.title': 'How each step works',
+  'home.steps.lesson.title': 'Read a short lesson',
+  'home.steps.lesson.body':
+    "Olena, your mentor, explains one idea at a time, with examples from the shop's own data.",
+  'home.steps.question.title': 'Answer a real question',
+  'home.steps.question.body':
+    'Maya, Leo or Priya needs something from the data. You write the query that answers it.',
+  'home.steps.check.title': "See right away if it's right",
+  'home.steps.check.body':
+    'Your answer is checked as soon as you send it. Stuck? Open a hint, or skip and come back later.',
+  'home.band.title': 'Nothing to install, no account',
+  'home.band.body':
+    'Every query runs here in your browser, and your progress is saved in it. Close the tab and pick up where you left off.',
 
   'notFound.title': 'This page has wandered off',
   'notFound.body': "We couldn't find what you were looking for.",
@@ -62,6 +71,7 @@ export const en = {
   'count.rowsOutOf': { one: '{count} row', other: '{count} rows' },
   'count.columns': { one: '{count} column', other: '{count} columns' },
 
+  'count.levels': { one: '{count} level', other: '{count} levels' },
   'count.tasks': { one: '{count} task', other: '{count} tasks' },
   'progress.tasks': { one: '{solved} of {count} task', other: '{solved} of {count} tasks' },
 

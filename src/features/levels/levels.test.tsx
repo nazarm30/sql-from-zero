@@ -191,27 +191,34 @@ describe('progress around the site', () => {
 
   it('invites a newcomer to start the course with the very first lesson', async () => {
     renderAt('/')
-    expect(await screen.findByRole('link', { name: 'Start the course' })).toHaveAttribute(
-      'href',
-      lessonAt('l0-lesson-welcome').path,
-    )
+    // The button is at the top of the page and again at the bottom.
+    const starts = await screen.findAllByRole('link', { name: 'Start the course' })
+    expect(starts).toHaveLength(2)
+    for (const link of starts) {
+      expect(link).toHaveAttribute('href', lessonAt('l0-lesson-welcome').path)
+    }
     expect(screen.getByRole('link', { name: 'See all levels' })).toHaveAttribute('href', '/levels')
   })
 
   it('lets a returning student continue where they left off', async () => {
     solve(...LEVEL0, ...beforeRenaming)
     renderAt('/')
-    expect(
-      await screen.findByRole('link', {
-        name: 'Continue: Level 1 · Lesson: Renaming and calculating',
-      }),
-    ).toHaveAttribute('href', renaming.path)
+    const links = await screen.findAllByRole('link', {
+      name: 'Continue: Level 1 · Lesson: Renaming and calculating',
+    })
+    expect(links).toHaveLength(2)
+    for (const link of links) expect(link).toHaveAttribute('href', renaming.path)
+    expect(screen.queryByRole('link', { name: 'Start the course' })).not.toBeInTheDocument()
   })
 
   it('tells a student when they have solved everything so far', async () => {
     solve(...allTaskIds())
     renderAt('/')
     expect(await screen.findByText(/You’ve solved every task in the course/)).toBeInTheDocument()
+    for (const link of screen.getAllByRole('link', { name: 'See all levels' })) {
+      expect(link).toHaveAttribute('href', '/levels')
+    }
+    expect(screen.queryByRole('link', { name: /^(Start|Continue)/ })).not.toBeInTheDocument()
   })
 
   it('shows the levels beside a task, with the current one marked', async () => {
