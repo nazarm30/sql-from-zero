@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Summary } from '../../src/analytics/schema'
 import worker, { keyMatches, type Env } from '../src/index'
@@ -80,6 +82,20 @@ describe('event intake', () => {
     })
     expect(String(row?.day)).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(Object.keys(row ?? {})).not.toContain('ip')
+  })
+
+  it('is set up to accept the site’s own domain and its old GitHub Pages address', async () => {
+    const config = readFileSync(join(import.meta.dirname, '../wrangler.jsonc'), 'utf8')
+    env.ALLOWED_ORIGINS = /"ALLOWED_ORIGINS": "([^"]*)"/.exec(config)?.[1] ?? ''
+    for (const origin of ['https://sqlfromzero.com', 'https://nazarm30.github.io']) {
+      const response = await send([{ name: 'task_open' }], { origin })
+      expect(response.status).toBe(204)
+      expect(response.headers.get('Access-Control-Allow-Origin')).toBe(origin)
+    }
+    expect((await send([{ name: 'task_open' }], { origin: 'http://sqlfromzero.com' })).status).toBe(
+      403,
+    )
+    expect(rows()).toHaveLength(2)
   })
 
   it('refuses requests that do not come from the site', async () => {

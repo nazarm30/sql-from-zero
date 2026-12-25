@@ -6,7 +6,8 @@ import { siteFiles } from './site-files.ts'
 // BASE_PATH and SITE_URL are set by the deploy workflow from GitHub Pages, e.g.
 // "/sql-from-zero/" and "https://nazarm30.github.io/sql-from-zero". On a custom domain they
 // become "/" and "https://the-domain".
-const siteUrl = process.env.SITE_URL ?? 'https://nazarm30.github.io/sql-from-zero'
+// GitHub reports a new domain as http:// until Enforce HTTPS is on; the site is always https://.
+const siteUrl = (process.env.SITE_URL ?? 'https://sqlfromzero.com').replace(/^http:/, 'https:')
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',

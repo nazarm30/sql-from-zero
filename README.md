@@ -215,15 +215,18 @@ workflow passes in as `SITE_URL`:
 
 The icons and `public/og-image.png` are drawn by `scripts/social_images.py`.
 
-### Moving to a custom domain
+### The domain
 
-1. Buy the domain, then add its DNS records as GitHub describes in
-   [Managing a custom domain for your GitHub Pages site](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
-2. In **Settings › Pages**, enter the domain and turn on **Enforce HTTPS**.
-3. Add the new origin (e.g. `https://example.com`) to `ALLOWED_ORIGINS` in
-   `worker/wrangler.jsonc`, so the statistics service accepts events from it.
-4. Push. The next deploy builds for the new address: links, previews, sitemap and which host
-   analytics counts all follow `SITE_URL`. In Google Analytics, update the web stream's URL.
+The site lives at `sqlfromzero.com`, bought from Cloudflare, which also hosts its DNS:
+
+- four `A` records for `@` with GitHub Pages' addresses and a `CNAME` for `www` pointing to
+  `nazarm30.github.io`, all **DNS only** (GitHub issues the HTTPS certificate);
+- a `TXT` record that proves to GitHub who owns the domain. Keep it.
+
+The domain is set in **Settings › Pages**, with **Enforce HTTPS** on. Nothing else names it: each
+deploy asks GitHub for the address (`SITE_URL`), and links, previews, the sitemap and the host
+analytics counts follow it. To move again, also add the new origin to `ALLOWED_ORIGINS` in
+`worker/wrangler.jsonc` first, then change the domain in the settings and run the Deploy workflow.
 
 ## Accessibility
 

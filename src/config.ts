@@ -19,5 +19,5 @@ const list = (value: string | undefined) =>
 export const ANALYTICS = {
   gaId: 'G-VPLBN694EN',
   endpoint: import.meta.env.VITE_ANALYTICS_ENDPOINT ?? 'https://sfz-api.nazarmamonov.workers.dev',
-  hosts: list(import.meta.env.VITE_ANALYTICS_HOSTS) ?? ['nazarm30.github.io'],
+  hosts: list(import.meta.env.VITE_ANALYTICS_HOSTS) ?? ['sqlfromzero.com'],
 }

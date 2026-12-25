@@ -9,8 +9,8 @@
   "preview_urls": false,
   "observability": { "enabled": true },
   "vars": {
-    // Where the site runs. Add the custom domain here when it moves.
-    "ALLOWED_ORIGINS": "https://nazarm30.github.io",
+    // Where the site runs: its own domain, and the GitHub Pages address it moved from.
+    "ALLOWED_ORIGINS": "https://sqlfromzero.com, https://nazarm30.github.io",
   },
   "d1_databases": [
     {

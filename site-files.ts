@@ -2,8 +2,8 @@
  * Build-time files that depend on where the site lives: link-preview tags in index.html,
  * the web app manifest, robots.txt and sitemap.xml.
  *
- * SITE_URL is set by the deploy workflow from GitHub Pages ("https://nazarm30.github.io/sql-from-zero"
- * today, the custom domain once there is one), so moving the site changes nothing here.
+ * SITE_URL is set by the deploy workflow from GitHub Pages ("https://sqlfromzero.com"), so moving
+ * the site changes nothing here.
  */
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
