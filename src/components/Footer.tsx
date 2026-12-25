@@ -19,6 +19,9 @@ export function Footer() {
           <span>{t('footer.dataNote')}</span>
           <Link to="/privacy">{t('footer.privacy')}</Link>
         </span>
+        <span className={styles.copyright}>
+          {t('footer.copyright', { author: SITE.author.name })}
+        </span>
       </div>
     </footer>
   )

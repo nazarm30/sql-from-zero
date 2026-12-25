@@ -235,3 +235,9 @@ Checked with axe-core on every page type and state in both languages, and with L
 new page's heading after navigation, and in the editor Tab indents while Esc then Tab moves
 on (the editor says so to screen readers, and on screen while it has focus). Tables that
 scroll can be scrolled from the keyboard. Animations respect reduced motion.
+
+## Copyright
+
+© 2026 Nazarii Mamonov. All rights reserved.
+
+Third-party libraries and fonts used by the site stay under their own licences.

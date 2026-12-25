@@ -21,6 +21,11 @@
   gap: 4px 16px;
 }
 
+/* On a line of its own, under the credit and the links. */
+.copyright {
+  flex-basis: 100%;
+}
+
 /* Links stand alone here, so each gets a target at least 24px tall. */
 .footer a {
   display: inline-flex;

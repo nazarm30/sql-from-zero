@@ -44,6 +44,7 @@ export const en = {
   'notFound.back': 'Back to the start',
 
   'footer.madeBy': 'Made by {author}',
+  'footer.copyright': '© 2026 {author}. All rights reserved.',
   'footer.dataNote': 'Practice data is fictional.',
   'footer.privacy': 'Privacy',
 

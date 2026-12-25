@@ -39,6 +39,7 @@ export const uk: Dictionary = {
   'notFound.back': 'Повернутися на початок',
 
   'footer.madeBy': 'Автор: {author}',
+  'footer.copyright': '© 2026 {author}. Усі права захищено.',
   'footer.dataNote': 'Дані для практики вигадані.',
   'footer.privacy': 'Конфіденційність',
 
